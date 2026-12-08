@@ -183,6 +183,10 @@
 .evm-lead-card[data-evm-service="inmobiliaria"] { border-left-color: var(--evm-color-inmobiliaria); }
 .evm-lead-name { font-weight: 600; font-size: 13px; }
 .evm-lead-meta { font-size: 11.5px; color: var(--evm-color-muted); display: flex; gap: 6px; flex-wrap: wrap; margin-top: 3px; }
+.evm-lead-card[draggable="true"] { cursor: grab; }
+.evm-lead-card.evm-dragging { opacity: .45; cursor: grabbing; }
+.evm-col.evm-drop-over { outline: 2px dashed var(--evm-color-info); outline-offset: -2px; background: var(--evm-color-info-soft); }
+.evm-board-hint { font-size: 12px; color: var(--evm-color-muted); margin: 0 0 8px; }
 .evm-more { font-size: 12px; color: var(--evm-color-muted); text-align: center; padding: 6px; }
 
 .evm-chip { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: var(--evm-color-surface-2);
@@ -1235,11 +1239,11 @@
       periodNote(range, what, extra) { return '<p class="evm-muted" style="margin:0 0 12px;font-size:12.5px">' + E(what) + ' del ' + F.date(range.from) + ' al ' + F.date(range.to) + ' · datos de Meta cerrados al día anterior' + E(extra || '') + '</p>'; },
       kanban(vm) {
         const max = cfg.thresholds.kanbanCardsPerColumn;
-        return '<div class="evm-board">' + cfg.stages.map((st, i) => {
+        return '<p class="evm-board-hint">Arrastra una tarjeta a otra columna para cambiar su etapa' + (vm.seg.rejected ? ' o marcarla como rechazada' : '') + '. Clic para abrir la ficha.</p><div class="evm-board">' + cfg.stages.map((st, i) => {
           const items = vm.seg.byStage[i];
           const iApr = SI(cfg, 'aprobacion');
           const sum = items.reduce((a, l) => a + (i >= iApr ? (l.montoAprobado || l.montoSolicitado) : l.montoSolicitado), 0);
-          return '<section class="evm-col"><div class="evm-col-head" style="border-bottom:3px solid ' + st.color + '"><span>' + E(st.label) + '</span><small>' + items.length + '</small></div>' +
+          return '<section class="evm-col" data-evm-drop="' + i + '"><div class="evm-col-head" style="border-bottom:3px solid ' + st.color + '"><span>' + E(st.label) + '</span><small>' + items.length + '</small></div>' +
             '<div class="evm-col-sum">' + (i >= iApr ? 'Monto aprobado/colocado: ' : 'Monto solicitado: ') + F.money(sum) + '</div>' +
             (items.length ? items.slice(0, max).map(l => R.leadCard(l, vm)).join('') : '<div class="evm-empty">Sin leads</div>') +
             (items.length > max ? '<div class="evm-more">+' + (items.length - max) + ' más · usa la vista Lista</div>' : '') + '</section>';
@@ -1248,7 +1252,7 @@
       rejectedCol(vm) {
         const items = vm.seg.rejected, max = cfg.thresholds.kanbanCardsPerColumn;
         if (!items) return '';
-        return '<section class="evm-col" style="background:var(--evm-color-danger-soft)"><div class="evm-col-head" style="border-bottom:3px solid ' + cfg.rejected.color + '"><span>' + E(cfg.rejected.label) + '</span><small>' + items.length + '</small></div>' +
+        return '<section class="evm-col" data-evm-drop="rechazado" style="background:var(--evm-color-danger-soft)"><div class="evm-col-head" style="border-bottom:3px solid ' + cfg.rejected.color + '"><span>' + E(cfg.rejected.label) + '</span><small>' + items.length + '</small></div>' +
           '<div class="evm-col-sum">Monto solicitado: ' + F.money(items.reduce((a, l) => a + l.montoSolicitado, 0)) + '</div>' +
           (items.length ? items.slice(0, max).map(l => R.leadCard(l, vm)).join('') : '<div class="evm-empty">Sin rechazos</div>') +
           (items.length > max ? '<div class="evm-more">+' + (items.length - max) + ' más · usa la vista Lista</div>' : '') + '</section>';
@@ -1257,7 +1261,7 @@
         const last = l.actividades[0];
         const venc = l.status === 'abierto' && l.proximoSeguimiento && l.proximoSeguimiento < vm.today;
         const sinAtender = vm.overdueIds && vm.overdueIds.has(l.id);
-        return '<article class="evm-lead-card"' + (sinAtender ? ' style="border-color:var(--evm-color-danger)"' : '') + ' tabindex="0" role="button" data-evm-action="open-lead" data-evm-value="' + E(l.id) + '" data-evm-service="' + E(l.servicio) + '">' +
+        return '<article class="evm-lead-card"' + (sinAtender ? ' style="border-color:var(--evm-color-danger)"' : '') + ' tabindex="0" role="button" draggable="true" data-evm-drag="' + E(l.id) + '" data-evm-action="open-lead" data-evm-value="' + E(l.id) + '" data-evm-service="' + E(l.servicio) + '">' +
           '<div class="evm-lead-name">' + E(l.nombre || '(sin nombre)') + '</div>' +
           '<div class="evm-lead-meta"><span class="evm-chip evm-chip-' + E(l.servicio || 'x') + '">' + E(svcShort(l.servicio)) + '</span>' +
           '<span>' + F.money(l.montoSolicitado) + '</span>' +
@@ -1330,6 +1334,22 @@
           '</div></div></div>' + R.districtList();
       },
       districtList() { return '<datalist id="evm-districts">' + cfg.coverage.districts.map(d => '<option value="' + E(d) + '">').join('') + '</datalist>'; },
+      // Ventana corta al soltar una tarjeta cuando falta un dato obligatorio (motivo de rechazo o montos)
+      dropModal(vm) {
+        const l = vm.lead, t = vm.ui.drop.target; if (!l) return '';
+        const msg = vm.ui.modalMsg ? '<div class="evm-msg ' + (vm.ui.modalMsg.ok ? 'evm-msg-ok' : 'evm-msg-err') + '" role="status">' + E(vm.ui.modalMsg.text) + '</div>' : '';
+        const toLabel = t === 'rechazado' ? cfg.rejected.label : cfg.stages[t].label;
+        let fields = '';
+        if (t === 'rechazado') fields = '<label>Motivo de rechazo<select class="evm-select" name="motivoRechazo" required><option value="">Elige un motivo…</option>' + cfg.rejectReasons.map(r => '<option>' + E(r) + '</option>').join('') + '</select></label>';
+        else {
+          if (t >= SI(cfg, 'aprobacion') && !l.montoAprobado) fields += '<label>Monto aprobado (S/)<input class="evm-input" name="montoAprobado" type="number" min="1" step="0.01" required value="' + E(l.montoSolicitado || '') + '"></label>';
+          if (cfg.stages[t].id === 'colocado' && !l.montoDesembolsado) fields += '<label>Monto desembolsado (S/)<input class="evm-input" name="montoDesembolsado" type="number" min="1" step="0.01" required value="' + E(l.montoAprobado || '') + '"></label>';
+        }
+        return '<div class="evm-modal-backdrop" data-evm-action="close-modal-bg"><div class="evm-modal" role="dialog" aria-modal="true" aria-label="Mover lead" style="max-width:440px">' +
+          '<div class="evm-modal-head"><div style="flex:1"><h2>Mover a ' + E(toLabel) + '</h2><div class="evm-muted" style="font-size:12.5px">' + E(l.nombre || '(sin nombre)') + ' · ' + E(svcShort(l.servicio)) + '</div></div></div>' + msg +
+          '<form class="evm-card" data-evm-form="drop-move" data-evm-value="' + E(l.id) + '"><p class="evm-card-sub">Completa este dato para terminar de mover el lead.</p><div class="evm-form-grid" style="grid-template-columns:1fr">' + fields + '</div>' +
+          '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button type="button" class="evm-btn" data-evm-action="close-modal">Cancelar</button><button type="submit" class="evm-btn evm-btn-primary">Mover</button></div></form></div></div>';
+      },
       newLeadModal(vm) {
         const msg = vm.ui.modalMsg ? '<div class="evm-msg evm-msg-err" role="status">' + E(vm.ui.modalMsg.text) + '</div>' : '';
         const d = vm.ui.draft || {};
@@ -1862,6 +1882,7 @@
         vm.charts = Render._charts;
       }
       if (ui.modal === 'lead') { vm.lead = d.leads.find(l => l.id === ui.leadId); if (!vm.lead) ui.modal = null; else vm.modalHtml = Render.leadModal(vm); }
+      if (ui.modal === 'drop') { vm.lead = ui.drop && d.leads.find(l => l.id === ui.drop.leadId); if (!vm.lead) ui.modal = null; else vm.modalHtml = Render.dropModal(vm); }
       if (ui.modal === 'new') vm.modalHtml = Render.newLeadModal(vm);
       if (ui.modal === 'import') vm.modalHtml = Render.importModal(vm);
       return vm;
@@ -1965,6 +1986,41 @@
       await Data.addActivity(state.data, L.id, { id: U.uid('A'), tipo: 'cambio_etapa', fecha: U.nowIso(), asesor: asesor || L.asesor, resultado: '', nota: 'Etapa: ' + from + ' → ' + to });
     }
     const stageIndex = id => cfg.stages.findIndex(s => s.id === id);
+
+    // Arrastrar y soltar en el pipeline: mismas reglas que la ficha del lead
+    async function applyMove(L, target, extra) {
+      extra = extra || {};
+      if (target === 'rechazado') {
+        await Data.updateLead(state.data, L.id, { status: 'rechazado', motivoRechazo: extra.motivoRechazo, motivoDescarte: '' });
+        await Data.addActivity(state.data, L.id, { id: U.uid('A'), tipo: 'cambio_etapa', fecha: U.nowIso(), asesor: L.asesor, resultado: '', nota: 'Rechazado: ' + extra.motivoRechazo });
+        return cfg.rejected.label;
+      }
+      const reopened = L.status !== 'abierto', fromIdx = L.stageIdx;
+      const patch = {};
+      if (reopened) Object.assign(patch, { status: 'abierto', motivoRechazo: '', motivoDescarte: '' });
+      if (extra.montoAprobado) patch.montoAprobado = extra.montoAprobado;
+      if (extra.montoDesembolsado) patch.montoDesembolsado = extra.montoDesembolsado;
+      if (Object.keys(patch).length) await Data.updateLead(state.data, L.id, patch);
+      if (target !== fromIdx) await changeStage(Object.assign({}, L, { stageIdx: fromIdx }), target, L.asesor);
+      if (reopened) await Data.addActivity(state.data, L.id, { id: U.uid('A'), tipo: 'cambio_etapa', fecha: U.nowIso(), asesor: L.asesor, resultado: '', nota: 'Reabierto desde el pipeline' });
+      return cfg.stages[target].label;
+    }
+    async function onDrop(id, rawTarget) {
+      const L = state.data.leads.find(l => l.id === id); if (!L) return;
+      const last = cfg.stages.length - 1;
+      const target = rawTarget === 'rechazado' ? 'rechazado' : parseInt(rawTarget, 10);
+      if (target === 'rechazado') {
+        if (L.status === 'rechazado') return;
+        if (L.stageIdx >= last) { flash('Un crédito ya colocado no puede marcarse como rechazado.', false); render(); return; }
+      } else {
+        if (!(target >= 0 && target <= last)) return;
+        if (target === L.stageIdx && L.status === 'abierto') return;
+      }
+      const needs = target === 'rechazado' || (target >= stageIndex('aprobacion') && !L.montoAprobado) || (cfg.stages[target].id === 'colocado' && !L.montoDesembolsado);
+      if (needs) { state.ui.modal = 'drop'; state.ui.drop = { leadId: id, target }; state.ui.modalMsg = null; render(); return; }
+      const label = await applyMove(L, target);
+      flash((L.nombre || 'Lead') + ' pasó a ' + label + '.', true); render();
+    }
 
     const handlers = {
       async view(v) { setView(v); },
@@ -2134,6 +2190,33 @@
     rootEl.addEventListener('keydown', ev => {
       if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.classList && ev.target.classList.contains('evm-lead-card')) { ev.preventDefault(); ev.target.click(); }
     });
+    // Arrastrar y soltar tarjetas entre columnas (computadora; en celular se usa la ficha del lead)
+    let dragId = null;
+    const clearDrop = () => rootEl.querySelectorAll('.evm-drop-over').forEach(x => x.classList.remove('evm-drop-over'));
+    rootEl.addEventListener('dragstart', ev => {
+      const card = ev.target.closest && ev.target.closest('[data-evm-drag]'); if (!card || busy) return;
+      dragId = card.getAttribute('data-evm-drag');
+      try { ev.dataTransfer.setData('text/plain', dragId); ev.dataTransfer.effectAllowed = 'move'; } catch (e) { }
+      card.classList.add('evm-dragging');
+    });
+    rootEl.addEventListener('dragover', ev => {
+      if (!dragId) return;
+      const col = ev.target.closest && ev.target.closest('[data-evm-drop]'); if (!col) return;
+      ev.preventDefault(); try { ev.dataTransfer.dropEffect = 'move'; } catch (e) { }
+      if (!col.classList.contains('evm-drop-over')) { clearDrop(); col.classList.add('evm-drop-over'); }
+    });
+    rootEl.addEventListener('dragleave', ev => {
+      const col = ev.target.closest && ev.target.closest('[data-evm-drop]');
+      if (col && !col.contains(ev.relatedTarget)) col.classList.remove('evm-drop-over');
+    });
+    rootEl.addEventListener('drop', ev => {
+      const col = ev.target.closest && ev.target.closest('[data-evm-drop]');
+      const id = dragId; dragId = null; clearDrop();
+      if (!col || !id) return;
+      ev.preventDefault(); state.ui.msg = null;
+      run(() => onDrop(id, col.getAttribute('data-evm-drop')));
+    });
+    rootEl.addEventListener('dragend', () => { dragId = null; clearDrop(); rootEl.querySelectorAll('.evm-dragging').forEach(x => x.classList.remove('evm-dragging')); });
     // FIX: Escape cierra el modal
     global.document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && state.ui.modal) { closeModal(); render(); } });
     // FIX: la búsqueda espera a que termines de escribir (antes redibujaba toda la página en cada tecla)
@@ -2206,6 +2289,18 @@
           if (newIdx !== L.stageIdx) await changeStage(L, newIdx, fd.asesor);
           if (wasStatus !== patch.status) await Data.addActivity(state.data, id, { id: U.uid('A'), tipo: 'cambio_etapa', fecha: U.nowIso(), asesor: fd.asesor, resultado: '', nota: patch.status === 'descartado' ? 'Descartado: ' + patch.motivoDescarte : patch.status === 'rechazado' ? 'Rechazado: ' + patch.motivoRechazo : 'Reabierto' });
           state.ui.modalMsg = { ok: true, text: 'Cambios guardados.' }; render();
+        }
+        if (kind === 'drop-move') {
+          const L = state.data.leads.find(l => l.id === id), t = state.ui.drop && state.ui.drop.target; if (!L || t == null) { closeModal(); render(); return; }
+          const extra = { motivoRechazo: fd.motivoRechazo, montoAprobado: fd.montoAprobado ? U.num(fd.montoAprobado) : 0, montoDesembolsado: fd.montoDesembolsado ? U.num(fd.montoDesembolsado) : 0 };
+          if (t === 'rechazado' && !extra.motivoRechazo) return modalErr('Elige el motivo de rechazo.');
+          if ('montoAprobado' in fd && !(extra.montoAprobado > 0)) return modalErr('Registra el monto aprobado.');
+          if ('montoDesembolsado' in fd && !(extra.montoDesembolsado > 0)) return modalErr('Registra el monto desembolsado.');
+          const apr = extra.montoAprobado || L.montoAprobado;
+          if (extra.montoDesembolsado && apr && extra.montoDesembolsado > apr) return modalErr('El monto desembolsado no puede ser mayor al aprobado.');
+          const label = await applyMove(L, t, extra);
+          closeModal(); state.ui.drop = null;
+          flash((L.nombre || 'Lead') + ' pasó a ' + label + '.', true); render();
         }
         if (kind === 'add-activity') {
           if (!fd.resultado) return modalErr('Escribe el resultado de la acción.');
