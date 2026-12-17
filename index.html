@@ -265,6 +265,18 @@
   background: var(--evm-color-surface-2); color: var(--evm-color-muted); border: 1px solid var(--evm-color-border); }
 .evm-step.evm-is-done { background: var(--evm-color-primary-soft); color: var(--evm-color-primary); border-color: transparent; }
 .evm-step.evm-is-current { background: var(--evm-color-primary); color: var(--evm-color-on-primary); border-color: transparent; }
+button.evm-step { font-family: inherit; cursor: pointer; }
+button.evm-step:hover:not(.evm-is-current) { border-color: var(--evm-color-primary); color: var(--evm-color-primary); }
+button.evm-step-reject { flex: 0 0 auto; min-width: 0; padding: 6px 10px; color: var(--evm-color-danger); border-color: var(--evm-color-danger); background: var(--evm-color-surface); }
+button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !important; color: var(--evm-color-danger) !important; border-color: var(--evm-color-danger) !important; }
+.evm-lead-card { position: relative; }
+.evm-card-del { position: absolute; top: 4px; right: 4px; border: 0; background: transparent; cursor: pointer; font-size: 13px; line-height: 1; padding: 4px 5px; border-radius: 6px; opacity: .35; }
+.evm-lead-card:hover .evm-card-del, .evm-card-del:focus-visible { opacity: 1; }
+.evm-card-del:hover { background: var(--evm-color-danger-soft); }
+.evm-lead-card .evm-lead-name { padding-right: 22px; }
+.evm-btn-danger { background: var(--evm-color-danger); color: #fff; border-color: var(--evm-color-danger); }
+.evm-export-row { display: flex; align-items: center; gap: 8px; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--evm-color-border); }
+.evm-export-row:last-child { border-bottom: 0; }
 .evm-msg { padding: 8px 12px; border-radius: var(--evm-radius-sm); margin-bottom: 12px; font-size: 13px; }
 .evm-msg-ok { background: var(--evm-color-success-soft); color: var(--evm-color-success); }
 .evm-msg-err { background: var(--evm-color-danger-soft); color: var(--evm-color-danger); }
@@ -646,6 +658,62 @@
     }
   };
 
+  /* Excel (.xlsx) sin librerías: un libro con una hoja, guardado en un ZIP sin compresión. */
+  const Xlsx = {
+    _crcTable: null,
+    crc32(bytes) {
+      let t = Xlsx._crcTable;
+      if (!t) { t = Xlsx._crcTable = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } }
+      let c = 0xFFFFFFFF; for (let i = 0; i < bytes.length; i++) c = t[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0;
+    },
+    zip(files) {
+      const enc = new TextEncoder(), parts = [], central = []; let offset = 0;
+      const u16 = n => [n & 255, (n >>> 8) & 255], u32 = n => [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255];
+      files.forEach(f => {
+        const name = enc.encode(f.name), data = enc.encode(f.data), crc = Xlsx.crc32(data);
+        const common = [].concat(u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(crc), u32(data.length), u32(data.length), u16(name.length), u16(0));
+        const local = new Uint8Array([].concat(u32(0x04034b50), common)); parts.push(local, name, data);
+        central.push(new Uint8Array([].concat(u32(0x02014b50), u16(20), common, u16(0), u16(0), u16(0), u32(0), u32(offset))), name);
+        offset += local.length + name.length + data.length;
+      });
+      const cSize = central.reduce((a, b) => a + b.length, 0);
+      const end = new Uint8Array([].concat(u32(0x06054b50), u16(0), u16(0), u16(files.length), u16(files.length), u32(cSize), u32(offset), u16(0)));
+      return new Blob(parts.concat(central, [end]), { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    },
+    col(i) { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; },
+    esc(v) { return String(v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); },
+    build(table, sheetName) {
+      const cols = table[0].length, last = Xlsx.col(cols - 1) + table.length;
+      const widths = table[0].map((h, c) => Math.min(48, Math.max(10, ...table.slice(0, 300).map(r => String(r[c] == null ? '' : r[c]).length + 2))));
+      const rows = table.map((r, ri) => '<row r="' + (ri + 1) + '">' + r.map((v, ci) => {
+        const ref = Xlsx.col(ci) + (ri + 1), st = ri === 0 ? ' s="1"' : '';
+        if (v == null || v === '') return ri === 0 ? '<c r="' + ref + '"' + st + '/>' : '';
+        if (typeof v === 'number' && isFinite(v)) return '<c r="' + ref + '"' + (ri ? ' s="2"' : st) + '><v>' + v + '</v></c>';
+        return '<c r="' + ref + '" t="inlineStr"' + st + '><is><t xml:space="preserve">' + Xlsx.esc(v) + '</t></is></c>';
+      }).join('') + '</row>').join('');
+      const sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+        '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
+        '<cols>' + widths.map((w, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>').join('') + '</cols>' +
+        '<sheetData>' + rows + '</sheetData><autoFilter ref="A1:' + last + '"/></worksheet>';
+      const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+        '<numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00"/></numFmts>' +
+        '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>' +
+        '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF132A74"/><bgColor indexed="64"/></patternFill></fill></fills>' +
+        '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+        '<cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>' +
+        '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+      const name = Xlsx.esc(String(sheetName || 'Hoja1').replace(/[\\/?*\[\]:]/g, ' ').slice(0, 31));
+      return Xlsx.zip([
+        { name: '[Content_Types].xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>' },
+        { name: '_rels/.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+        { name: 'xl/workbook.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="' + name + '" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">\'' + name + '\'!$A$1:$' + Xlsx.col(cols - 1) + '$' + table.length + '</definedName></definedNames></workbook>' },
+        { name: 'xl/_rels/workbook.xml.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' },
+        { name: 'xl/styles.xml', data: styles },
+        { name: 'xl/worksheets/sheet1.xml', data: sheet }
+      ]);
+    }
+  };
+
   const Data = {
     _cfg: null,
 
@@ -693,7 +761,8 @@
         const dist = Data.clean.district(cfg, q.distrito);
         const stageIdx = Math.max(0, cfg.stages.findIndex(s => s.id === crm.etapa));
         const createdAt = raw[f.createdTime] || U.nowIso();
-        const acts = (crm.actividades || []).concat(Array.isArray(raw.acts) ? raw.acts : []).filter(a => a && a.fecha).map(a => ({ id: a.id || U.uid('A'), tipo: a.tipo, fecha: a.fecha, asesor: a.asesor || '', resultado: a.resultado || '', nota: a.nota || '' }))
+        let rawActs = raw.acts; if (typeof rawActs === 'string') { try { rawActs = JSON.parse(rawActs); } catch (e) { rawActs = []; } }
+        const acts = (crm.actividades || []).concat(Array.isArray(rawActs) ? rawActs : []).filter(a => a && a.fecha).map(a => ({ id: a.id || U.uid('A'), tipo: a.tipo, fecha: a.fecha, asesor: a.asesor || '', resultado: a.resultado || '', nota: a.nota || '' }))
           .sort((a, b) => a.fecha < b.fecha ? 1 : -1);
         const campName = raw[f.campaignName] || '';
         const out = {
@@ -759,12 +828,14 @@
     // Refresco liviano (cada minuto): solo los leads que cambiaron desde la última vez; métricas solo si hubo sincronización nueva
     async refresh(data) {
       const cfg = Data._cfg;
-      const since = data.leads.reduce((m, l) => l.updatedAt && l.updatedAt > m ? l.updatedAt : m, '');
+      const since = data.leads.reduce((m, l) => l.updatedAt && l.updatedAt > m ? l.updatedAt : m, data._tombSince || '');
       const [status, changed] = await Promise.all([
         cfg.api.endpoints.status ? Data._api(cfg.api.endpoints.status).catch(() => null) : null,
         Data._api(cfg.api.endpoints.leads + '?limit=500' + (since ? '&desde=' + encodeURIComponent(since) : ''))
       ]);
       (changed || []).forEach(raw => {
+        // Lead eliminado por otro usuario: se quita de la pantalla
+        if (raw && raw.eliminado) { data.leads = data.leads.filter(x => x.id !== String(raw.id)); if (raw.updated_at && raw.updated_at > (data._tombSince || '')) data._tombSince = raw.updated_at; return; }
         const L = Data.clean.lead(cfg, raw);
         const i = data.leads.findIndex(x => x.id === L.id);
         if (i >= 0) data.leads[i] = L; else data.leads.unshift(L);
@@ -817,6 +888,7 @@
     _apply(data, op) {
       if (op.op === 'create') { data.leads.unshift(Data.clean.lead(Data._cfg, op.raw)); return; }
       if (op.op === 'bulk') { Data._applyBulk(data, op); return; }
+      if (op.op === 'delete') { data.leads = data.leads.filter(l => l.id !== op.id); return; }
       const L = data.leads.find(l => l.id === op.id);
       if (!L) return;
       if (op.op === 'update') Object.assign(L, op.patch);
@@ -859,6 +931,11 @@
     async updateLead(data, id, patch) {
       const op = { op: 'update', id, patch };
       if (Data._cfg.dataSource === 'api') await Data._api(Data._ep('lead', id), { method: 'PATCH', body: JSON.stringify(patch) }); else Data._saveOp(op);
+      Data._apply(data, op);
+    },
+    async deleteLead(data, id) {
+      const op = { op: 'delete', id };
+      if (Data._cfg.dataSource === 'api') await Data._api(Data._ep('lead', id), { method: 'DELETE' }); else Data._saveOp(op);
       Data._apply(data, op);
     },
     async addActivity(data, id, activity) {
@@ -1202,6 +1279,7 @@
           '<span class="evm-seg"><button type="button" data-evm-action="pipe-mode" data-evm-value="kanban" class="' + (vm.ui.pipeMode === 'kanban' ? 'evm-is-active' : '') + '">Pipeline</button><button type="button" data-evm-action="pipe-mode" data-evm-value="lista" class="' + (vm.ui.pipeMode === 'lista' ? 'evm-is-active' : '') + '">Lista</button></span>' +
           '<div class="evm-header-spacer"></div>' +
           (vm.source === 'demo' ? '<button type="button" class="evm-btn evm-btn-sm" data-evm-action="reset-demo" title="Borra los cambios hechos en esta demo">Restablecer demo</button>' : '') +
+          '<button type="button" class="evm-btn" data-evm-action="open-export">⬇ Descargar base</button>' +
           '<button type="button" class="evm-btn" data-evm-action="open-import">Importar CSV de Meta</button>' +
           '<button type="button" class="evm-btn evm-btn-primary" data-evm-action="open-new">+ Nuevo lead</button></div>' +
           '<div class="evm-grid evm-grid-kpi" style="margin-bottom:12px">' +
@@ -1262,6 +1340,7 @@
         const venc = l.status === 'abierto' && l.proximoSeguimiento && l.proximoSeguimiento < vm.today;
         const sinAtender = vm.overdueIds && vm.overdueIds.has(l.id);
         return '<article class="evm-lead-card"' + (sinAtender ? ' style="border-color:var(--evm-color-danger)"' : '') + ' tabindex="0" role="button" draggable="true" data-evm-drag="' + E(l.id) + '" data-evm-action="open-lead" data-evm-value="' + E(l.id) + '" data-evm-service="' + E(l.servicio) + '">' +
+          '<button type="button" class="evm-card-del" data-evm-action="ask-delete" data-evm-value="' + E(l.id) + '" title="Eliminar lead" aria-label="Eliminar lead ' + E(l.nombre || '') + '">🗑</button>' +
           '<div class="evm-lead-name">' + E(l.nombre || '(sin nombre)') + '</div>' +
           '<div class="evm-lead-meta"><span class="evm-chip evm-chip-' + E(l.servicio || 'x') + '">' + E(svcShort(l.servicio)) + '</span>' +
           '<span>' + F.money(l.montoSolicitado) + '</span>' +
@@ -1297,9 +1376,14 @@
         return '<div class="evm-modal-backdrop" data-evm-action="close-modal-bg"><div class="evm-modal" role="dialog" aria-modal="true" aria-label="Ficha del lead">' +
           '<div class="evm-modal-head"><div style="flex:1"><h2>' + E(l.nombre || '(sin nombre)') + '</h2><div class="evm-muted" style="font-size:12.5px">Lead ' + E(l.id) + ' · ingresó ' + F.dateTime(l.createdAt) + ' · ' + E(l.origen) + '</div></div>' +
           (wa ? '<a class="evm-btn" href="' + wa + '" target="_blank" rel="noopener">WhatsApp</a>' : '') +
+          '<button type="button" class="evm-btn" data-evm-action="ask-delete" data-evm-value="' + E(l.id) + '" title="Eliminar lead">🗑 Eliminar</button>' +
           '<button type="button" class="evm-btn" data-evm-action="close-modal">Cerrar</button></div>' +
-          '<div class="evm-stepper">' + cfg.stages.map((s, i) => '<div class="evm-step ' + (i < l.stageIdx ? 'evm-is-done' : i === l.stageIdx ? 'evm-is-current' : '') + '">' + E(s.short) + '</div>').join('') +
-          (l.status === 'rechazado' ? '<div class="evm-step" style="background:' + cfg.rejected.color + ';color:#fff;border-color:transparent">' + E(cfg.rejected.short) + '</div>' : '') + '</div>' + msg +
+          '<div class="evm-stepper" role="group" aria-label="Etapa del lead: clic para cambiarla">' + cfg.stages.map((s, i) => {
+            const cur = i === l.stageIdx && l.status === 'abierto';
+            return '<button type="button" class="evm-step ' + (i < l.stageIdx ? 'evm-is-done' : i === l.stageIdx ? 'evm-is-current' : '') + '"' + (cur ? ' aria-current="step"' : ' data-evm-action="step-to" data-evm-value="' + i + '" title="Mover a ' + E(s.label) + '"') + '>' + E(s.short) + '</button>';
+          }).join('') +
+          (l.status === 'rechazado' ? '<div class="evm-step" style="background:' + cfg.rejected.color + ';color:#fff;border-color:transparent">' + E(cfg.rejected.short) + '</div>'
+            : l.stageIdx < cfg.stages.length - 1 ? '<button type="button" class="evm-step evm-step-reject" data-evm-action="step-to" data-evm-value="rechazado" title="Marcar como rechazado">✕ ' + E(cfg.rejected.short) + '</button>' : '') + '</div>' + msg +
           '<form class="evm-card" data-evm-form="save-lead" data-evm-value="' + E(l.id) + '"><h3>Datos del cliente y solicitud</h3><p class="evm-card-sub">Cobertura: solo ' + E(cfg.coverage.label) + '.</p><div class="evm-form-grid">' +
           '<label>Nombre completo<input class="evm-input" name="nombre" value="' + E(l.nombre) + '" required></label>' +
           '<label>DNI<input class="evm-input" name="dni" value="' + E(l.dni) + '" inputmode="numeric" maxlength="8" pattern="\\d{8}" title="8 dígitos"></label>' +
@@ -1334,6 +1418,27 @@
           '</div></div></div>' + R.districtList();
       },
       districtList() { return '<datalist id="evm-districts">' + cfg.coverage.districts.map(d => '<option value="' + E(d) + '">').join('') + '</datalist>'; },
+      deleteModal(vm) {
+        const l = vm.lead; if (!l) return '';
+        const msg = vm.ui.modalMsg ? '<div class="evm-msg ' + (vm.ui.modalMsg.ok ? 'evm-msg-ok' : 'evm-msg-err') + '" role="status">' + E(vm.ui.modalMsg.text) + '</div>' : '';
+        return '<div class="evm-modal-backdrop" data-evm-action="close-modal-bg"><div class="evm-modal" role="alertdialog" aria-modal="true" aria-label="Eliminar lead" style="max-width:440px">' +
+          '<div class="evm-modal-head"><div style="flex:1"><h2>¿Eliminar este lead?</h2></div></div>' + msg +
+          '<div class="evm-card"><p style="margin:0 0 6px"><b>' + E(l.nombre || '(sin nombre)') + '</b>' + (l.celular ? ' · ' + E(l.celular) : '') + '</p>' +
+          '<p class="evm-card-sub" style="margin:0">Se borran sus datos y su historial de acciones para todos los usuarios. <b>No se puede deshacer.</b> Si solo no califica, mejor márcalo como <i>Descartado</i>.</p>' +
+          '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button type="button" class="evm-btn" data-evm-action="close-modal">Cancelar</button>' +
+          '<button type="button" class="evm-btn evm-btn-danger" data-evm-action="confirm-delete" data-evm-value="' + E(l.id) + '">🗑 Sí, eliminar</button></div></div></div></div>';
+      },
+      exportModal(vm) {
+        const n = vm.exportCounts;
+        const row = (scope, title, sub, count) => '<div class="evm-export-row"><div><b>' + E(title) + '</b> <span class="evm-muted">(' + F.int(count) + ')</span><div class="evm-muted" style="font-size:12px">' + E(sub) + '</div></div>' +
+          '<div style="display:flex;gap:6px"><button type="button" class="evm-btn evm-btn-primary evm-btn-sm" data-evm-action="export" data-evm-value="xlsx:' + scope + '"' + (count ? '' : ' disabled') + '>Excel</button>' +
+          '<button type="button" class="evm-btn evm-btn-sm" data-evm-action="export" data-evm-value="csv:' + scope + '"' + (count ? '' : ' disabled') + '>CSV</button></div></div>';
+        return '<div class="evm-modal-backdrop" data-evm-action="close-modal-bg"><div class="evm-modal" role="dialog" aria-modal="true" aria-label="Descargar base" style="max-width:520px">' +
+          '<div class="evm-modal-head"><div style="flex:1"><h2>Descargar base de leads</h2><div class="evm-muted" style="font-size:12.5px">Excel (.xlsx) o CSV, con datos del cliente, etapa, asesor, campaña y última acción.</div></div>' +
+          '<button type="button" class="evm-btn" data-evm-action="close-modal">Cerrar</button></div>' +
+          '<div class="evm-card">' + row('filtrados', 'Lo que estás viendo', 'Respeta el periodo, la búsqueda y los filtros de servicio, asesor y estado.', n.filtrados) +
+          row('todos', 'Toda la base', 'Todos los leads del sistema, de cualquier fecha y estado.', n.todos) + '</div></div></div>';
+      },
       // Ventana corta al soltar una tarjeta cuando falta un dato obligatorio (motivo de rechazo o montos)
       dropModal(vm) {
         const l = vm.lead, t = vm.ui.drop.target; if (!l) return '';
@@ -1832,6 +1937,7 @@
         vm.seg = { total: segLeads.length, list, byStage: cfg.stages.map(s => list.filter(l => l.stage === s.id && l.status !== 'rechazado')),
           rejected: ui.fStatus === 'descartado' ? null : segLeads.filter(l => l.status === 'rechazado' && (!q || U.norm(l.nombre + ' ' + l.celular + ' ' + l.dni + ' ' + l.correo).indexOf(q) >= 0) && (!ui.fService || l.servicio === ui.fService) && (!ui.fAdvisor || l.asesor === ui.fAdvisor)).sort((a, b) => a.createdAt < b.createdAt ? 1 : -1),
           funnel: Calc.funnel(segLeads, cfg.stages), stats: Calc.pipelineStats(segLeads, cfg, d.today) };
+        state._lastSeg = vm.seg;
         vm.viewHtml = Render.seguimiento(vm);
       } else {
         ui.view = 'metricas';
@@ -1883,6 +1989,8 @@
       }
       if (ui.modal === 'lead') { vm.lead = d.leads.find(l => l.id === ui.leadId); if (!vm.lead) ui.modal = null; else vm.modalHtml = Render.leadModal(vm); }
       if (ui.modal === 'drop') { vm.lead = ui.drop && d.leads.find(l => l.id === ui.drop.leadId); if (!vm.lead) ui.modal = null; else vm.modalHtml = Render.dropModal(vm); }
+      if (ui.modal === 'del') { vm.lead = d.leads.find(l => l.id === ui.delId); if (!vm.lead) ui.modal = null; else vm.modalHtml = Render.deleteModal(vm); }
+      if (ui.modal === 'export') { vm.exportCounts = { filtrados: exportRows('filtrados').length, todos: d.leads.length }; vm.modalHtml = Render.exportModal(vm); }
       if (ui.modal === 'new') vm.modalHtml = Render.newLeadModal(vm);
       if (ui.modal === 'import') vm.modalHtml = Render.importModal(vm);
       return vm;
@@ -1955,6 +2063,12 @@
     const flash = (text, ok) => { state.ui.msg = { text, ok }; };
     const closeModal = () => { state.ui.modal = null; state.ui.modalMsg = null; state.ui.importPreview = null; state.ui.importRows = null; state.ui.draft = null; };
     const modalErr = text => { state.ui.modalMsg = { ok: false, text }; render(); };
+    // Cerrar una ventana secundaria abierta desde la ficha (mover / eliminar) vuelve a la ficha
+    const dismiss = () => {
+      const u = state.ui;
+      if ((u.modal === 'drop' || u.modal === 'del') && u.backLead && state.data.leads.some(l => l.id === u.backLead)) { u.modal = 'lead'; u.leadId = u.backLead; u.modalMsg = null; u.backLead = null; u.drop = null; }
+      else { closeModal(); u.backLead = null; u.drop = null; }
+    };
     const cfgErr = text => { state.ui.cfgMsg = { ok: false, text }; render(); };
     // Escribe en el borrador de configuración según la ruta del campo (ej.: "stages.3.label")
     function setCfg(el) {
@@ -1987,6 +2101,45 @@
     }
     const stageIndex = id => cfg.stages.findIndex(s => s.id === id);
 
+    // ---- Descarga de la base (Excel / CSV) ----
+    function exportRows(scope) {
+      if (scope === 'todos') return state.data.leads.slice().sort((a, b) => a.createdAt < b.createdAt ? 1 : -1);
+      const seg = state._lastSeg; if (!seg) return [];
+      const seen = new Set(), out = [];
+      seg.list.concat(seg.rejected || []).forEach(l => { if (!seen.has(l.id)) { seen.add(l.id); out.push(l); } });
+      return out.sort((a, b) => a.createdAt < b.createdAt ? 1 : -1);
+    }
+    function exportTable(rows) {
+      const svcShort = id => (cfg.services.find(x => x.id === id) || {}).short || 'Sin definir';
+      const actType = id => cfg.activityTypes.find(a => a.id === id) || { label: id || '' };
+      // Fecha completa con año, en hora de Lima (dd/mm/aaaa hh:mm)
+      const fullDt = iso => { const t = Date.parse(iso); if (!isFinite(t)) return ''; const d = new Date(t - 5 * 3600e3), z = n => String(n).padStart(2, '0'); return z(d.getUTCDate()) + '/' + z(d.getUTCMonth() + 1) + '/' + d.getUTCFullYear() + ' ' + z(d.getUTCHours()) + ':' + z(d.getUTCMinutes()); };
+      const fullD = ymd => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(ymd || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : (ymd || ''); };
+      const statusTxt = { abierto: 'Abierto', descartado: 'Descartado', rechazado: 'Rechazado' };
+      const head = ['ID', 'Fecha de ingreso', 'Nombre', 'DNI', 'Celular', 'Correo', 'Distrito', 'En cobertura', 'Servicio', 'Monto solicitado (S/)', 'Detalle de la garantía',
+        'Etapa', 'Estado', 'Motivo de descarte', 'Motivo de rechazo', 'Asesor', 'Origen', 'Plataforma', 'Campaña', 'Conjunto', 'Anuncio',
+        'Monto aprobado (S/)', 'Monto desembolsado (S/)', 'Próximo seguimiento', 'N.° de acciones', 'Última acción', 'Fecha última acción', 'Resultado última acción'];
+      const body = rows.map(l => {
+        const last = l.actividades[0], st = cfg.stages[l.stageIdx] || cfg.stages[0];
+        return [l.id, fullDt(l.createdAt), l.nombre, l.dni, l.celular, l.correo, l.distrito, l.enCobertura === false ? 'No' : l.enCobertura === true ? 'Sí' : '',
+          svcShort(l.servicio), l.montoSolicitado || null, l.garantiaDetalle, st.label, statusTxt[l.status] || l.status, l.motivoDescarte, l.motivoRechazo, l.asesor, l.origen, l.plataforma,
+          l.campaignName, l.adsetName, l.adName, l.montoAprobado || null, l.montoDesembolsado || null, fullD(l.proximoSeguimiento),
+          l.actividades.length, last ? actType(last.tipo).label : '', last ? fullDt(last.fecha) : '', last ? (last.resultado || last.nota || '') : ''];
+      });
+      return [head].concat(body);
+    }
+    function toCsv(table) {
+      // Se protege contra fórmulas: un texto que empieza con = + - @ se guarda con un apóstrofo delante
+      const cell = v => { if (v == null) return ''; if (typeof v === 'number') return String(v); let t = String(v); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
+      return table.map(r => r.map(cell).join(',')).join('\r\n');
+    }
+    function downloadBlob(content, filename, type) {
+      const blob = content instanceof Blob ? content : new Blob([content], { type });
+      const url = URL.createObjectURL(blob), a = global.document.createElement('a');
+      a.href = url; a.download = filename; a.style.display = 'none'; global.document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1500);
+    }
+
     // Arrastrar y soltar en el pipeline: mismas reglas que la ficha del lead
     async function applyMove(L, target, extra) {
       extra = extra || {};
@@ -2005,21 +2158,23 @@
       if (reopened) await Data.addActivity(state.data, L.id, { id: U.uid('A'), tipo: 'cambio_etapa', fecha: U.nowIso(), asesor: L.asesor, resultado: '', nota: 'Reabierto desde el pipeline' });
       return cfg.stages[target].label;
     }
-    async function onDrop(id, rawTarget) {
+    async function onDrop(id, rawTarget, fromModal) {
       const L = state.data.leads.find(l => l.id === id); if (!L) return;
       const last = cfg.stages.length - 1;
       const target = rawTarget === 'rechazado' ? 'rechazado' : parseInt(rawTarget, 10);
       if (target === 'rechazado') {
         if (L.status === 'rechazado') return;
-        if (L.stageIdx >= last) { flash('Un crédito ya colocado no puede marcarse como rechazado.', false); render(); return; }
+        if (L.stageIdx >= last) { if (fromModal) return modalErr('Un crédito ya colocado no puede marcarse como rechazado.'); flash('Un crédito ya colocado no puede marcarse como rechazado.', false); render(); return; }
       } else {
         if (!(target >= 0 && target <= last)) return;
         if (target === L.stageIdx && L.status === 'abierto') return;
       }
       const needs = target === 'rechazado' || (target >= stageIndex('aprobacion') && !L.montoAprobado) || (cfg.stages[target].id === 'colocado' && !L.montoDesembolsado);
-      if (needs) { state.ui.modal = 'drop'; state.ui.drop = { leadId: id, target }; state.ui.modalMsg = null; render(); return; }
+      if (needs) { state.ui.modal = 'drop'; state.ui.drop = { leadId: id, target }; state.ui.backLead = fromModal ? id : null; state.ui.modalMsg = null; render(); return; }
       const label = await applyMove(L, target);
-      flash((L.nombre || 'Lead') + ' pasó a ' + label + '.', true); render();
+      if (fromModal) state.ui.modalMsg = { ok: true, text: 'El lead pasó a ' + label + '.' };
+      else flash((L.nombre || 'Lead') + ' pasó a ' + label + '.', true);
+      render();
     }
 
     const handlers = {
@@ -2029,7 +2184,26 @@
       async 'open-lead'(v) { state.ui.modal = 'lead'; state.ui.leadId = v; state.ui.modalMsg = null; render(); },
       async 'open-new'() { state.ui.modal = 'new'; state.ui.modalMsg = null; state.ui.draft = null; render(); },
       async 'open-import'() { state.ui.modal = 'import'; state.ui.importPreview = null; render(); },
-      async 'close-modal'() { closeModal(); render(); },
+      async 'close-modal'() { dismiss(); render(); },
+      async 'step-to'(v) { const id = state.ui.leadId; if (state.ui.modal !== 'lead' || !id) return; state.ui.modalMsg = null; await onDrop(id, v, true); },
+      async 'ask-delete'(v) { state.ui.backLead = state.ui.modal === 'lead' ? v : null; state.ui.modal = 'del'; state.ui.delId = v; state.ui.modalMsg = null; render(); },
+      async 'confirm-delete'(v) {
+        const L = state.data.leads.find(l => l.id === v); if (!L) { closeModal(); render(); return; }
+        await Data.deleteLead(state.data, v);
+        notify.dismissed.delete(v);
+        closeModal(); state.ui.backLead = null; state.ui.delId = null;
+        flash('Se eliminó el lead ' + (L.nombre || v) + '.', true); render(); checkSla();
+      },
+      async 'open-export'() { state.ui.modal = 'export'; state.ui.modalMsg = null; render(); },
+      async export(v) {
+        const [fmt, scope] = String(v).split(':');
+        const rows = exportRows(scope); if (!rows.length) return;
+        const table = exportTable(rows), stamp = U.limaToday();
+        const name = 'leads-evolution-' + (scope === 'todos' ? 'toda-la-base' : 'filtrados') + '-' + stamp;
+        if (fmt === 'xlsx') downloadBlob(Xlsx.build(table, 'Leads'), name + '.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        else downloadBlob('\ufeff' + toCsv(table), name + '.csv', 'text/csv;charset=utf-8');
+        closeModal(); flash('Descargaste ' + F.int(rows.length) + ' leads en ' + (fmt === 'xlsx' ? 'Excel' : 'CSV') + '.', true); render();
+      },
       async retry() { await load(); },
       // ---- Configuración ----
       async 'cfg-add-advisor'() {
@@ -2180,7 +2354,7 @@
       const t = ev.target.closest('[data-evm-action]');
       if (!t || !rootEl.contains(t)) return;
       const a = t.getAttribute('data-evm-action');
-      if (a === 'close-modal-bg') { if (ev.target === t) { closeModal(); render(); } return; }
+      if (a === 'close-modal-bg') { if (ev.target === t) { dismiss(); render(); } return; }
       if (!handlers[a]) return;
       ev.preventDefault();
       state.ui.msg = null;
@@ -2218,7 +2392,7 @@
     });
     rootEl.addEventListener('dragend', () => { dragId = null; clearDrop(); rootEl.querySelectorAll('.evm-dragging').forEach(x => x.classList.remove('evm-dragging')); });
     // FIX: Escape cierra el modal
-    global.document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && state.ui.modal) { closeModal(); render(); } });
+    global.document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && state.ui.modal) { dismiss(); render(); } });
     // FIX: la búsqueda espera a que termines de escribir (antes redibujaba toda la página en cada tecla)
     let searchTimer = null;
     rootEl.addEventListener('input', ev => {
@@ -2299,6 +2473,7 @@
           const apr = extra.montoAprobado || L.montoAprobado;
           if (extra.montoDesembolsado && apr && extra.montoDesembolsado > apr) return modalErr('El monto desembolsado no puede ser mayor al aprobado.');
           const label = await applyMove(L, t, extra);
+          if (state.ui.backLead) { state.ui.modal = 'lead'; state.ui.leadId = state.ui.backLead; state.ui.backLead = null; state.ui.drop = null; state.ui.modalMsg = { ok: true, text: 'El lead pasó a ' + label + '.' }; render(); return; }
           closeModal(); state.ui.drop = null;
           flash((L.nombre || 'Lead') + ' pasó a ' + label + '.', true); render();
         }
