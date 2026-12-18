@@ -270,6 +270,29 @@ button.evm-step:hover:not(.evm-is-current) { border-color: var(--evm-color-prima
 button.evm-step-reject { flex: 0 0 auto; min-width: 0; padding: 6px 10px; color: var(--evm-color-danger); border-color: var(--evm-color-danger); background: var(--evm-color-surface); }
 button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !important; color: var(--evm-color-danger) !important; border-color: var(--evm-color-danger) !important; }
 .evm-lead-card { position: relative; }
+.evm-src { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; line-height: 1; padding: 3px 7px; border-radius: 999px; white-space: nowrap;
+  color: #fff; background: var(--c); border: 1px solid var(--c); }
+.evm-src.evm-src-org { color: var(--c); background: color-mix(in srgb, var(--c) 10%, #fff); }
+.evm-src-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; display: inline-block; }
+.evm-click { cursor: pointer; font: inherit; color: inherit; text-align: inherit; transition: box-shadow .15s, transform .15s; }
+.evm-click:hover, .evm-click:focus-visible { box-shadow: 0 0 0 2px var(--evm-color-info); transform: translateY(-1px); }
+button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
+.evm-kpi.evm-click { border: 1px solid var(--evm-color-border); }
+.evm-linkbtn { border: 0; background: none; padding: 0; font: inherit; color: var(--evm-color-info); font-weight: 700; cursor: pointer; text-decoration: underline; }
+.evm-click-hint { font-size: 11px; color: var(--evm-color-info); font-weight: 600; }
+.evm-funnel-row.evm-click { border-radius: 8px; padding: 2px 4px; margin: 0 -4px; }
+.evm-drill-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.evm-drill-table th { position: sticky; top: 0; background: var(--evm-color-surface-2, #F3F5FA); text-align: left; padding: 8px 6px; font-size: 11.5px; white-space: nowrap; z-index: 1; }
+.evm-drill-table td { padding: 7px 6px; border-top: 1px solid var(--evm-color-border); vertical-align: top; }
+.evm-drill-table tr.evm-click:hover td { background: var(--evm-color-info-soft); }
+.evm-drill-wrap { max-height: 60vh; overflow: auto; border: 1px solid var(--evm-color-border); border-radius: 10px; }
+.evm-adv-table td, .evm-adv-table th { white-space: nowrap; }
+.evm-wa-chat { display: flex; flex-direction: column; gap: 6px; max-height: 300px; overflow-y: auto; padding: 10px; margin-top: 8px; border-radius: 10px; background: #EFEAE2; }
+.evm-wa-msg { max-width: 78%; padding: 7px 10px; border-radius: 10px; font-size: 13px; white-space: pre-wrap; word-break: break-word; box-shadow: 0 1px 1px rgba(0,0,0,.08); }
+.evm-wa-msg small { display: block; font-size: 10.5px; color: #667; margin-top: 3px; text-align: right; }
+.evm-wa-in { align-self: flex-start; background: #fff; }
+.evm-wa-out { align-self: flex-end; background: #D9FDD3; }
+.evm-src-legend { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 8px; font-size: 12px; color: var(--evm-color-muted); }
 .evm-card-del { position: absolute; top: 4px; right: 4px; border: 0; background: transparent; cursor: pointer; font-size: 13px; line-height: 1; padding: 4px 5px; border-radius: 6px; opacity: .35; }
 .evm-lead-card:hover .evm-card-del, .evm-card-del:focus-visible { opacity: 1; }
 .evm-card-del:hover { background: var(--evm-color-danger-soft); }
@@ -363,9 +386,10 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
       { id: 'desembolso',  label: 'Desembolsos',      short: 'Desembolso',  color: 'var(--evm-stage-6)', hint: 'En trámite: firma, notaría, registro' },
       { id: 'colocado',    label: 'Capital colocado', short: 'Colocado',    color: 'var(--evm-stage-7)', hint: 'Desembolsado: crédito activo' }
     ],
-    // Cierre del embudo cuando la empresa rechaza el crédito (distinto de 'descartado' = el lead se perdió o desistió)
-    rejected: { label: 'Rechazados', short: 'Rechazado', hint: 'Crédito rechazado en evaluación o por riesgo', color: '#C8372D' },
-    rejectReasons: ['Riesgo no aprobado', 'Tasación insuficiente', 'Garantía no califica', 'Ingresos no sustentables', 'Observación registral', 'Documentos inconsistentes', 'Fuera de política de crédito'],
+    // Cierre del embudo: el lead no siguió (no califica, desistió o el crédito no se aprobó). Ya no existe "descartado".
+    rejected: { label: 'Rechazados', short: 'Rechazado', hint: 'El lead no siguió: no califica, desistió o el crédito no se aprobó', color: '#C8372D' },
+    rejectReasons: ['No contesta', 'Número equivocado', 'Fuera de cobertura', 'Solo consultaba', 'Desistió', 'No presentó documentos', 'Condiciones no aceptadas',
+      'Garantía no califica', 'Ingresos no sustentables', 'Tasación insuficiente', 'Riesgo no aprobado', 'Observación registral', 'Documentos inconsistentes', 'Fuera de política de crédito'],
     discardReasons: ['No contesta', 'Número equivocado', 'Fuera de cobertura', 'Garantía no califica', 'Ingresos no sustentables',
       'Solo consultaba', 'No presentó documentos', 'Tasación insuficiente', 'Riesgo no aprobado', 'Condiciones no aceptadas',
       'Observación registral', 'Desistió'],
@@ -384,9 +408,21 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
       { id: 'visita_garantia', label: 'Visita / tasación de garantía', icon: '🔎' },
       { id: 'correo',          label: 'Correo',               icon: '✉️' },
       { id: 'nota',            label: 'Nota interna',         icon: '📝' },
-      { id: 'cambio_etapa',    label: 'Cambio de etapa',      icon: '🔁', system: true }
+      { id: 'cambio_etapa',    label: 'Cambio de etapa',      icon: '🔁', system: true },
+      { id: 'wa_in',           label: 'WhatsApp recibido',    icon: '📥', system: true },
+      { id: 'wa_out',          label: 'WhatsApp enviado',     icon: '📤', system: true },
+      { id: 'wa_auto',         label: 'Bienvenida automática', icon: '🤖', system: true }
     ],
-    origins: ['Meta · Formulario', 'Meta · WhatsApp', 'Web', 'Referido', 'Llamada entrante', 'Oficina'],
+    origins: ['Meta · Formulario', 'Facebook · Anuncio (mensaje)', 'Facebook · Orgánico', 'Instagram · Anuncio (mensaje)', 'Instagram · Orgánico',
+      'TikTok · Anuncio', 'TikTok · Orgánico', 'WhatsApp · Anuncio', 'WhatsApp directo', 'Web', 'Referido', 'Llamada entrante', 'Oficina'],
+    // Red social de donde vino el lead (color de marca) y tipo: Campaña (pagado) u Orgánico
+    channels: [
+      { id: 'facebook', label: 'Facebook', short: 'FB', color: '#1877F2' },
+      { id: 'instagram', label: 'Instagram', short: 'IG', color: '#D62976' },
+      { id: 'tiktok', label: 'TikTok', short: 'TT', color: '#111111' },
+      { id: 'whatsapp', label: 'WhatsApp', short: 'WA', color: '#1FA855' },
+      { id: 'otro', label: 'Otros', short: 'Otro', color: '#64748B' }
+    ],
     advisors: ['Andrea Salas', 'Kevin Rojas', 'Milagros Paz', 'Renzo Fuentes'],
 
     coverage: {
@@ -428,8 +464,11 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
     },
 
     attention: {
-      firstResponseTypes: ['llamada', 'whatsapp', 'correo', 'visita_oficina', 'visita_garantia'],
+      firstResponseTypes: ['llamada', 'whatsapp', 'wa_out', 'correo', 'visita_oficina', 'visita_garantia'],
       slaMinutes: 10,            // tiempo máximo para la primera acción del asesor
+      // Acciones registradas con estos nombres de asesor (o la bienvenida automática) cuentan como IA / automatización
+      aiActors: ['IA', 'Asistente IA', 'Bot', 'Automatización'],
+      businessHours: { start: 9, end: 18 },   // horario de atención (Lima), para medir respuestas fuera de horario
       notify: { enabled: true, checkEverySeconds: 30, maxToasts: 4 },   // aviso en pantalla cuando un lead pasa los 10 min sin atender
       buckets: [ { max: 5, label: '≤ 5 min' }, { max: 10, label: '5–10 min' }, { max: 60, label: '10–60 min' },
         { max: 240, label: '1–4 h' }, { max: 1440, label: '4–24 h' }, { max: Infinity, label: '> 24 h' } ]
@@ -625,8 +664,8 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
             if (tn > endMs) break;
             if (st.to === 2 && !inCov) {
               addAct('llamada', tn, 'Vive fuera de Lima y Callao');
-              status = 'descartado'; motivo = 'Fuera de cobertura';
-              addAct('cambio_etapa', tn + 6e4, '', 'Descartado: Fuera de cobertura'); break;
+              status = 'rechazado'; motivo = 'Fuera de cobertura';
+              addAct('cambio_etapa', tn + 6e4, '', 'Rechazado: Fuera de cobertura'); break;
             }
             if (r() < pAdj(st)) {
               const k = 1 + (r() < 0.4 ? 1 : 0);
@@ -639,18 +678,19 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
             } else {
               addAct(st.to === 1 ? 'llamada' : pick(st.acts), tn, st.to === 1 ? 'No contesta' : 'Sin avance');
               if (st.to === 4) { status = 'rechazado'; motivo = pick(st.fail); addAct('cambio_etapa', tn + 6e4, '', 'Rechazado: ' + motivo); }
-              else if (r() < 0.6) { status = 'descartado'; motivo = pick(st.fail); addAct('cambio_etapa', tn + 6e4, '', 'Descartado: ' + motivo); }
+              else if (r() < 0.6) { status = 'rechazado'; motivo = pick(st.fail); addAct('cambio_etapa', tn + 6e4, '', 'Rechazado: ' + motivo); }
               break;
             }
           }
           const lastT = acts.length ? Date.parse(acts[acts.length - 1].fecha) : Date.parse(created);
+          const organic = r() < 0.08;   // algunos leads de formularios compartidos sin anuncio (orgánicos)
           const prox = status === 'abierto' && stageIdx < 6 ? U.limaDate(new Date(lastT + (1 + Math.floor(r() * 3)) * 864e5).toISOString()) : '';
           leads.push({
             id: 'MLEAD' + String(n).padStart(5, '0'), created_time: created, campaign_id: row.campaign_id, campaign_name: row.campaign_name,
             adset_id: row.adset_id, adset_name: row.adset_name, ad_id: row.ad_id, ad_name: row.ad_name, form_id: 'FORM-' + svc.toUpperCase(),
-            platform: r() < 0.55 ? 'fb' : 'ig', field_data: fd,
+            platform: r() < 0.55 ? 'fb' : 'ig', is_organic: organic, field_data: fd,
             crm: { asesor, etapa: DEMO_STAGES[stageIdx], estado: status, motivo_descarte: status === 'descartado' ? motivo : '', motivo_rechazo: status === 'rechazado' ? motivo : '', proximo_seguimiento: prox,
-              monto_aprobado: aprobado, monto_desembolsado: desemb, origen: 'Meta · Formulario', actividades: acts }
+              monto_aprobado: aprobado, monto_desembolsado: desemb, origen: organic ? 'Meta · Orgánico' : 'Meta · Formulario', actividades: acts }
           });
         }
       });
@@ -773,6 +813,7 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
           montoSolicitado: U.num(q.montoSolicitado), garantiaDetalle: q.garantiaDetalle || '',
           campaignId: String(raw[f.campaignId] || ''), campaignName: campName, adsetId: String(raw[f.adsetId] || ''), adsetName: raw[f.adsetName] || '',
           adId: String(raw[f.adId] || ''), adName: raw[f.adName] || '', formId: raw[f.formId] || '',
+          canal: Data.channelOf(raw, crm), tipo: Data.typeOf(raw, crm),
           plataforma: ({ fb: 'Facebook', facebook: 'Facebook', ig: 'Instagram', instagram: 'Instagram', messenger: 'Messenger', tiktok: 'TikTok', tt: 'TikTok' })[U.norm(raw.platform)] || 'Otro / manual',
           origen: crm.origen || (raw[f.campaignId] ? 'Meta · Formulario' : 'Manual'), fromMeta: !!raw[f.campaignId] && /^(meta|tiktok)/i.test(crm.origen || 'Meta'),   // lead que vino de un anuncio (Meta o TikTok)
           asesor: crm.asesor || '', stage: crm.etapa || cfg.stages[stageIdx].id, stageIdx, status: crm.estado === 'descartado' || crm.estado === 'rechazado' ? crm.estado : 'abierto',
@@ -782,6 +823,7 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
         // El servidor guarda aparte los cambios hechos en el sistema (patch); se aplican sobre el lead original
         if (raw.updated_at) out.updatedAt = raw.updated_at;
         if (raw.patch && typeof raw.patch === 'object') { const p = Object.assign({}, raw.patch); delete p.stageIdx; delete p.actividades; delete p.id; Object.assign(out, p); }
+        Data.noDiscard(out);
         return out;
       },
       csvToRaw(cfg, headers, row) {
@@ -891,7 +933,7 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
       if (op.op === 'delete') { data.leads = data.leads.filter(l => l.id !== op.id); return; }
       const L = data.leads.find(l => l.id === op.id);
       if (!L) return;
-      if (op.op === 'update') Object.assign(L, op.patch);
+      if (op.op === 'update') { Object.assign(L, op.patch); Data.noDiscard(L); }
       if (op.op === 'activity') { L.actividades.unshift(op.activity); L.actividades.sort((a, b) => a.fecha < b.fecha ? 1 : -1); }
     },
     // Cambios en bloque: { op:'bulk', field:'asesor'|'stage', from, to, onlyOpen }
@@ -932,6 +974,38 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
       const op = { op: 'update', id, patch };
       if (Data._cfg.dataSource === 'api') await Data._api(Data._ep('lead', id), { method: 'PATCH', body: JSON.stringify(patch) }); else Data._saveOp(op);
       Data._apply(data, op);
+    },
+    // Red social: primero la que informa Meta/TikTok (platform); si no, la que eligió el asesor en "Origen"
+    channelOf(raw, crm) {
+      const p = U.norm(raw.platform || ''), o = U.norm((crm && crm.origen) || '');
+      if (p === 'whatsapp' || p === 'wa' || raw.wa_id) return 'whatsapp';
+      if (p === 'ig' || p === 'instagram') return 'instagram';
+      if (p === 'tiktok' || p === 'tt' || /^tt_/.test(String(raw.id || ''))) return 'tiktok';
+      if (p === 'fb' || p === 'facebook' || p === 'messenger' || p === 'msg') return 'facebook';
+      if (/instagram|\big\b/.test(o)) return 'instagram';
+      if (/tiktok/.test(o)) return 'tiktok';
+      if (/whatsapp|\bwa\b/.test(o)) return 'whatsapp';
+      if (/facebook|messenger|\bfb\b|meta/.test(o)) return 'facebook';
+      return 'otro';
+    },
+    // Campaña = vino de un anuncio pagado; Orgánico = sin anuncio
+    typeOf(raw, crm) {
+      const o = U.norm((crm && crm.origen) || '');
+      if (raw.is_organic === true || /organico/.test(o)) return 'organico';
+      if (raw.ad_id || raw.campaign_id || /anuncio|campana|formulario|csv/.test(o)) return 'campana';
+      return 'organico';
+    },
+    // "Descartado" ya no existe: los leads antiguos con ese estado se muestran como Rechazados, con su motivo
+    noDiscard(L) { if (L && L.status === 'descartado') { L.status = 'rechazado'; L.motivoRechazo = L.motivoRechazo || L.motivoDescarte || 'Sin motivo'; } return L; },
+    async sendWhatsApp(data, id, body) {
+      if (Data._cfg.dataSource === 'api') {
+        const r = await Data._api(Data._ep('lead', id) + '/whatsapp', { method: 'POST', body: JSON.stringify(body) });
+        if (r && r.actividad) Data._apply(data, { op: 'activity', id, activity: r.actividad });
+        return r;
+      }
+      const activity = body.plantilla ? { id: U.uid('A'), tipo: 'wa_auto', fecha: U.nowIso(), asesor: '', resultado: 'Bienvenida automática enviada (demo)', nota: '' }
+        : { id: U.uid('A'), tipo: 'wa_out', fecha: U.nowIso(), asesor: '', resultado: 'Mensaje enviado por WhatsApp (demo)', nota: body.texto };
+      const op = { op: 'activity', id, activity }; Data._saveOp(op); Data._apply(data, op); return { ok: true };
     },
     async deleteLead(data, id) {
       const op = { op: 'delete', id };
@@ -1074,6 +1148,66 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
       const order = { danger: 0, warning: 1, info: 2, success: 3 };
       return out.sort((a, b) => order[a.level] - order[b.level]);
     },
+    // Lead abierto sin ninguna acción del asesor en más de 48 h (o sin acciones y con más de 48 h de antigüedad)
+    forgotten(l, cfg) {
+      if (l.status !== 'abierto' || l.stageIdx >= cfg.stages.length - 1) return false;
+      const sys = ['cambio_etapa', 'wa_in', 'wa_auto'];
+      const a = l.actividades.find(x => sys.indexOf(x.tipo) < 0);
+      const ref = a ? a.fecha : l.createdAt;
+      return Date.now() - Date.parse(ref) > 48 * 3600e3;
+    },
+    // Trabajo de cada asesor y comparación IA vs asesores en el periodo
+    advisorReport(cfg, leads, range, today) {
+      const A = cfg.attention, sys = ['cambio_etapa', 'wa_in', 'wa_auto'], last = cfg.stages.length - 1, Q = Math.max(0, cfg.stages.findIndex(s => s.id === 'calificado'));
+      const aiNames = new Set((A.aiActors || ['IA']).map(x => U.norm(x)));
+      const isAI = a => a.tipo === 'wa_auto' || aiNames.has(U.norm(a.asesor || ''));
+      const days = []; for (let d = range.from; d <= range.to && days.length < 400; d = U.addDays(d, 1)) days.push(d);
+      const nDays = Math.max(1, days.length);
+      const leadsIn = leads.filter(l => Calc.inRange(l.date, range));
+      const acts = []; leads.forEach(l => l.actividades.forEach(a => { if (Calc.inRange(U.limaDate(a.fecha), range)) acts.push({ a, l }); }));
+      const names = new Set(cfg.advisors);
+      leadsIn.forEach(l => { if (l.asesor && !aiNames.has(U.norm(l.asesor))) names.add(l.asesor); });
+      acts.forEach(({ a, l }) => { if (sys.indexOf(a.tipo) < 0 && !isAI(a)) names.add(a.asesor || l.asesor || 'Sin asignar'); });
+      const firstHuman = l => { const xs = l.actividades.filter(a => A.firstResponseTypes.indexOf(a.tipo) >= 0 && !isAI(a)); return xs.length ? xs.reduce((m, a) => a.fecha < m ? a.fecha : m, xs[0].fecha) : null; };
+      const med = arr => Calc.quantile(arr.slice().sort((x, y) => x - y), 0.5);
+      const groups = { llamadas: ['llamada'], whatsapp: ['whatsapp', 'wa_out'], visitas: ['visita_oficina', 'visita_garantia'], correos: ['correo'], notas: ['nota'] };
+      const rows = Array.from(names).filter(Boolean).map(name => {
+        const mine = leadsIn.filter(l => l.asesor === name);
+        const mins = mine.map(l => { const f = firstHuman(l); return f ? Math.max(0, (Date.parse(f) - Date.parse(l.createdAt)) / 60000) : null; }).filter(x => x != null);
+        const myActs = acts.filter(({ a, l }) => sys.indexOf(a.tipo) < 0 && !isAI(a) && (a.asesor || l.asesor) === name);
+        const byType = {}; Object.keys(groups).forEach(k => { byType[k] = myActs.filter(({ a }) => groups[k].indexOf(a.tipo) >= 0).length; });
+        const contactKeys = new Set(myActs.filter(({ a }) => A.firstResponseTypes.indexOf(a.tipo) >= 0).map(({ a, l }) => l.id + '|' + U.limaDate(a.fecha)));
+        const perDay = days.map(d => { let n = 0; contactKeys.forEach(k => { if (k.slice(-10) === d) n++; }); return n; });
+        const open = leads.filter(l => l.asesor === name && l.status === 'abierto');
+        const coloc = mine.filter(l => l.stageIdx >= last);
+        return { name, asignados: mine.length, contactados: mins.length, pctContact: U.div(mins.length * 100, mine.length), medMin: mins.length ? med(mins) : null,
+          enSla: U.div(mins.filter(x => x <= A.slaMinutes).length * 100, mine.length), acciones: myActs.length, byType,
+          accionesDia: myActs.length / nDays, contactosDia: perDay.reduce((x, y) => x + y, 0) / nDays, perDay,
+          diasActivos: new Set(myActs.map(({ a }) => U.limaDate(a.fecha))).size,
+          vencidos: open.filter(l => l.proximoSeguimiento && l.proximoSeguimiento < today && l.stageIdx < last).length,
+          olvidados: open.filter(l => Calc.forgotten(l, cfg)).length,
+          calificados: mine.filter(l => l.stageIdx >= Q).length, colocados: coloc.length, capital: coloc.reduce((x, l) => x + (l.montoDesembolsado || 0), 0),
+          rechazados: mine.filter(l => l.status === 'rechazado').length };
+      }).sort((a, b) => b.asignados - a.asignados || b.acciones - a.acciones);
+      const bh = A.businessHours || { start: 9, end: 18 };
+      const resp = leadsIn.map(l => {
+        const c = l.actividades.filter(a => (isAI(a) && a.tipo !== 'wa_in' && a.tipo !== 'cambio_etapa') || (!isAI(a) && A.firstResponseTypes.indexOf(a.tipo) >= 0));
+        if (!c.length) return { l, who: null };
+        const f = c.reduce((m, a) => a.fecha < m.fecha ? a : m, c[0]);
+        const loc = new Date(Date.parse(f.fecha) - 5 * 3600e3), h = loc.getUTCHours(), dow = loc.getUTCDay();
+        return { l, who: isAI(f) ? 'ia' : 'humano', min: Math.max(0, (Date.parse(f.fecha) - Date.parse(l.createdAt)) / 60000), fuera: h < bh.start || h >= bh.end || dow === 0 };
+      });
+      const grp = who => {
+        const g = resp.filter(r => r.who === who), n = g.length;
+        return { n, medMin: n ? med(g.map(r => r.min)) : null, sla: U.div(g.filter(r => r.min <= A.slaMinutes).length * 100, n), fuera: U.div(g.filter(r => r.fuera).length * 100, n),
+          calif: U.div(g.filter(r => r.l.stageIdx >= Q).length * 100, n), coloc: U.div(g.filter(r => r.l.stageIdx >= last).length * 100, n),
+          rech: U.div(g.filter(r => r.l.status === 'rechazado').length * 100, n),
+          accHum: n ? g.reduce((x, r) => x + r.l.actividades.filter(a => sys.indexOf(a.tipo) < 0 && !isAI(a)).length, 0) / n : null };
+      };
+      const aiActs = acts.filter(({ a }) => isAI(a));
+      return { rows, days, ia: grp('ia'), humano: grp('humano'), sinRespuesta: resp.filter(r => !r.who).length, total: leadsIn.length,
+        aiActs: aiActs.length, aiCambios: aiActs.filter(({ a }) => a.tipo === 'cambio_etapa').length, aiAuto: aiActs.filter(({ a }) => a.tipo === 'wa_auto').length };
+    },
     quantile(sorted, p) {
       if (!sorted.length) return null;
       const i = (sorted.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i);
@@ -1188,7 +1322,7 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
         targets: cfg.targets,
         thresholds: { spendNoLeads: cfg.thresholds.spendNoLeads, ctrMin: cfg.thresholds.ctrMin, cplIncreasePct: cfg.thresholds.cplIncreasePct, syncGapPct: cfg.thresholds.syncGapPct, noDeliveryDays: cfg.thresholds.noDeliveryDays, kanbanCardsPerColumn: cfg.thresholds.kanbanCardsPerColumn },
         rejected: cfg.rejected, rejectReasons: cfg.rejectReasons,
-        discardReasons: cfg.discardReasons, origins: cfg.origins, coverage: { label: cfg.coverage.label, districts: cfg.coverage.districts }
+        discardReasons: cfg.discardReasons, origins: cfg.origins, originsV: 2, coverage: { label: cfg.coverage.label, districts: cfg.coverage.districts }
       });
     },
     // Aplica sobre el MISMO objeto cfg (Render y Calc lo leen por referencia)
@@ -1208,7 +1342,12 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
       if (s.targets && s.targets.cpl) cfg.targets.cpl = { min: +s.targets.cpl.min, max: +s.targets.cpl.max };
       if (s.thresholds) Object.keys(s.thresholds).forEach(k => { if (s.thresholds[k] !== '' && s.thresholds[k] != null && isFinite(+s.thresholds[k])) cfg.thresholds[k] = +s.thresholds[k]; });
       if (s.rejected && typeof s.rejected === 'object') cfg.rejected = { label: String(s.rejected.label || cfg.rejected.label), short: String(s.rejected.short || cfg.rejected.short), hint: String(s.rejected.hint || ''), color: /^#[0-9a-f]{6}$/i.test(s.rejected.color) ? s.rejected.color : cfg.rejected.color };
+      const defOrigins = cfg.origins.slice();
       ['discardReasons', 'rejectReasons', 'origins'].forEach(k => { if (Array.isArray(s[k]) && s[k].length) cfg[k] = s[k].slice(); });
+      // Los motivos de descarte guardados pasan a ser motivos de rechazo (una sola lista)
+      (cfg.discardReasons || []).forEach(r => { if (!cfg.rejectReasons.some(x => U.norm(x) === U.norm(r))) cfg.rejectReasons.push(r); });
+      // Configuraciones guardadas antes de las redes sociales: se agregan los orígenes nuevos una sola vez
+      if (!s.originsV && Array.isArray(s.origins)) defOrigins.forEach(o => { if (!cfg.origins.some(x => U.norm(x) === U.norm(o))) cfg.origins.push(o); });
       if (s.coverage) { if (s.coverage.label) cfg.coverage.label = s.coverage.label; if (Array.isArray(s.coverage.districts) && s.coverage.districts.length) cfg.coverage.districts = s.coverage.districts.slice(); }
     },
     loadLocal(cfg) { try { return JSON.parse(global.localStorage.getItem(cfg.storage.settingsKey) || 'null'); } catch (e) { return null; } },
@@ -1227,7 +1366,6 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
       const sla = +d.attention.slaMinutes; if (!(sla >= 1 && sla <= 1440)) err.push('El tiempo máximo de atención debe estar entre 1 y 1440 minutos.');
       const sec = +d.attention.notify.checkEverySeconds; if (!(sec >= 10 && sec <= 600)) err.push('La revisión de avisos debe ser cada 10 a 600 segundos.');
       if (+d.targets.cpl.min > +d.targets.cpl.max) err.push('La meta de CPL mínima es mayor a la máxima.');
-      if (!d.discardReasons.filter(x => String(x).trim()).length) err.push('Debe haber al menos un motivo de descarte.');
       if (!d.rejectReasons.filter(x => String(x).trim()).length) err.push('Debe haber al menos un motivo de rechazo.');
       if (!String(d.rejected.label || '').trim() || !String(d.rejected.short || '').trim()) err.push('La etapa de rechazo necesita nombre y nombre corto.');
       if (!d.origins.filter(x => String(x).trim()).length) err.push('Debe haber al menos un origen.');
@@ -1258,8 +1396,8 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
           '<div class="evm-header-spacer"></div>' + R.bell(vm.overdueCount) +
           '<div class="evm-period" role="group" aria-label="Periodo">' + cfg.periods.map(p =>
             '<button type="button" data-evm-action="period" data-evm-value="' + p.id + '" class="' + (vm.ui.period === p.id ? 'evm-is-active' : '') + '" aria-pressed="' + (vm.ui.period === p.id) + '">' + E(p.label) + '</button>').join('') + '</div>' +
-          '<div class="evm-daterange ' + (vm.ui.period === 'custom' ? 'evm-is-active' : '') + '" title="' + E(cfg.customPeriodLabel) + '"><label for="evm-date-from">Desde</label> <input type="date" id="evm-date-from" data-evm-change="dateFrom" value="' + vm.range.from + '" min="' + vm.bounds.from + '" max="' + vm.bounds.to + '">' +
-          ' <label for="evm-date-to">hasta</label> <input type="date" id="evm-date-to" data-evm-change="dateTo" value="' + vm.range.to + '" min="' + vm.bounds.from + '" max="' + vm.bounds.to + '"></div>' +
+          '<div class="evm-daterange ' + (vm.ui.period === 'custom' ? 'evm-is-active' : '') + '" title="' + E(cfg.customPeriodLabel) + '"><label for="evm-date-from">Desde</label> <input type="date" id="evm-date-from" data-evm-change="dateFrom" value="' + (vm.segRange && vm.segRange.from || vm.range.from) + '" min="' + vm.bounds.from + '" max="' + (vm.today || vm.bounds.to) + '">' +
+          ' <label for="evm-date-to">hasta</label> <input type="date" id="evm-date-to" data-evm-change="dateTo" value="' + (vm.segRange && vm.segRange.to || vm.range.to) + '" min="' + vm.bounds.from + '" max="' + (vm.today || vm.bounds.to) + '" title="Los leads incluyen hoy; las métricas de Meta llegan hasta ayer"></div>' +
           '</div><nav class="evm-tabs">' +
           [['seguimiento', 'Seguimiento de leads'], ['metricas', 'Métricas de marketing'], ['config', '⚙️ Configuración']].map(t =>
             '<button type="button" class="evm-tab ' + (vm.ui.view === t[0] ? 'evm-is-active' : '') + '" data-evm-action="view" data-evm-value="' + t[0] + '">' + t[1] + '</button>').join('') +
@@ -1275,7 +1413,9 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
           '<input class="evm-input" id="evm-search" data-evm-input="search" type="search" placeholder="Buscar nombre, celular, DNI…" value="' + E(vm.ui.search) + '" style="min-width:230px" aria-label="Buscar lead">' +
           '<select class="evm-select" data-evm-change="fService" aria-label="Servicio"><option value="">Todos los servicios</option>' + cfg.services.map(x => '<option value="' + x.id + '"' + (vm.ui.fService === x.id ? ' selected' : '') + '>' + E(x.short) + '</option>').join('') + '</select>' +
           '<select class="evm-select" data-evm-change="fAdvisor" aria-label="Asesor"><option value="">Todos los asesores</option>' + vm.allAdvisors.map(a => '<option value="' + E(a) + '"' + (vm.ui.fAdvisor === a ? ' selected' : '') + '>' + E(a) + (cfg.advisors.indexOf(a) < 0 ? ' (retirado)' : '') + '</option>').join('') + '</select>' +
-          '<select class="evm-select" data-evm-change="fStatus" aria-label="Estado"><option value="abierto"' + (vm.ui.fStatus === 'abierto' ? ' selected' : '') + '>Abiertos</option><option value="descartado"' + (vm.ui.fStatus === 'descartado' ? ' selected' : '') + '>Descartados</option><option value="rechazado"' + (vm.ui.fStatus === 'rechazado' ? ' selected' : '') + '>Rechazados</option><option value="todos"' + (vm.ui.fStatus === 'todos' ? ' selected' : '') + '>Todos</option></select>' +
+          '<select class="evm-select" data-evm-change="fCanal" aria-label="Red social"><option value="">Todas las redes</option>' + cfg.channels.map(c => '<option value="' + c.id + '"' + (vm.ui.fCanal === c.id ? ' selected' : '') + '>' + E(c.label) + '</option>').join('') + '</select>' +
+          '<select class="evm-select" data-evm-change="fTipo" aria-label="Campaña u orgánico"><option value="">Campaña y orgánico</option><option value="campana"' + (vm.ui.fTipo === 'campana' ? ' selected' : '') + '>Solo campañas</option><option value="organico"' + (vm.ui.fTipo === 'organico' ? ' selected' : '') + '>Solo orgánicos</option></select>' +
+          '<select class="evm-select" data-evm-change="fStatus" aria-label="Estado"><option value="todos"' + (vm.ui.fStatus === 'todos' ? ' selected' : '') + '>Todos los estados</option><option value="abierto"' + (vm.ui.fStatus === 'abierto' ? ' selected' : '') + '>Abiertos</option><option value="rechazado"' + (vm.ui.fStatus === 'rechazado' ? ' selected' : '') + '>Rechazados</option></select>' +
           '<span class="evm-seg"><button type="button" data-evm-action="pipe-mode" data-evm-value="kanban" class="' + (vm.ui.pipeMode === 'kanban' ? 'evm-is-active' : '') + '">Pipeline</button><button type="button" data-evm-action="pipe-mode" data-evm-value="lista" class="' + (vm.ui.pipeMode === 'lista' ? 'evm-is-active' : '') + '">Lista</button></span>' +
           '<div class="evm-header-spacer"></div>' +
           (vm.source === 'demo' ? '<button type="button" class="evm-btn evm-btn-sm" data-evm-action="reset-demo" title="Borra los cambios hechos en esta demo">Restablecer demo</button>' : '') +
@@ -1283,16 +1423,16 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
           '<button type="button" class="evm-btn" data-evm-action="open-import">Importar CSV de Meta</button>' +
           '<button type="button" class="evm-btn evm-btn-primary" data-evm-action="open-new">+ Nuevo lead</button></div>' +
           '<div class="evm-grid evm-grid-kpi" style="margin-bottom:12px">' +
-          R.miniKpi('Leads en el periodo', F.int(s.total)) +
+          R.miniKpi('Leads en el periodo', F.int(s.total), 'seg:all') +
           R.miniKpi('Tiempo medio a 1er contacto', s.stats.avgFirstContactH == null ? '—' : F.dec(s.stats.avgFirstContactH, 1) + ' h') +
-          R.miniKpi('Seguimientos vencidos', F.int(s.stats.vencidos)) +
-          R.miniKpi('Descartados', F.int(s.stats.descartados)) +
-          R.miniKpi('Rechazados', F.int(s.stats.rechazados)) +
-          R.miniKpi('Capital colocado', F.money(s.funnel.capital)) + '</div>' +
+          R.miniKpi('Seguimientos vencidos', F.int(s.stats.vencidos), 'seg:venc') +
+          R.miniKpi('Rechazados', F.int(s.stats.rechazados), 'seg:rej') +
+          R.miniKpi('Capital colocado', F.money(s.funnel.capital), 'seg:stage:' + (cfg.stages.length - 1)) + '</div>' +
           '<div class="evm-stagebar">' + cfg.stages.map((st, i) =>
-            '<div class="evm-stagebar-item" style="border-top-color:' + st.color + '" title="' + E(st.hint) + '"><span>' + E(st.label) + '</span><b>' + F.int(s.funnel.counts[i]) + '</b><span>' +
-            (i === 0 ? 'alcanzaron la etapa' : F.pct(U.div(s.funnel.counts[i] * 100, s.funnel.counts[i - 1]), 0) + ' de la anterior') + '</span></div>').join('') +
-          '<div class="evm-stagebar-item" style="border-top-color:' + cfg.rejected.color + ';background:var(--evm-color-danger-soft)" title="' + E(cfg.rejected.hint) + '"><span>' + E(cfg.rejected.label) + '</span><b>' + F.int(s.funnel.rechazados) + '</b><span>' + F.pct(U.div(s.funnel.rechazados * 100, s.funnel.counts[SI(cfg, 'calificado')]), 0) + ' de los calificados</span></div></div>' +
+            '<button type="button" class="evm-stagebar-item evm-click" data-evm-action="drill" data-evm-value="seg:stage:' + i + '" style="border-top-color:' + st.color + '" title="' + E(st.hint) + ' · clic para ver los leads"><span>' + E(st.label) + '</span><b>' + F.int(s.funnel.counts[i]) + '</b><span>' +
+            (i === 0 ? 'alcanzaron la etapa' : F.pct(U.div(s.funnel.counts[i] * 100, s.funnel.counts[i - 1]), 0) + ' de la anterior') + '</span></button>').join('') +
+          '<button type="button" class="evm-stagebar-item evm-click" data-evm-action="drill" data-evm-value="seg:rej" style="border-top-color:' + cfg.rejected.color + ';background:var(--evm-color-danger-soft)" title="' + E(cfg.rejected.hint) + ' · clic para ver los leads"><span>' + E(cfg.rejected.label) + '</span><b>' + F.int(s.funnel.rechazados) + '</b><span>' + F.pct(U.div(s.funnel.rechazados * 100, s.funnel.counts[0]), 0) + ' de los leads</span></button></div>' +
+          '<p class="evm-board-hint" style="margin:-4px 0 10px">Haz clic en cualquier número para ver la lista de leads con toda su información.</p>' +
           (vm.ui.pipeMode === 'kanban' ? R.kanban(vm) : R.leadTable(vm));
       },
       liveBadge(st) {
@@ -1313,11 +1453,14 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
           '<button type="button" class="evm-btn evm-btn-sm" data-evm-action="dismiss-toast" data-evm-value="' + E(x.lead.id) + '">Ocultar</button></div></div>').join('') +
           (extra ? '<div class="evm-toast" style="border-left-color:var(--evm-color-warning)">Y ' + extra + ' leads más sin atender. <button type="button" class="evm-btn evm-btn-sm" data-evm-action="go-sla">Ver todos</button></div>' : '');
       },
-      miniKpi(label, value) { return '<div class="evm-card evm-kpi"><div class="evm-kpi-label">' + E(label) + '</div><div class="evm-kpi-value">' + value + '</div></div>'; },
+      miniKpi(label, value, drill) {
+        if (!drill) return '<div class="evm-card evm-kpi"><div class="evm-kpi-label">' + E(label) + '</div><div class="evm-kpi-value">' + value + '</div></div>';
+        return '<button type="button" class="evm-card evm-kpi evm-click" data-evm-action="drill" data-evm-value="' + E(drill) + '" title="Ver la lista de leads"><div class="evm-kpi-label">' + E(label) + '</div><div class="evm-kpi-value">' + value + '</div><div class="evm-click-hint">Ver leads →</div></button>';
+      },
       periodNote(range, what, extra) { return '<p class="evm-muted" style="margin:0 0 12px;font-size:12.5px">' + E(what) + ' del ' + F.date(range.from) + ' al ' + F.date(range.to) + ' · datos de Meta cerrados al día anterior' + E(extra || '') + '</p>'; },
       kanban(vm) {
         const max = cfg.thresholds.kanbanCardsPerColumn;
-        return '<p class="evm-board-hint">Arrastra una tarjeta a otra columna para cambiar su etapa' + (vm.seg.rejected ? ' o marcarla como rechazada' : '') + '. Clic para abrir la ficha.</p><div class="evm-board">' + cfg.stages.map((st, i) => {
+        return R.srcLegend() + '<p class="evm-board-hint">Arrastra una tarjeta a otra columna para cambiar su etapa' + (vm.seg.rejected ? ' o marcarla como rechazada' : '') + '. Clic para abrir la ficha.</p><div class="evm-board">' + cfg.stages.map((st, i) => {
           const items = vm.seg.byStage[i];
           const iApr = SI(cfg, 'aprobacion');
           const sum = items.reduce((a, l) => a + (i >= iApr ? (l.montoAprobado || l.montoSolicitado) : l.montoSolicitado), 0);
@@ -1335,19 +1478,32 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
           (items.length ? items.slice(0, max).map(l => R.leadCard(l, vm)).join('') : '<div class="evm-empty">Sin rechazos</div>') +
           (items.length > max ? '<div class="evm-more">+' + (items.length - max) + ' más · usa la vista Lista</div>' : '') + '</section>';
       },
+      srcPill(l, long) {
+        const ch = cfg.channels.find(c => c.id === l.canal) || cfg.channels[cfg.channels.length - 1];
+        const org = l.tipo === 'organico';
+        return '<span class="evm-src' + (org ? ' evm-src-org' : '') + '" style="--c:' + ch.color + '" title="' + E(ch.label + ' · ' + (org ? 'Orgánico' : 'Campaña') + (l.campaignName ? ' · ' + l.campaignName : '')) + '">' +
+          (org ? '<span class="evm-src-dot"></span>' : '') + E((long ? ch.label : ch.short) + ' · ' + (org ? 'Orgánico' : 'Campaña')) + '</span>';
+      },
+      srcLegend() {
+        return '<div class="evm-src-legend"><span>Origen:</span>' + cfg.channels.map(c => '<span class="evm-src" style="--c:' + c.color + '">' + E(c.label) + '</span>').join('') +
+          '<span style="margin-left:6px">Relleno = <b>Campaña</b> · Con borde y punto = <b>Orgánico</b></span></div>';
+      },
       leadCard(l, vm) {
         const last = l.actividades[0];
         const venc = l.status === 'abierto' && l.proximoSeguimiento && l.proximoSeguimiento < vm.today;
         const sinAtender = vm.overdueIds && vm.overdueIds.has(l.id);
-        return '<article class="evm-lead-card"' + (sinAtender ? ' style="border-color:var(--evm-color-danger)"' : '') + ' tabindex="0" role="button" draggable="true" data-evm-drag="' + E(l.id) + '" data-evm-action="open-lead" data-evm-value="' + E(l.id) + '" data-evm-service="' + E(l.servicio) + '">' +
+        const chColor = (cfg.channels.find(c => c.id === l.canal) || {}).color || 'var(--evm-color-border)';
+        return '<article class="evm-lead-card" style="' + (sinAtender ? 'border-color:var(--evm-color-danger)' : 'border-left-color:' + chColor) + '" tabindex="0" role="button" draggable="true" data-evm-drag="' + E(l.id) + '" data-evm-action="open-lead" data-evm-value="' + E(l.id) + '" data-evm-service="' + E(l.servicio) + '">' +
           '<button type="button" class="evm-card-del" data-evm-action="ask-delete" data-evm-value="' + E(l.id) + '" title="Eliminar lead" aria-label="Eliminar lead ' + E(l.nombre || '') + '">🗑</button>' +
           '<div class="evm-lead-name">' + E(l.nombre || '(sin nombre)') + '</div>' +
+          '<div class="evm-lead-meta">' + R.srcPill(l) + '</div>' +
           '<div class="evm-lead-meta"><span class="evm-chip evm-chip-' + E(l.servicio || 'x') + '">' + E(svcShort(l.servicio)) + '</span>' +
           '<span>' + F.money(l.montoSolicitado) + '</span>' +
           (l.enCobertura === false ? '<span class="evm-chip evm-chip-bad">Fuera de cobertura</span>' : '') +
-          (l.status === 'descartado' ? '<span class="evm-chip evm-chip-bad">Descartado</span>' : '') + (l.status === 'rechazado' ? '<span class="evm-chip evm-chip-bad">Rechazado · ' + E(l.motivoRechazo || 'sin motivo') + '</span>' : '') + '</div>' +
+          (l.status === 'rechazado' ? '<span class="evm-chip evm-chip-bad">Rechazado · ' + E(l.motivoRechazo || 'sin motivo') + '</span>' : '') + '</div>' +
           '<div class="evm-lead-meta"><span>' + E(l.distrito || 'Sin distrito') + '</span><span>· ' + E(l.asesor || 'Sin asesor') + '</span></div>' +
           '<div class="evm-lead-meta">' + (sinAtender ? '<span class="evm-chip evm-chip-bad">⏰ Sin atender &gt; ' + cfg.attention.slaMinutes + ' min</span>' : '') +
+          (last && last.tipo === 'wa_in' ? '<span class="evm-chip evm-chip-warn" title="El último mensaje es del cliente y no tiene respuesta">💬 Mensaje sin responder</span>' : '') +
           (last ? '<span>' + actType(last.tipo).icon + ' ' + F.dateTime(last.fecha) + '</span>' : (sinAtender ? '' : '<span class="evm-chip evm-chip-warn">Sin acciones</span>')) +
           (venc ? '<span class="evm-chip evm-chip-warn">Seguimiento vencido</span>' : '') + '</div></article>';
       },
@@ -1361,7 +1517,7 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
               '<td><span class="evm-chip evm-chip-' + E(l.servicio || 'x') + '">' + E(svcShort(l.servicio)) + '</span></td><td class="evm-num">' + F.money(l.montoSolicitado) + '</td>' +
               '<td>' + E(l.distrito) + (l.enCobertura === false ? ' <span class="evm-chip evm-chip-bad">Fuera</span>' : '') + '</td>' +
               '<td><span class="evm-chip" style="border-color:' + st.color + ';border-width:2px">' + E(st.short) + '</span>' + (l.status !== 'abierto' ? ' <span class="evm-chip evm-chip-bad">' + (l.status === 'rechazado' ? 'Rechazado' : 'Descartado') + '</span>' : '') + '</td>' +
-              '<td>' + E(l.asesor) + '</td><td class="evm-muted">' + E(l.campaignName || l.origen) + '</td>' +
+              '<td>' + E(l.asesor) + '</td><td class="evm-muted">' + R.srcPill(l) + ' ' + E(l.campaignName || l.origen) + '</td>' +
               '<td>' + (last ? actType(last.tipo).icon + ' ' + F.dateTime(last.fecha) : '—') + '</td><td>' + F.date(l.proximoSeguimiento) + '</td></tr>';
           }).join('') + '</tbody></table>' + (rows.length > 400 ? '<p class="evm-muted">Mostrando 400 de ' + rows.length + '. Afina los filtros.</p>' : '') + '</div>';
       },
@@ -1374,7 +1530,7 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
         const opt = (arr, cur) => arr.map(x => '<option value="' + E(x.v) + '"' + (String(cur) === String(x.v) ? ' selected' : '') + '>' + E(x.t) + '</option>').join('');
         const msg = vm.ui.modalMsg ? '<div class="evm-msg ' + (vm.ui.modalMsg.ok ? 'evm-msg-ok' : 'evm-msg-err') + '" role="status">' + E(vm.ui.modalMsg.text) + '</div>' : '';
         return '<div class="evm-modal-backdrop" data-evm-action="close-modal-bg"><div class="evm-modal" role="dialog" aria-modal="true" aria-label="Ficha del lead">' +
-          '<div class="evm-modal-head"><div style="flex:1"><h2>' + E(l.nombre || '(sin nombre)') + '</h2><div class="evm-muted" style="font-size:12.5px">Lead ' + E(l.id) + ' · ingresó ' + F.dateTime(l.createdAt) + ' · ' + E(l.origen) + '</div></div>' +
+          '<div class="evm-modal-head"><div style="flex:1"><h2>' + E(l.nombre || '(sin nombre)') + '</h2><div class="evm-muted" style="font-size:12.5px">Lead ' + E(l.id) + ' · ingresó ' + F.dateTime(l.createdAt) + ' · ' + R.srcPill(l, true) + ' ' + E(l.origen) + '</div></div>' +
           (wa ? '<a class="evm-btn" href="' + wa + '" target="_blank" rel="noopener">WhatsApp</a>' : '') +
           '<button type="button" class="evm-btn" data-evm-action="ask-delete" data-evm-value="' + E(l.id) + '" title="Eliminar lead">🗑 Eliminar</button>' +
           '<button type="button" class="evm-btn" data-evm-action="close-modal">Cerrar</button></div>' +
@@ -1396,15 +1552,16 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
           '</div><h3 style="margin-top:16px">Gestión</h3><div class="evm-form-grid">' +
           '<label>Asesor<select class="evm-select" name="asesor">' + opt([{ v: '', t: 'Sin asignar' }].concat((l.asesor && cfg.advisors.indexOf(l.asesor) < 0 ? [l.asesor] : []).concat(cfg.advisors).map(a => ({ v: a, t: cfg.advisors.indexOf(a) < 0 ? a + ' (retirado)' : a }))), l.asesor) + '</select></label>' +
           '<label>Etapa<select class="evm-select" name="stage">' + opt(cfg.stages.map(s => ({ v: s.id, t: s.label })), l.stage) + '</select></label>' +
-          '<label>Estado<select class="evm-select" name="status">' + opt([{ v: 'abierto', t: 'Abierto' }, { v: 'descartado', t: 'Descartado / desistió' }, { v: 'rechazado', t: 'Rechazado (crédito no aprobado)' }], l.status) + '</select></label>' +
-          '<label>Motivo de descarte<select class="evm-select" name="motivoDescarte">' + opt([{ v: '', t: '—' }].concat(cfg.discardReasons.map(x => ({ v: x, t: x }))), l.motivoDescarte) + '</select></label>' +
+          '<label>Estado<select class="evm-select" name="status">' + opt([{ v: 'abierto', t: 'Abierto' }, { v: 'rechazado', t: 'Rechazado (no siguió)' }], l.status) + '</select></label>' +
           '<label>Motivo de rechazo<select class="evm-select" name="motivoRechazo">' + opt([{ v: '', t: '—' }].concat(cfg.rejectReasons.map(x => ({ v: x, t: x }))).concat(l.motivoRechazo && cfg.rejectReasons.indexOf(l.motivoRechazo) < 0 ? [{ v: l.motivoRechazo, t: l.motivoRechazo }] : []), l.motivoRechazo) + '</select></label>' +
           '<label>Próximo seguimiento<input class="evm-input" type="date" name="proximoSeguimiento" value="' + E(l.proximoSeguimiento) + '"></label>' +
           '<label>Monto aprobado (S/)<input class="evm-input" type="number" min="0" step="100" name="montoAprobado" value="' + (l.montoAprobado || '') + '"></label>' +
           '<label>Monto desembolsado (S/)<input class="evm-input" type="number" min="0" step="100" name="montoDesembolsado" value="' + (l.montoDesembolsado || '') + '"></label>' +
-          '<label>Origen<input class="evm-input" value="' + E(l.campaignName ? l.campaignName + ' › ' + l.adsetName + ' › ' + l.adName : l.origen) + '" disabled></label>' +
+          (l.campaignName || l.fromMeta ? '<label>Origen<input class="evm-input" value="' + E(l.campaignName ? l.campaignName + ' › ' + l.adsetName + ' › ' + l.adName : l.origen) + '" disabled></label>'
+            : '<label>Origen (red social y tipo)<select class="evm-select" name="origen">' + (cfg.origins.indexOf(l.origen) < 0 ? '<option selected>' + E(l.origen) + '</option>' : '') + cfg.origins.map(o => '<option' + (o === l.origen ? ' selected' : '') + '>' + E(o) + '</option>').join('') + '</select></label>') +
           '</div><div class="evm-toolbar" style="margin:14px 0 0"><button class="evm-btn evm-btn-primary" type="submit">Guardar cambios</button>' +
           (next && l.status === 'abierto' ? '<button type="button" class="evm-btn evm-btn-accent" data-evm-action="advance" data-evm-value="' + E(l.id) + '">Avanzar a ' + E(next.label) + ' →</button>' : '') + '</div></form>' +
+          R.waPanel(l, vm) +
           '<form class="evm-card" style="margin-top:14px" data-evm-form="add-activity" data-evm-value="' + E(l.id) + '"><h3>Registrar acción del asesor</h3><div class="evm-form-grid">' +
           '<label>Tipo de acción<select class="evm-select" name="tipo">' + cfg.activityTypes.filter(a => !a.system).map(a => '<option value="' + a.id + '">' + a.icon + ' ' + E(a.label) + '</option>').join('') + '</select></label>' +
           '<label>Resultado<input class="evm-input" name="resultado" placeholder="Ej.: contactado, no contesta, envió documentos" required></label>' +
@@ -1417,14 +1574,65 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
             (a.resultado ? ' · ' + E(a.resultado) : '') + '<br><small>' + F.dateTime(a.fecha) + ' · ' + E(a.asesor) + '</small>' + (a.nota ? '<div>' + E(a.nota) + '</div>' : '') + '</div></li>').join('') + '</ul>' : '<p class="evm-empty">Aún no hay acciones registradas.</p>') +
           '</div></div></div>' + R.districtList();
       },
+      // Conversación de WhatsApp dentro de la ficha (número conectado al sistema)
+      waPanel(l, vm) {
+        const st = vm.status && vm.status.whatsapp;
+        const on = vm.source === 'demo' || (st && st.configurado);
+        if (!on || !l.celular) return '';
+        const msgs = l.actividades.filter(a => a.tipo === 'wa_in' || a.tipo === 'wa_out' || a.tipo === 'wa_auto').slice().sort((a, b) => a.fecha < b.fecha ? -1 : 1);
+        const lastIn = msgs.filter(a => a.tipo === 'wa_in').pop();
+        const open = lastIn && (Date.now() - Date.parse(lastIn.fecha)) < 24 * 3600e3;
+        const until = open ? F.dateTime(new Date(Date.parse(lastIn.fecha) + 24 * 3600e3).toISOString()) : '';
+        const bubbles = msgs.length ? msgs.slice(-40).map(a => {
+          const me = a.tipo !== 'wa_in';
+          return '<div class="evm-wa-msg ' + (me ? 'evm-wa-out' : 'evm-wa-in') + '"><div>' + E(a.tipo === 'wa_auto' ? '🤖 ' + (a.resultado || 'Bienvenida automática') : a.nota || a.resultado) + '</div><small>' + F.dateTime(a.fecha) + (me && a.asesor ? ' · ' + E(a.asesor) : '') + '</small></div>';
+        }).join('') : '<p class="evm-muted" style="margin:6px 0">Todavía no hay mensajes de WhatsApp con este cliente.</p>';
+        return '<div class="evm-card" style="margin-top:14px"><div style="display:flex;align-items:center;gap:8px;justify-content:space-between"><h3 style="margin:0">💬 WhatsApp del sistema</h3>' +
+          '<button type="button" class="evm-btn evm-btn-sm" data-evm-action="wa-refresh" data-evm-value="' + E(l.id) + '">↻ Actualizar</button></div>' +
+          '<div class="evm-wa-chat">' + bubbles + '</div>' +
+          (open ? '<form data-evm-form="wa-send" data-evm-value="' + E(l.id) + '" style="display:flex;gap:8px;align-items:flex-end;margin-top:8px"><textarea class="evm-textarea" name="texto" rows="2" placeholder="Escribe tu respuesta…" required style="flex:1;min-height:44px"></textarea><button class="evm-btn evm-btn-primary" type="submit">Enviar</button></form>' +
+            '<p class="evm-muted" style="font-size:12px;margin:6px 0 0">Puedes responder libremente hasta el ' + E(until) + ' (24 h desde el último mensaje del cliente).</p>'
+            : '<p class="evm-muted" style="font-size:12.5px;margin:8px 0">' + (lastIn ? 'Pasaron más de 24 h desde el último mensaje del cliente.' : 'El cliente aún no ha escrito a este número.') + ' WhatsApp solo permite iniciar la conversación con la plantilla aprobada.</p>' +
+              '<button type="button" class="evm-btn evm-btn-sm" data-evm-action="wa-template" data-evm-value="' + E(l.id) + '">🤖 Enviar plantilla de bienvenida</button>') + '</div>';
+      },
       districtList() { return '<datalist id="evm-districts">' + cfg.coverage.districts.map(d => '<option value="' + E(d) + '">').join('') + '</datalist>'; },
+      // Lista de leads de una etapa / indicador, con toda su información
+      drillModal(vm) {
+        const dr = vm.ui.drill; if (!dr) return '';
+        const ids = dr.mode === 'current' && dr.current ? dr.current : dr.reached;
+        const byId = new Map(vm.allLeads.map(l => [l.id, l]));
+        const rows = ids.map(id => byId.get(id)).filter(Boolean);
+        const tog = dr.current ? '<span class="evm-seg" style="margin-right:8px"><button type="button" data-evm-action="drill-mode" data-evm-value="reached" class="' + (dr.mode !== 'current' ? 'evm-is-active' : '') + '">Alcanzaron la etapa (' + dr.reached.length + ')</button>' +
+          '<button type="button" data-evm-action="drill-mode" data-evm-value="current" class="' + (dr.mode === 'current' ? 'evm-is-active' : '') + '">Están ahora en esta etapa (' + dr.current.length + ')</button></span>' : '';
+        const lastAct = l => l.actividades.find(a => a.tipo !== 'cambio_etapa') || l.actividades[0];
+        const ageD = l => Math.max(0, Math.floor((Date.now() - Date.parse(l.createdAt)) / 864e5));
+        const head = ['Ingreso', 'Cliente', 'Celular', 'DNI', 'Correo', 'Distrito', 'Servicio', 'Monto solicitado', 'Red social', 'Campaña / origen', 'Asesor', 'Etapa actual', 'Estado', 'Última acción', 'Próx. seguimiento', 'Días'];
+        const body = rows.map(l => {
+          const st = cfg.stages[l.stageIdx] || cfg.stages[0], la = lastAct(l);
+          return '<tr class="evm-click" data-evm-action="drill-open" data-evm-value="' + E(l.id) + '" title="Abrir la ficha">' +
+            '<td>' + F.date(l.date) + '</td><td><b>' + E(l.nombre || '(sin nombre)') + '</b></td><td>' + E(l.celular) + '</td><td>' + E(l.dni) + '</td><td>' + E(l.correo) + '</td>' +
+            '<td>' + E(l.distrito) + (l.enCobertura === false ? ' <span class="evm-chip evm-chip-bad">Fuera</span>' : '') + '</td><td>' + E(svcShort(l.servicio)) + '</td><td class="evm-num">' + F.money(l.montoSolicitado) + '</td>' +
+            '<td>' + R.srcPill(l) + '</td><td>' + E(l.campaignName || l.origen) + '</td><td>' + E(l.asesor) + '</td>' +
+            '<td><span class="evm-chip" style="border-color:' + st.color + ';border-width:2px">' + E(st.short) + '</span></td>' +
+            '<td>' + (l.status === 'rechazado' ? '<span class="evm-chip evm-chip-bad">Rechazado</span><br><small>' + E(l.motivoRechazo) + '</small>' : 'Abierto') + '</td>' +
+            '<td>' + (la ? actType(la.tipo).icon + ' ' + E(actType(la.tipo).label) + '<br><small>' + F.dateTime(la.fecha) + (la.resultado ? ' · ' + E(la.resultado) : '') + '</small>' : '<span class="evm-chip evm-chip-warn">Sin acciones</span>') + '</td>' +
+            '<td>' + (l.proximoSeguimiento ? F.date(l.proximoSeguimiento) : '—') + '</td><td class="evm-num">' + ageD(l) + '</td></tr>';
+        }).join('');
+        return '<div class="evm-modal-backdrop" data-evm-action="close-modal-bg"><div class="evm-modal" role="dialog" aria-modal="true" aria-label="' + E(dr.title) + '" style="max-width:1320px;width:96vw">' +
+          '<div class="evm-modal-head"><div style="flex:1"><h2>' + E(dr.title) + ' · ' + F.int(rows.length) + ' leads</h2><div class="evm-muted" style="font-size:12.5px">' + E(dr.sub || '') + ' Clic en una fila para abrir la ficha.</div></div>' +
+          '<button type="button" class="evm-btn" data-evm-action="close-modal">Cerrar</button></div>' +
+          '<div class="evm-toolbar" style="margin:0 0 10px">' + tog + '<div style="flex:1"></div><button type="button" class="evm-btn evm-btn-primary evm-btn-sm" data-evm-action="drill-export" data-evm-value="xlsx"' + (rows.length ? '' : ' disabled') + '>⬇ Excel</button>' +
+          '<button type="button" class="evm-btn evm-btn-sm" data-evm-action="drill-export" data-evm-value="csv"' + (rows.length ? '' : ' disabled') + '>⬇ CSV</button></div>' +
+          (rows.length ? '<div class="evm-drill-wrap"><table class="evm-drill-table"><thead><tr>' + head.map(h => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>' + body + '</tbody></table></div>'
+            : '<p class="evm-muted">No hay leads en esta selección.</p>') + '</div></div>';
+      },
       deleteModal(vm) {
         const l = vm.lead; if (!l) return '';
         const msg = vm.ui.modalMsg ? '<div class="evm-msg ' + (vm.ui.modalMsg.ok ? 'evm-msg-ok' : 'evm-msg-err') + '" role="status">' + E(vm.ui.modalMsg.text) + '</div>' : '';
         return '<div class="evm-modal-backdrop" data-evm-action="close-modal-bg"><div class="evm-modal" role="alertdialog" aria-modal="true" aria-label="Eliminar lead" style="max-width:440px">' +
           '<div class="evm-modal-head"><div style="flex:1"><h2>¿Eliminar este lead?</h2></div></div>' + msg +
           '<div class="evm-card"><p style="margin:0 0 6px"><b>' + E(l.nombre || '(sin nombre)') + '</b>' + (l.celular ? ' · ' + E(l.celular) : '') + '</p>' +
-          '<p class="evm-card-sub" style="margin:0">Se borran sus datos y su historial de acciones para todos los usuarios. <b>No se puede deshacer.</b> Si solo no califica, mejor márcalo como <i>Descartado</i>.</p>' +
+          '<p class="evm-card-sub" style="margin:0">Se borran sus datos y su historial de acciones para todos los usuarios. <b>No se puede deshacer.</b> Si solo no siguió, mejor márcalo como <i>Rechazado</i> con su motivo.</p>' +
           '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button type="button" class="evm-btn" data-evm-action="close-modal">Cancelar</button>' +
           '<button type="button" class="evm-btn evm-btn-danger" data-evm-action="confirm-delete" data-evm-value="' + E(l.id) + '">🗑 Sí, eliminar</button></div></div></div></div>';
       },
@@ -1536,11 +1744,11 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
 
       metricas(vm) {
         R._charts = [];
-        const tabs = [['resumen', 'Resumen'], ['campanas', 'Campañas y anuncios'], ['embudo', 'Embudo y colocación'], ['atencion', 'Tiempo de atención'], ['historico', 'Histórico y comparativos']];
+        const tabs = [['resumen', 'Resumen'], ['campanas', 'Campañas y anuncios'], ['embudo', 'Embudo y colocación'], ['atencion', 'Tiempo de atención'], ['asesores', 'Asesores e IA'], ['historico', 'Histórico y comparativos']];
         const sub = '<nav class="evm-subtabs">' + tabs.map(t => '<button type="button" class="' + (vm.ui.metTab === t[0] ? 'evm-is-active' : '') + '" data-evm-action="met-tab" data-evm-value="' + t[0] + '">' + t[1] + '</button>').join('') + '</nav>';
-        const body = { resumen: R.metResumen, campanas: R.metCampanas, embudo: R.metEmbudo, atencion: R.metAtencion, historico: R.metHistorico }[vm.ui.metTab] || R.metResumen;
+        const body = { resumen: R.metResumen, campanas: R.metCampanas, embudo: R.metEmbudo, atencion: R.metAtencion, asesores: R.metAsesores, historico: R.metHistorico }[vm.ui.metTab] || R.metResumen;
         const msg = vm.ui.msg ? '<div class="evm-msg ' + (vm.ui.msg.ok ? 'evm-msg-ok' : 'evm-msg-err') + '" role="status">' + E(vm.ui.msg.text) + '</div>' : '';
-        return msg + sub + R.periodNote(vm.range, 'Periodo') + body(vm);
+        return msg + sub + (vm.ui.metTab === 'asesores' ? R.periodNote(vm.segRange, 'Trabajo') : R.periodNote(vm.range, 'Periodo')) + body(vm);
       },
       kpi(label, value, cur, prev, goodWhen, tag, foot) {
         return '<div class="evm-card evm-kpi"><div class="evm-kpi-label">' + E(label) + (tag ? ' <span class="evm-kpi-tag">' + tag + '</span>' : '') + '</div><div class="evm-kpi-value">' + value + '</div><div class="evm-kpi-foot">' +
@@ -1579,7 +1787,7 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
           R.chart('res-funnel', '🔻 Eficiencia del funnel', 'De impresiones a créditos colocados (escala logarítmica).', R.hbarConfig(['Impresiones', 'Clics', 'Leads Meta', 'Leads CRM', 'Calificados', 'Colocados'], steps.map(v => Math.max(v, 0.9)),
             ['var(--evm-chart-5)', 'var(--evm-chart-4)', 'var(--evm-chart-1)', 'var(--evm-chart-3)', 'var(--evm-chart-2)', 'var(--evm-color-success)'], v => F.int(v), i => i ? 'Tasa vs. paso anterior: ' + F.pct(U.div(steps[i] * 100, steps[i - 1]), 2) : '', true), 250) +
           '</div><div class="evm-grid evm-grid-2" style="margin-top:16px">' +
-          R.chart('res-plat', '📱 Leads por plataforma', 'Dónde llenó el formulario el cliente.', R.donutConfig(m.byPlat.map(x => x.label), m.byPlat.map(x => x.count), m.byPlat.map(x => x.color)), 250) +
+          R.chart('res-plat', '📱 Leads por red social', 'De dónde vino cada lead del periodo: color fuerte = campaña, color claro = orgánico.', R.donutConfig(m.byPlat.map(x => x.label), m.byPlat.map(x => x.count), m.byPlat.map(x => x.color)), 250) +
           R.alertsCard(m.alerts) + '</div>';
       },
       alertsCard(alerts) {
@@ -1622,9 +1830,8 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
         return '<div class="evm-grid evm-grid-2">' +
           '<div class="evm-card"><h3>🔻 Embudo: Meta → seguimiento</h3><p class="evm-card-sub">Leads de Meta ingresados en el periodo, por etapa alcanzada. % vs etapa anterior.</p>' + R.funnelBars(t.leads, f) + '</div>' +
           R.chart('emb-svc', '🚗🏠 Embudo por servicio', 'Leads que alcanzaron cada etapa (y rechazados), vehicular vs. inmobiliaria.', bySvc, 300) + '</div>' +
-          '<div class="evm-grid evm-grid-3" style="margin-top:16px">' +
+          '<div class="evm-grid evm-grid-2" style="margin-top:16px">' +
           R.chart('emb-rejected', '⛔ Motivos de rechazo', 'Por qué no se aprobaron los créditos (' + F.int(f.rechazados) + ' rechazados).', R.hbarConfig(rej.map(r => r.key), rej.map(r => r.count), rej.map(() => 'var(--evm-color-danger)@0.8'), v => F.int(v), i => F.pct(U.div(rej[i].count * 100, f.rechazados), 1) + ' de los rechazos'), 300) +
-          R.chart('emb-reasons', '❌ Motivos de descarte', 'Por qué se pierden los leads (' + F.int(f.descartados) + ' descartados).', R.hbarConfig(reasons.map(r => r.key), reasons.map(r => r.count), reasons.map((r, i) => i < 3 ? 'var(--evm-chart-3)' : 'var(--evm-chart-1)@0.6'), v => F.int(v), i => F.pct(U.div(reasons[i].count * 100, f.descartados), 1) + ' de los descartes'), 300) +
           R.chart('emb-capital', '🏦 Capital colocado por campaña', 'Créditos desembolsados que nacieron de cada campaña.', R.hbarConfig(cap.map(c => R.short(c.name)), cap.map(c => c.capital), cap.map((c, i) => ['var(--evm-chart-5)', 'var(--evm-chart-1)', 'var(--evm-chart-4)', 'var(--evm-chart-3)', 'var(--evm-chart-2)'][i % 5]), v => F.money(v), i => cap[i].colocados + ' créditos · costo por colocado ' + F.money(cap[i].costColocado, 2)), 300) + '</div>' +
           R.serviceSplit(vm) + R.cohortTable(m.weekly, 'Cohortes semanales: ¿qué pasó con los leads de cada semana?', 'Semana de ingreso del lead. Las semanas recientes siguen madurando.', true);
       },
@@ -1767,9 +1974,60 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
           (vm.ui.cfgExport ? '<textarea class="evm-textarea" readonly style="font-family:var(--evm-font-mono);font-size:12px;min-height:120px">' + E(vm.ui.cfgExport) + '</textarea>' : '') +
           '<textarea class="evm-textarea" id="evm-cfg-import" placeholder="Pega aquí una configuración copiada…" style="margin-top:8px;font-family:var(--evm-font-mono);font-size:12px"></textarea><div class="evm-toolbar" style="margin:8px 0 0"><button type="button" class="evm-btn" data-evm-action="cfg-import">Cargar configuración pegada</button></div>');
         return bar + msgHtml + advisors + stages + services + '<div class="evm-grid evm-grid-2"><div>' + attention + '</div><div>' + goals + '</div></div>' +
-          '<div class="evm-grid evm-grid-3"><div>' + list('rejectReasons', '⛔ Motivos de rechazo', 'Cuando la empresa no aprueba el crédito.', 'Nuevo motivo de rechazo') + '</div><div>' + list('discardReasons', '❌ Motivos de descarte', 'Cuando el lead se pierde o desiste.', 'Nuevo motivo') + '</div><div>' + list('origins', '📥 Orígenes del lead', 'Opciones al crear un lead manual.', 'Nuevo origen') + '</div></div>' + coverage + backup;
+          '<div class="evm-grid evm-grid-3"><div>' + list('rejectReasons', '⛔ Motivos de rechazo', 'Cuando la empresa no aprueba el crédito.', 'Nuevo motivo de rechazo') + '</div><div>' + list('origins', '📥 Orígenes del lead', 'Opciones al crear un lead manual.', 'Nuevo origen') + '</div></div>' + coverage + backup;
       },
 
+      metAsesores(vm) {
+        const r = vm.adv; if (!r) return '';
+        const rows = r.rows, pal = ['var(--evm-chart-1)', 'var(--evm-chart-2)', 'var(--evm-chart-3)', 'var(--evm-chart-4)', 'var(--evm-chart-5)', 'var(--evm-chart-1)@0.55', 'var(--evm-chart-3)@0.55'];
+        const tot = k => rows.reduce((x, y) => x + (y[k] || 0), 0);
+        const allMins = rows.filter(x => x.medMin != null);
+        const team = r.humano;
+        const top = R.miniKpi('Acciones de los asesores', F.int(tot('acciones'))) + R.miniKpi('Contactos por día (equipo)', F.dec(tot('contactosDia'), 1)) +
+          R.miniKpi('1er contacto · mediana asesores', R.dur(team.medMin)) + R.miniKpi('Leads sin acción > 48 h', F.int(tot('olvidados'))) +
+          R.miniKpi('Seguimientos vencidos', F.int(tot('vencidos'))) + R.miniKpi('Leads sin ninguna respuesta', F.int(r.sinRespuesta));
+        const enc = encodeURIComponent;
+        const table = '<div class="evm-card" style="margin-top:12px"><h3>👩‍💼 Trabajo por asesor</h3><p class="evm-card-sub">Leads asignados en el periodo y acciones que cada asesor registró. Clic en los números de leads para ver la lista.</p>' +
+          '<div class="evm-table-wrap"><table class="evm-table evm-adv-table"><thead><tr><th>Asesor</th><th class="evm-num">Leads asignados</th><th class="evm-num">Contactados</th><th class="evm-num">1er contacto (mediana)</th><th class="evm-num">En ≤ ' + cfg.attention.slaMinutes + ' min</th>' +
+          '<th class="evm-num">Acciones</th><th class="evm-num">📞 Llamadas</th><th class="evm-num">💬 WhatsApp</th><th class="evm-num">🏢 Visitas</th><th class="evm-num">✉️ Correos</th><th class="evm-num">📝 Notas</th>' +
+          '<th class="evm-num">Acciones / día</th><th class="evm-num">Contactos / día</th><th class="evm-num">Días con actividad</th><th class="evm-num">Vencidos</th><th class="evm-num">Sin acción &gt; 48 h</th>' +
+          '<th class="evm-num">Calificados</th><th class="evm-num">Colocados</th><th class="evm-num">Capital</th><th class="evm-num">Rechazados</th></tr></thead><tbody>' +
+          (rows.length ? rows.map(x => '<tr><td><b>' + E(x.name) + '</b></td>' +
+            '<td class="evm-num"><button type="button" class="evm-linkbtn" data-evm-action="drill" data-evm-value="adv:asesor:' + E(enc(x.name)) + '">' + F.int(x.asignados) + '</button></td>' +
+            '<td class="evm-num">' + F.int(x.contactados) + ' <small class="evm-muted">' + F.pct(x.pctContact, 0) + '</small></td><td class="evm-num">' + R.dur(x.medMin) + '</td><td class="evm-num">' + F.pct(x.enSla, 0) + '</td>' +
+            '<td class="evm-num"><b>' + F.int(x.acciones) + '</b></td><td class="evm-num">' + F.int(x.byType.llamadas) + '</td><td class="evm-num">' + F.int(x.byType.whatsapp) + '</td><td class="evm-num">' + F.int(x.byType.visitas) + '</td><td class="evm-num">' + F.int(x.byType.correos) + '</td><td class="evm-num">' + F.int(x.byType.notas) + '</td>' +
+            '<td class="evm-num">' + F.dec(x.accionesDia, 1) + '</td><td class="evm-num">' + F.dec(x.contactosDia, 1) + '</td><td class="evm-num">' + F.int(x.diasActivos) + ' / ' + r.days.length + '</td>' +
+            '<td class="evm-num">' + (x.vencidos ? '<span class="evm-chip evm-chip-warn">' + x.vencidos + '</span>' : '0') + '</td>' +
+            '<td class="evm-num">' + (x.olvidados ? '<button type="button" class="evm-linkbtn" data-evm-action="drill" data-evm-value="adv:olv:' + E(enc(x.name)) + '"><span class="evm-chip evm-chip-bad">' + x.olvidados + '</span></button>' : '0') + '</td>' +
+            '<td class="evm-num">' + F.int(x.calificados) + '</td><td class="evm-num">' + F.int(x.colocados) + '</td><td class="evm-num">' + F.money(x.capital) + '</td><td class="evm-num">' + F.int(x.rechazados) + '</td></tr>').join('')
+            : '<tr><td colspan="20" class="evm-muted">Sin datos en el periodo.</td></tr>') + '</tbody></table></div></div>';
+        const showDays = r.days.slice(-31), off = r.days.length - showDays.length;
+        const daily = { type: 'bar', data: { labels: showDays.map(d => F.dm(d)), datasets: rows.filter(x => x.contactosDia > 0).slice(0, 7).map((x, i) => ({ label: x.name, data: x.perDay.slice(off), backgroundColor: pal[i % pal.length], borderRadius: 3 })) },
+          options: R.opts({ plugins: { legend: { display: true } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }) };
+        const types = [['llamadas', '📞 Llamadas', 'var(--evm-chart-1)'], ['whatsapp', '💬 WhatsApp', 'var(--evm-chart-3)'], ['visitas', '🏢 Visitas', 'var(--evm-chart-4)'], ['correos', '✉️ Correos', 'var(--evm-chart-2)'], ['notas', '📝 Notas', 'var(--evm-chart-5)']];
+        const withActs = rows.filter(x => x.acciones > 0);
+        const byType = { type: 'bar', data: { labels: withActs.map(x => x.name), datasets: types.map(t => ({ label: t[1], data: withActs.map(x => x.byType[t[0]]), backgroundColor: t[2], borderRadius: 3 })) },
+          options: R.opts({ indexAxis: 'y', plugins: { legend: { display: true } }, scales: { x: { stacked: true, beginAtZero: true, ticks: { precision: 0 } }, y: { stacked: true } } }) };
+        const ia = r.ia, hu = r.humano, hasIA = ia.n > 0 || r.aiActs > 0;
+        const cmp = (label, a, b, fmt, better) => {
+          const va = a == null ? '—' : fmt(a), vb = b == null ? '—' : fmt(b);
+          const win = a == null || b == null || a === b ? '' : ((better === 'low' ? a < b : a > b) ? 'ia' : 'hu');
+          return '<tr><td>' + label + '</td><td class="evm-num"' + (win === 'ia' ? ' style="font-weight:700;color:var(--evm-color-success)"' : '') + '>' + va + '</td><td class="evm-num"' + (win === 'hu' ? ' style="font-weight:700;color:var(--evm-color-success)"' : '') + '>' + vb + '</td></tr>';
+        };
+        const pct = v => F.pct(v, 0), num = v => F.dec(v, 1);
+        const iaCard = '<div class="evm-card" style="margin-top:16px"><h3>🤖 IA vs asesores: primera respuesta</h3><p class="evm-card-sub">Cada lead del periodo se agrupa según quién le respondió primero: la IA (o la bienvenida automática) o un asesor. En verde, el mejor resultado.</p>' +
+          '<div class="evm-table-wrap"><table class="evm-table"><thead><tr><th>Indicador</th><th class="evm-num">🤖 IA / automatización</th><th class="evm-num">👩‍💼 Asesores</th></tr></thead><tbody>' +
+          cmp('Leads con primera respuesta', ia.n, hu.n, F.int) + cmp('Tiempo a la primera respuesta (mediana)', ia.medMin, hu.medMin, R.dur, 'low') +
+          cmp('Respondidos en ≤ ' + cfg.attention.slaMinutes + ' min', ia.sla, hu.sla, pct) + cmp('Respondidos fuera de horario (' + (cfg.attention.businessHours || { start: 9 }).start + '–' + (cfg.attention.businessHours || { end: 18 }).end + ' h y domingos)', ia.fuera, hu.fuera, pct) +
+          cmp('Llegaron a Calificado', ia.calif, hu.calif, pct) + cmp('Se colocó el crédito', ia.coloc, hu.coloc, pct) + cmp('Rechazados', ia.rech, hu.rech, pct, 'low') +
+          cmp('Acciones del asesor por lead', ia.accHum, hu.accHum, num, 'low') + '</tbody></table></div>' +
+          '<p class="evm-muted" style="font-size:12px;margin:10px 0 0">IA en el periodo: ' + F.int(r.aiActs) + ' acciones registradas · ' + F.int(r.aiAuto) + ' bienvenidas automáticas · ' + F.int(r.aiCambios) + ' cambios de etapa.' +
+          (hasIA ? '' : ' <b>Aún no hay acciones de IA.</b> Cuando el flujo de IA esté activo, debe registrar cada acción en el lead con el asesor <b>"IA"</b> (por la API del sistema, con la clave de integración); así se compara automáticamente aquí.') + '</p></div>';
+        return '<div class="evm-grid evm-grid-kpi">' + top + '</div>' + table +
+          '<div class="evm-grid evm-grid-2" style="margin-top:16px">' +
+          R.chart('adv-daily', '📈 Leads contactados por día', 'Leads distintos con una llamada, WhatsApp, correo o visita ese día, por asesor' + (off ? ' (últimos 31 días)' : '') + '.', daily, 280) +
+          R.chart('adv-types', '🧮 Acciones por tipo', 'Qué hace cada asesor en el periodo.', byType, 280) + '</div>' + iaCard;
+      },
       metHistorico(vm) {
         const h = vm.met.hist;
         const wd = h.weekday;
@@ -1794,11 +2052,12 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
         const rows = [{ label: 'Leads (Meta)', v: metaLeads, color: 'var(--evm-chart-5)' }].concat(cfg.stages.map((s, i) => ({ label: i === 0 ? 'Leads en CRM' : s.label, v: f.counts[i], color: s.color })));
         // FIX: la barra se escala al mayor valor (antes podía pasar del 100% si el CRM tenía más leads que Meta)
         const max = Math.max.apply(null, rows.map(r => r.v).concat([1, f.rechazados]));
-        return rows.map((r, i) => '<div class="evm-funnel-row"><span>' + E(r.label) + '</span><div class="evm-funnel-bar"><i style="width:' + (r.v / max * 100).toFixed(1) + '%;background:' + r.color + '"></i></div>' +
+        return rows.map((r, i) => '<div class="evm-funnel-row' + (i > 0 ? ' evm-click" role="button" tabindex="0" data-evm-action="drill" data-evm-value="met:stage:' + (i - 1) + '" title="Ver los leads' : '') + '"><span>' + E(r.label) + '</span><div class="evm-funnel-bar"><i style="width:' + (r.v / max * 100).toFixed(1) + '%;background:' + r.color + '"></i></div>' +
           '<div class="evm-funnel-val"><b>' + F.int(r.v) + '</b><small>' + (i === 0 ? '100%' : F.pct(U.div(r.v * 100, rows[i - 1].v), 1)) + '</small></div></div>').join('') +
-          '<div class="evm-funnel-row" style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--evm-color-border)"><span style="color:var(--evm-color-danger);font-weight:600">' + E(cfg.rejected.label) + '</span><div class="evm-funnel-bar"><i style="width:' + (f.rechazados / max * 100).toFixed(1) + '%;background:' + cfg.rejected.color + '"></i></div>' +
-          '<div class="evm-funnel-val"><b>' + F.int(f.rechazados) + '</b><small>' + F.pct(U.div(f.rechazados * 100, f.counts[SI(cfg, 'calificado')]), 1) + ' de calificados</small></div></div>' +
-          '<p class="evm-muted" style="font-size:12px;margin:8px 0 0">Capital colocado: <b>' + F.money(f.capital) + '</b> · Rechazados: ' + F.int(f.rechazados) + ' · Descartados: ' + F.int(f.descartados) + '</p>';
+          '<div class="evm-funnel-row evm-click" role="button" tabindex="0" data-evm-action="drill" data-evm-value="met:rej" title="Ver los leads" style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--evm-color-border)"><span style="color:var(--evm-color-danger);font-weight:600">' + E(cfg.rejected.label) + '</span><div class="evm-funnel-bar"><i style="width:' + (f.rechazados / max * 100).toFixed(1) + '%;background:' + cfg.rejected.color + '"></i></div>' +
+          '<div class="evm-funnel-val"><b>' + F.int(f.rechazados) + '</b><small>' + F.pct(U.div(f.rechazados * 100, f.counts[0]), 1) + ' de los leads</small></div></div>' +
+          '<p class="evm-click-hint" style="margin:6px 0 0">Haz clic en una etapa para ver sus leads.</p>' +
+          '<p class="evm-muted" style="font-size:12px;margin:8px 0 0">Capital colocado: <b>' + F.money(f.capital) + '</b> · Rechazados: ' + F.int(f.rechazados) + '</p>';
       },
       entitySection(vm) {
         const m = vm.met, ui = vm.ui;
@@ -1898,7 +2157,7 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
     const makeDraft = c => { const s = Settings.extract(c); return Object.assign(s, { advisors: s.advisors.map(n => ({ name: n, original: n })), removed: [], stageRemoved: [], districtsText: s.coverage.districts.join('\n') }); };
     const state = {
       data: null,
-      ui: { view: cfg.routing.defaultView, period: '30d', pipeMode: 'kanban', search: '', fService: '', fAdvisor: '', fStatus: 'abierto',
+      ui: { view: cfg.routing.defaultView, period: '30d', pipeMode: 'kanban', search: '', fService: '', fAdvisor: '', fCanal: '', fTipo: '', fStatus: 'todos',
         customFrom: '', customTo: '', metTab: 'resumen', level: 'campaign', statusFilter: 'todas', sort: { key: 'spend', dir: -1 }, histId: null, modal: null, leadId: null, msg: null, modalMsg: null, importPreview: null, importRows: null, draft: null }
     };
     const validPeriods = cfg.periods.map(p => p.id).concat(['custom']);
@@ -1915,7 +2174,13 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
       const prev = Calc.prevRange(range);
       // FIX: Meta cierra al día anterior, pero los leads creados HOY (manuales o CSV) deben verse en el seguimiento.
       // Si el periodo llega al último día de datos, el seguimiento se extiende hasta hoy.
-      const segRange = range.to === d.range.until && d.today > range.to ? Object.assign({}, range, { to: d.today }) : range;
+      let segRange = range.to === d.range.until && d.today > range.to ? Object.assign({}, range, { to: d.today }) : range;
+      // Periodo personalizado: los leads usan las fechas elegidas tal cual (pueden incluir hoy); las métricas de Meta se cortan en ayer
+      if (range.custom && ui.customFrom && ui.customTo) {
+        let a = ui.customFrom, b = ui.customTo; if (a > b) { const t = a; a = b; b = t; }
+        const top = d.today || d.range.until; if (b > top) b = top; if (a > b) a = b; if (a < d.range.since) a = d.range.since;
+        segRange = { from: a, to: b, days: U.diffDays(a, b) + 1, custom: true };
+      }
       const overdue = Calc.overdueNow(d.leads, cfg, Date.now());
       const vm = { ui, source: d.source, status: d.status, today: d.today, range, segRange, bounds: { from: d.range.since, to: d.range.until }, campaigns: d.entities.campaigns,
         overdueCount: overdue.length, overdueIds: new Set(overdue.map(x => x.lead.id)) };
@@ -1932,18 +2197,19 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
         const q = U.norm(ui.search);
         const qDigits = q.replace(/\D/g, '');
         const list = segLeads.filter(l => (!q || U.norm(l.nombre + ' ' + l.celular + ' ' + l.dni + ' ' + l.correo).indexOf(q) >= 0 || (qDigits.length >= 4 && (l.celular + ' ' + l.dni).indexOf(qDigits) >= 0)) &&
-          (!ui.fService || l.servicio === ui.fService) && (!ui.fAdvisor || l.asesor === ui.fAdvisor) && (ui.fStatus === 'todos' || l.status === ui.fStatus))
+          (!ui.fService || l.servicio === ui.fService) && (!ui.fAdvisor || l.asesor === ui.fAdvisor) && (!ui.fCanal || l.canal === ui.fCanal) && (!ui.fTipo || l.tipo === ui.fTipo) && (ui.fStatus === 'todos' || l.status === ui.fStatus))
           .sort((a, b) => a.createdAt < b.createdAt ? 1 : -1);
         vm.seg = { total: segLeads.length, list, byStage: cfg.stages.map(s => list.filter(l => l.stage === s.id && l.status !== 'rechazado')),
-          rejected: ui.fStatus === 'descartado' ? null : segLeads.filter(l => l.status === 'rechazado' && (!q || U.norm(l.nombre + ' ' + l.celular + ' ' + l.dni + ' ' + l.correo).indexOf(q) >= 0) && (!ui.fService || l.servicio === ui.fService) && (!ui.fAdvisor || l.asesor === ui.fAdvisor)).sort((a, b) => a.createdAt < b.createdAt ? 1 : -1),
+          rejected: ui.fStatus === 'abierto' ? null : segLeads.filter(l => l.status === 'rechazado' && (!q || U.norm(l.nombre + ' ' + l.celular + ' ' + l.dni + ' ' + l.correo).indexOf(q) >= 0) && (!ui.fService || l.servicio === ui.fService) && (!ui.fAdvisor || l.asesor === ui.fAdvisor) && (!ui.fCanal || l.canal === ui.fCanal) && (!ui.fTipo || l.tipo === ui.fTipo)).sort((a, b) => a.createdAt < b.createdAt ? 1 : -1),
           funnel: Calc.funnel(segLeads, cfg.stages), stats: Calc.pipelineStats(segLeads, cfg, d.today) };
-        state._lastSeg = vm.seg;
+        state._lastSeg = vm.seg; state._segLeads = segLeads;
         vm.viewHtml = Render.seguimiento(vm);
       } else {
         ui.view = 'metricas';
         const rowsCur = d.insights.filter(x => Calc.inRange(x.date, range));
         const rowsPrev = d.insights.filter(x => Calc.inRange(x.date, prev));
         const metaLeadsCur = leadsInRange.filter(l => l.fromMeta);
+        state._metLeads = metaLeadsCur;
         const metaLeadsPrev = d.leads.filter(l => l.fromMeta && Calc.inRange(l.date, prev));
         const totals = Calc.derive(Calc.sum(rowsCur)), prevTotals = Calc.derive(Calc.sum(rowsPrev));
         const campTable = Calc.entityTable('campaign', d, range, prev, cfg);
@@ -1968,13 +2234,18 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
         const bySvcLeads = cfg.services.map(s => ({ label: s.short, count: metaLeadsCur.filter(l => l.servicio === s.id).length, color: svcColor[s.id] || 'var(--evm-chart-5)' }))
           .concat([{ label: 'Sin definir', count: metaLeadsCur.filter(l => !l.servicio).length, color: 'var(--evm-color-muted)' }]).filter(x => x.count > 0);
         const platColor = { Facebook: 'var(--evm-chart-4)', Instagram: 'var(--evm-chart-3)', Messenger: 'var(--evm-chart-1)', TikTok: 'var(--evm-chart-2)', 'Otro / manual': 'var(--evm-chart-5)' };
-        const byPlat = Calc.countBy(metaLeadsCur, l => l.plataforma || 'Otro / manual').map(x => ({ label: x.key, count: x.count, color: platColor[x.key] || 'var(--evm-chart-5)' }));
+        const byPlat = [];
+        cfg.channels.forEach(c => ['campana', 'organico'].forEach(t => {
+          const n = leadsInRange.filter(l => l.canal === c.id && l.tipo === t).length;
+          if (n) byPlat.push({ label: c.label + ' · ' + (t === 'campana' ? 'Campaña' : 'Orgánico'), count: n, color: t === 'campana' ? c.color : c.color + '73' });
+        }));
         const histId = ui.histId && (ui.histId === 'all' || d.entities.campaigns.some(c => c.id === ui.histId)) ? ui.histId : 'all';
         const hc = campTable.find(c => c.id === histId) || {};
         const histRows = histId === 'all' ? rowsCur : rowsCur.filter(x => x.campaignId === histId);
         const histLeads = histId === 'all' ? metaLeadsCur : metaLeadsCur.filter(l => l.campaignId === histId);
         const histDays = Calc.daily(histRows, histLeads, range);
         const daily = Calc.daily(rowsCur, metaLeadsCur, range);
+        if (ui.metTab === 'asesores') { vm.adv = Calc.advisorReport(cfg, d.leads, segRange, d.today); state._advLeads = d.leads.filter(l => Calc.inRange(l.date, segRange)); }
         vm.met = { totals, prevTotals, funnel: Calc.funnel(metaLeadsCur, cfg.stages), prevFunnel: Calc.funnel(metaLeadsPrev, cfg.stages),
           daily, alerts, table, tableTotals: tt, statusCounts, bySvc, campTable, bySvcLeads, byPlat,
           adTable: ui.level === 'ad' ? table : Calc.entityTable('ad', d, range, prev, cfg),
@@ -1989,6 +2260,7 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
       }
       if (ui.modal === 'lead') { vm.lead = d.leads.find(l => l.id === ui.leadId); if (!vm.lead) ui.modal = null; else vm.modalHtml = Render.leadModal(vm); }
       if (ui.modal === 'drop') { vm.lead = ui.drop && d.leads.find(l => l.id === ui.drop.leadId); if (!vm.lead) ui.modal = null; else vm.modalHtml = Render.dropModal(vm); }
+      if (ui.modal === 'drill') { vm.allLeads = d.leads; if (!ui.drill) ui.modal = null; else vm.modalHtml = Render.drillModal(vm); }
       if (ui.modal === 'del') { vm.lead = d.leads.find(l => l.id === ui.delId); if (!vm.lead) ui.modal = null; else vm.modalHtml = Render.deleteModal(vm); }
       if (ui.modal === 'export') { vm.exportCounts = { filtrados: exportRows('filtrados').length, todos: d.leads.length }; vm.modalHtml = Render.exportModal(vm); }
       if (ui.modal === 'new') vm.modalHtml = Render.newLeadModal(vm);
@@ -2066,6 +2338,7 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
     // Cerrar una ventana secundaria abierta desde la ficha (mover / eliminar) vuelve a la ficha
     const dismiss = () => {
       const u = state.ui;
+      if (u.modal === 'lead' && u.backDrill && u.drill) { u.modal = 'drill'; u.backDrill = false; u.modalMsg = null; return; }
       if ((u.modal === 'drop' || u.modal === 'del') && u.backLead && state.data.leads.some(l => l.id === u.backLead)) { u.modal = 'lead'; u.leadId = u.backLead; u.modalMsg = null; u.backLead = null; u.drop = null; }
       else { closeModal(); u.backLead = null; u.drop = null; }
     };
@@ -2117,12 +2390,12 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
       const fullD = ymd => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(ymd || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : (ymd || ''); };
       const statusTxt = { abierto: 'Abierto', descartado: 'Descartado', rechazado: 'Rechazado' };
       const head = ['ID', 'Fecha de ingreso', 'Nombre', 'DNI', 'Celular', 'Correo', 'Distrito', 'En cobertura', 'Servicio', 'Monto solicitado (S/)', 'Detalle de la garantía',
-        'Etapa', 'Estado', 'Motivo de descarte', 'Motivo de rechazo', 'Asesor', 'Origen', 'Plataforma', 'Campaña', 'Conjunto', 'Anuncio',
+        'Etapa', 'Estado', 'Motivo de rechazo', 'Asesor', 'Origen', 'Red social', 'Tipo', 'Campaña', 'Conjunto', 'Anuncio',
         'Monto aprobado (S/)', 'Monto desembolsado (S/)', 'Próximo seguimiento', 'N.° de acciones', 'Última acción', 'Fecha última acción', 'Resultado última acción'];
       const body = rows.map(l => {
         const last = l.actividades[0], st = cfg.stages[l.stageIdx] || cfg.stages[0];
         return [l.id, fullDt(l.createdAt), l.nombre, l.dni, l.celular, l.correo, l.distrito, l.enCobertura === false ? 'No' : l.enCobertura === true ? 'Sí' : '',
-          svcShort(l.servicio), l.montoSolicitado || null, l.garantiaDetalle, st.label, statusTxt[l.status] || l.status, l.motivoDescarte, l.motivoRechazo, l.asesor, l.origen, l.plataforma,
+          svcShort(l.servicio), l.montoSolicitado || null, l.garantiaDetalle, st.label, statusTxt[l.status] || l.status, l.motivoRechazo, l.asesor, l.origen, (cfg.channels.find(c => c.id === l.canal) || {}).label || 'Otros', l.tipo === 'organico' ? 'Orgánico' : 'Campaña',
           l.campaignName, l.adsetName, l.adName, l.montoAprobado || null, l.montoDesembolsado || null, fullD(l.proximoSeguimiento),
           l.actividades.length, last ? actType(last.tipo).label : '', last ? fullDt(last.fecha) : '', last ? (last.resultado || last.nota || '') : ''];
       });
@@ -2193,6 +2466,39 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
         notify.dismissed.delete(v);
         closeModal(); state.ui.backLead = null; state.ui.delId = null;
         flash('Se eliminó el lead ' + (L.nombre || v) + '.', true); render(); checkSla();
+      },
+      async 'wa-refresh'() { if (Data._cfg.dataSource === 'api') { try { await Data.refresh(state.data); } catch (e) { } } state.ui.modalMsg = null; render(); },
+      async 'wa-template'(v) {
+        try { await Data.sendWhatsApp(state.data, v, { plantilla: true }); if (Data._cfg.dataSource === 'api') await Data.refresh(state.data); state.ui.modalMsg = { ok: true, text: 'Se envió la plantilla de bienvenida por WhatsApp.' }; }
+        catch (e) { state.ui.modalMsg = { ok: false, text: String(e.message || 'No se pudo enviar.').replace(/^API \d+ en \S+: /, '') }; }
+        render();
+      },
+      async drill(v) {
+        const [scope, kind, arg] = String(v).split(':');
+        const base = scope === 'met' ? (state._metLeads || []) : scope === 'adv' ? (state._advLeads || []) : (state._segLeads || []);
+        const today = state.data.today, last = cfg.stages.length - 1, ids = a => a.map(l => l.id);
+        const sortNew = a => a.slice().sort((x, y) => x.createdAt < y.createdAt ? 1 : -1);
+        const where = scope === 'met' ? 'Leads de Meta del periodo de métricas.' : scope === 'adv' ? 'Leads del periodo asignados al asesor.' : 'Leads ingresados en el periodo elegido.';
+        let d;
+        if (kind === 'stage') {
+          const i = Math.max(0, Math.min(last, parseInt(arg, 10) || 0)), st = cfg.stages[i];
+          d = { title: i === last ? st.label + ' (créditos colocados)' : st.label, sub: where, reached: ids(sortNew(base.filter(l => l.stageIdx >= i))), current: ids(sortNew(base.filter(l => l.stageIdx === i && l.status === 'abierto'))), mode: 'reached' };
+        } else if (kind === 'rej') d = { title: cfg.rejected.label, sub: where, reached: ids(sortNew(base.filter(l => l.status === 'rechazado'))), current: null };
+        else if (kind === 'venc') d = { title: 'Seguimientos vencidos', sub: where + ' Abiertos con fecha de seguimiento ya pasada.', reached: ids(sortNew(base.filter(l => l.status === 'abierto' && l.proximoSeguimiento && l.proximoSeguimiento < today && l.stageIdx < last))), current: null };
+        else if (kind === 'olv') d = { title: 'Leads sin acción en más de 48 h · ' + decodeURIComponent(arg || ''), sub: 'Abiertos, de cualquier fecha.', reached: ids(sortNew(state.data.leads.filter(l => l.asesor === decodeURIComponent(arg || '') && Calc.forgotten(l, cfg)))), current: null };
+        else if (kind === 'asesor') d = { title: 'Leads de ' + decodeURIComponent(arg || ''), sub: where, reached: ids(sortNew(base.filter(l => l.asesor === decodeURIComponent(arg || '')))), current: null };
+        else d = { title: 'Leads del periodo', sub: where, reached: ids(sortNew(base)), current: null };
+        state.ui.drill = d; state.ui.modal = 'drill'; state.ui.modalMsg = null; render();
+      },
+      async 'drill-mode'(v) { if (state.ui.drill) state.ui.drill.mode = v; render(); },
+      async 'drill-open'(v) { state.ui.backDrill = true; state.ui.modal = 'lead'; state.ui.leadId = v; state.ui.modalMsg = null; render(); },
+      async 'drill-export'(fmt) {
+        const dr = state.ui.drill; if (!dr) return;
+        const ids = dr.mode === 'current' && dr.current ? dr.current : dr.reached, byId = new Map(state.data.leads.map(l => [l.id, l]));
+        const rows = ids.map(id => byId.get(id)).filter(Boolean); if (!rows.length) return;
+        const table = exportTable(rows), name = 'leads-' + U.norm(dr.title).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) + '-' + U.limaToday();
+        if (fmt === 'xlsx') downloadBlob(Xlsx.build(table, 'Leads'), name + '.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        else downloadBlob('\ufeff' + toCsv(table), name + '.csv', 'text/csv;charset=utf-8');
       },
       async 'open-export'() { state.ui.modal = 'export'; state.ui.modalMsg = null; render(); },
       async export(v) {
@@ -2362,7 +2668,7 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
     });
     // Tarjetas del kanban accesibles con teclado
     rootEl.addEventListener('keydown', ev => {
-      if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.classList && ev.target.classList.contains('evm-lead-card')) { ev.preventDefault(); ev.target.click(); }
+      if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.classList && (ev.target.classList.contains('evm-lead-card') || (ev.target.classList.contains('evm-click') && ev.target.tagName !== 'BUTTON'))) { ev.preventDefault(); ev.target.click(); }
     });
     // Arrastrar y soltar tarjetas entre columnas (computadora; en celular se usa la ficha del lead)
     let dragId = null;
@@ -2408,8 +2714,10 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
       if (k === 'dateFrom' || k === 'dateTo') {
         if (!ev.target.value || !state.data) return;
         const d = state.data, cur = Calc.periodRange(state.ui.period, d.range.until, d.range.since, { from: state.ui.customFrom, to: state.ui.customTo });
-        state.ui.customFrom = k === 'dateFrom' ? ev.target.value : cur.from;
-        state.ui.customTo = k === 'dateTo' ? ev.target.value : cur.to;
+        const isCustom = state.ui.period === 'custom' && state.ui.customFrom && state.ui.customTo;
+        const prevFrom = isCustom ? state.ui.customFrom : cur.from, prevTo = isCustom ? state.ui.customTo : (d.today || cur.to);
+        state.ui.customFrom = k === 'dateFrom' ? ev.target.value : prevFrom;
+        state.ui.customTo = k === 'dateTo' ? ev.target.value : prevTo;
         state.ui.period = 'custom'; saveUi(); render(); return;
       }
       if (k === 'import-file') {
@@ -2446,12 +2754,12 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
           const celular = Data.clean.phone(fd.celular);
           const patch = { nombre: fd.nombre, dni: fd.dni, celular, correo: (fd.correo || '').toLowerCase(), distrito: dist.distrito, enCobertura: dist.enCobertura,
             servicio: fd.servicio, montoSolicitado: U.num(fd.montoSolicitado), garantiaDetalle: fd.garantiaDetalle, asesor: fd.asesor, status: fd.status,
-            motivoDescarte: fd.status === 'descartado' ? fd.motivoDescarte : '', motivoRechazo: fd.status === 'rechazado' ? fd.motivoRechazo : '', proximoSeguimiento: fd.proximoSeguimiento, montoAprobado: U.num(fd.montoAprobado), montoDesembolsado: U.num(fd.montoDesembolsado) };
+            motivoDescarte: '', motivoRechazo: fd.status === 'rechazado' ? fd.motivoRechazo : '', proximoSeguimiento: fd.proximoSeguimiento, montoAprobado: U.num(fd.montoAprobado), montoDesembolsado: U.num(fd.montoDesembolsado) };
           if (celular && celular.length !== 9) return modalErr('El celular debe tener 9 dígitos.');
           if (fd.dni && !/^\d{8}$/.test(fd.dni)) return modalErr('El DNI debe tener 8 dígitos.');
           if (celular && celular !== L.celular) { const dup = state.data.leads.find(x => x.id !== L.id && x.celular === celular); if (dup) return modalErr('Ese celular ya pertenece a ' + dup.nombre + ' (' + dup.id + ').'); }
           const amt = Calc.amountError(cfg, F, patch.servicio, patch.montoSolicitado); if (amt) return modalErr(amt);
-          if (fd.status === 'descartado' && !fd.motivoDescarte) return modalErr('Elige el motivo de descarte.');
+          if (fd.origen && fd.origen !== L.origen) Object.assign(patch, { origen: fd.origen, canal: Data.channelOf({}, { origen: fd.origen }), tipo: Data.typeOf({}, { origen: fd.origen }) });
           if (fd.status === 'rechazado' && !fd.motivoRechazo) return modalErr('Elige el motivo de rechazo.');
           if (fd.status === 'rechazado' && newIdx >= cfg.stages.length - 1) return modalErr('Un crédito ya colocado no puede marcarse como rechazado.');
           // FIX: las mismas reglas que el botón "Avanzar" se aplican al cambiar la etapa desde el selector
@@ -2461,8 +2769,14 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
           const wasStatus = L.status;
           await Data.updateLead(state.data, id, patch);
           if (newIdx !== L.stageIdx) await changeStage(L, newIdx, fd.asesor);
-          if (wasStatus !== patch.status) await Data.addActivity(state.data, id, { id: U.uid('A'), tipo: 'cambio_etapa', fecha: U.nowIso(), asesor: fd.asesor, resultado: '', nota: patch.status === 'descartado' ? 'Descartado: ' + patch.motivoDescarte : patch.status === 'rechazado' ? 'Rechazado: ' + patch.motivoRechazo : 'Reabierto' });
+          if (wasStatus !== patch.status) await Data.addActivity(state.data, id, { id: U.uid('A'), tipo: 'cambio_etapa', fecha: U.nowIso(), asesor: fd.asesor, resultado: '', nota: patch.status === 'rechazado' ? 'Rechazado: ' + patch.motivoRechazo : 'Reabierto' });
           state.ui.modalMsg = { ok: true, text: 'Cambios guardados.' }; render();
+        }
+        if (kind === 'wa-send') {
+          const texto = String(fd.texto || '').trim(); if (!texto) return modalErr('Escribe el mensaje.');
+          try { await Data.sendWhatsApp(state.data, id, { texto }); state.ui.modalMsg = { ok: true, text: 'Mensaje enviado por WhatsApp.' }; }
+          catch (e) { state.ui.modalMsg = { ok: false, text: String(e.message || 'No se pudo enviar el mensaje.').replace(/^API \d+ en \S+: /, '') }; }
+          render(); return;
         }
         if (kind === 'drop-move') {
           const L = state.data.leads.find(l => l.id === id), t = state.ui.drop && state.ui.drop.target; if (!L || t == null) { closeModal(); render(); return; }
@@ -2502,7 +2816,7 @@ button.evm-step-reject:hover { background: var(--evm-color-danger-soft) !importa
           const L = await Data.createLead(state.data, raw);
           closeModal();
           // FIX: se limpian filtros para que el lead recién creado sea visible
-          Object.assign(state.ui, { view: 'seguimiento', search: '', fService: '', fAdvisor: '', fStatus: 'abierto' });
+          Object.assign(state.ui, { view: 'seguimiento', search: '', fService: '', fAdvisor: '', fCanal: '', fTipo: '', fStatus: 'todos' });
           flash('Lead creado' + (L.enCobertura === false ? ' — atención: ' + L.distrito + ' está fuera de la cobertura (' + cfg.coverage.label + ').' : '.'), L.enCobertura !== false);
           render();
         }
