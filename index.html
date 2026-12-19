@@ -287,6 +287,10 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
 .evm-drill-table tr.evm-click:hover td { background: var(--evm-color-info-soft); }
 .evm-drill-wrap { max-height: 60vh; overflow: auto; border: 1px solid var(--evm-color-border); border-radius: 10px; }
 .evm-adv-table td, .evm-adv-table th { white-space: nowrap; }
+.evm-answers { display: grid; grid-template-columns: minmax(160px, 38%) 1fr; gap: 6px 14px; margin: 6px 0 0; font-size: 13px; }
+.evm-answers dt { color: var(--evm-color-muted); font-weight: 600; }
+.evm-answers dd { margin: 0; font-weight: 600; word-break: break-word; }
+@media (max-width: 640px) { .evm-answers { grid-template-columns: 1fr; } .evm-answers dd { margin-bottom: 6px; } }
 .evm-wa-chat { display: flex; flex-direction: column; gap: 6px; max-height: 300px; overflow-y: auto; padding: 10px; margin-top: 8px; border-radius: 10px; background: #EFEAE2; }
 .evm-wa-msg { max-width: 78%; padding: 7px 10px; border-radius: 10px; font-size: 13px; white-space: pre-wrap; word-break: break-word; box-shadow: 0 1px 1px rgba(0,0,0,.08); }
 .evm-wa-msg small { display: block; font-size: 10.5px; color: #667; margin-top: 3px; text-align: right; }
@@ -805,7 +809,14 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
         const acts = (crm.actividades || []).concat(Array.isArray(rawActs) ? rawActs : []).filter(a => a && a.fecha).map(a => ({ id: a.id || U.uid('A'), tipo: a.tipo, fecha: a.fecha, asesor: a.asesor || '', resultado: a.resultado || '', nota: a.nota || '' }))
           .sort((a, b) => a.fecha < b.fecha ? 1 : -1);
         const campName = raw[f.campaignName] || '';
+        // Todas las respuestas del formulario tal como las llenó el cliente (pregunta → respuesta)
+        const niceQ = { full_name: 'Nombre completo', phone_number: 'Celular', email: 'Correo', dni: 'DNI', distrito: 'Distrito', monto_solicitado: 'Monto solicitado', tipo_de_garantia: 'Tipo de garantía / servicio', detalle_garantia: 'Detalle de la garantía' };
+        const stdQ = { full_name: 1, phone_number: 1, email: 1, first_name: 1, last_name: 1, city: 1, zip_code: 1 };
+        const pretty = t => { t = String(t || '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim(); return t ? t.charAt(0).toUpperCase() + t.slice(1) : ''; };
+        const respuestas = (raw[f.fieldData] || []).map(x => ({ pregunta: (x.label && !stdQ[x.label] && x.label !== x.name ? pretty(x.label) : niceQ[x.name] || pretty(x.label || x.name)), respuesta: (x.values || []).filter(v => v != null && v !== '').join(', ') }))
+          .filter(r => r.respuesta);
         const out = {
+          respuestas,
           id: String(raw[f.id]), createdAt, date: U.limaDate(createdAt) || String(createdAt).slice(0, 10),
           nombre: String(q.nombre || '').trim(), dni: String(q.dni || '').replace(/\D/g, ''), celular: Data.clean.phone(q.celular), correo: String(q.correo || '').trim().toLowerCase(),
           distrito: dist.distrito, enCobertura: dist.enCobertura,
@@ -1540,6 +1551,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
           }).join('') +
           (l.status === 'rechazado' ? '<div class="evm-step" style="background:' + cfg.rejected.color + ';color:#fff;border-color:transparent">' + E(cfg.rejected.short) + '</div>'
             : l.stageIdx < cfg.stages.length - 1 ? '<button type="button" class="evm-step evm-step-reject" data-evm-action="step-to" data-evm-value="rechazado" title="Marcar como rechazado">✕ ' + E(cfg.rejected.short) + '</button>' : '') + '</div>' + msg +
+          R.formAnswers(l) +
           '<form class="evm-card" data-evm-form="save-lead" data-evm-value="' + E(l.id) + '"><h3>Datos del cliente y solicitud</h3><p class="evm-card-sub">Cobertura: solo ' + E(cfg.coverage.label) + '.</p><div class="evm-form-grid">' +
           '<label>Nombre completo<input class="evm-input" name="nombre" value="' + E(l.nombre) + '" required></label>' +
           '<label>DNI<input class="evm-input" name="dni" value="' + E(l.dni) + '" inputmode="numeric" maxlength="8" pattern="\\d{8}" title="8 dígitos"></label>' +
@@ -1594,6 +1606,11 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
             '<p class="evm-muted" style="font-size:12px;margin:6px 0 0">Puedes responder libremente hasta el ' + E(until) + ' (24 h desde el último mensaje del cliente).</p>'
             : '<p class="evm-muted" style="font-size:12.5px;margin:8px 0">' + (lastIn ? 'Pasaron más de 24 h desde el último mensaje del cliente.' : 'El cliente aún no ha escrito a este número.') + ' WhatsApp solo permite iniciar la conversación con la plantilla aprobada.</p>' +
               '<button type="button" class="evm-btn evm-btn-sm" data-evm-action="wa-template" data-evm-value="' + E(l.id) + '">🤖 Enviar plantilla de bienvenida</button>') + '</div>';
+      },
+      formAnswers(l) {
+        if (!l.respuestas || !l.respuestas.length) return '';
+        return '<div class="evm-card" style="margin-bottom:14px"><h3>📝 Respuestas del formulario</h3><p class="evm-card-sub">Lo que el cliente respondió' + (l.campaignName ? ' en el anuncio <b>' + E(l.campaignName) + '</b>' : '') + ', tal cual.</p>' +
+          '<dl class="evm-answers">' + l.respuestas.map(r => '<dt>' + E(r.pregunta) + '</dt><dd>' + E(r.respuesta) + '</dd>').join('') + '</dl></div>';
       },
       districtList() { return '<datalist id="evm-districts">' + cfg.coverage.districts.map(d => '<option value="' + E(d) + '">').join('') + '</datalist>'; },
       // Lista de leads de una etapa / indicador, con toda su información
@@ -1766,7 +1783,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
           k('Clics en el enlace', F.int(t.clicks), t.clicks, p.clicks, 'up') + k('CTR', F.pct(t.ctr, 2), t.ctr, p.ctr, 'up', 'calc.') +
           k('CPC', F.money(t.cpc, 2), t.cpc, p.cpc, 'down', 'calc.') + k('CPM', F.money(t.cpm, 2), t.cpm, p.cpm, 'down', 'calc.') +
           k('Leads (Meta)', F.int(t.leads), t.leads, p.leads, 'up') + k('Costo por lead', F.money(t.cpl, 2), t.cpl, p.cpl, 'down', 'calc.') + '</div>' +
-          '<div class="evm-section-title">Resultado comercial y atención · leads de Meta ingresados en el periodo</div><div class="evm-grid evm-grid-kpi">' +
+          '<div class="evm-section-title">Resultado comercial y atención · leads de anuncios de Meta del periodo de métricas (hasta ayer)</div><div class="evm-grid evm-grid-kpi">' +
           k('Leads en CRM', F.int(f.counts[0]), f.counts[0], fp.counts[0], 'up', '', F.pct(U.div(f.counts[0] * 100, t.leads), 1) + ' de Meta') +
           k('Mediana 1ª respuesta', R.dur(m.att.median), m.att.median, m.prevAtt.median, 'down', 'calc.', F.pct(m.att.pctSla, 0) + ' en ≤ ' + cfg.attention.slaMinutes + ' min') +
           k('Atendidos después de ' + cfg.attention.slaMinutes + ' min', F.int(m.att.tarde), m.att.tarde, m.prevAtt.tarde, 'down', 'SLA', F.pct(U.div(m.att.tarde * 100, m.att.atendidos), 1) + ' de los atendidos') +
@@ -1820,18 +1837,23 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
       },
 
       metEmbudo(vm) {
-        const m = vm.met, t = m.totals, f = m.funnel;
+        const m = vm.met, t = m.totals, f = m.funnelAll;
+        const ch = cfg.channels.map(c => ({ c, camp: m.leadsSeg.filter(l => l.canal === c.id && l.tipo !== 'organico').length, org: m.leadsSeg.filter(l => l.canal === c.id && l.tipo === 'organico').length })).filter(x => x.camp || x.org);
+        const chLine = ch.map(x => '<span class="evm-src" style="--c:' + x.c.color + '">' + E(x.c.label) + ' ' + (x.camp + x.org) + '</span>' + (x.org ? ' <small class="evm-muted">(' + x.org + ' orgánicos)</small>' : '')).join(' ');
         const svcColors = { vehicular: 'var(--evm-color-vehicular)', inmobiliaria: 'var(--evm-color-inmobiliaria)' };
         const nSt = cfg.stages.length;
         const bySvc = { type: 'bar', data: { labels: cfg.stages.map(s => s.label).concat([cfg.rejected.label]), datasets: cfg.services.map(s => ({ label: s.short, data: m.funnelBySvc[s.id].counts.concat([m.funnelBySvc[s.id].rechazados]), backgroundColor: svcColors[s.id] || 'var(--evm-chart-5)', borderRadius: 3 })) },
-          options: R.opts({ plugins: { tooltip: { callbacks: { afterLabel: c => { const arr = c.dataset.data; if (c.dataIndex === nSt) return F.pct(U.div(arr[nSt] * 100, arr[SI(cfg, 'calificado')]), 1) + ' de los calificados'; return c.dataIndex ? 'vs. etapa anterior: ' + F.pct(U.div(arr[c.dataIndex] * 100, arr[c.dataIndex - 1]), 1) : ''; } } } } }) };
+          options: R.opts({ plugins: { tooltip: { callbacks: { afterLabel: c => { const arr = c.dataset.data; if (c.dataIndex === nSt) return F.pct(U.div(arr[nSt] * 100, arr[0]), 1) + ' de los leads'; return c.dataIndex ? 'vs. etapa anterior: ' + F.pct(U.div(arr[c.dataIndex] * 100, arr[c.dataIndex - 1]), 1) : ''; } } } } }) };
         const reasons = m.reasons.slice(0, 10), rej = m.rejReasons.slice(0, 10);
         const cap = m.campTable.filter(c => c.capital > 0).sort((a, b) => b.capital - a.capital);
         return '<div class="evm-grid evm-grid-2">' +
-          '<div class="evm-card"><h3>🔻 Embudo: Meta → seguimiento</h3><p class="evm-card-sub">Leads de Meta ingresados en el periodo, por etapa alcanzada. % vs etapa anterior.</p>' + R.funnelBars(t.leads, f) + '</div>' +
-          R.chart('emb-svc', '🚗🏠 Embudo por servicio', 'Leads que alcanzaron cada etapa (y rechazados), vehicular vs. inmobiliaria.', bySvc, 300) + '</div>' +
+          '<div class="evm-card"><h3>🔻 Embudo de leads → seguimiento</h3><p class="evm-card-sub">Todos los leads que ingresaron del ' + F.date(vm.segRange.from) + ' al ' + F.date(vm.segRange.to) + ' (incluido hoy), de cualquier canal, por etapa alcanzada. % vs etapa anterior.</p>' +
+          (chLine ? '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;font-size:12px">' + chLine + '</div>' : '') +
+          R.funnelBars(t.leads, f, 'Reportados por Meta (hasta ' + F.date(vm.range.to) + ')') +
+          '<p class="evm-muted" style="font-size:11.5px;margin:6px 0 0">"Reportados por Meta" sale de las métricas de anuncios, que llegan cerradas hasta ayer. Por eso no siempre coincide con los leads del sistema: no incluye los de hoy, ni los orgánicos, de WhatsApp o manuales.</p></div>' +
+          R.chart('emb-svc', '🚗🏠 Embudo por servicio', 'Todos los leads del periodo (incluido hoy) que alcanzaron cada etapa, y los rechazados, vehicular vs. inmobiliaria.', bySvc, 300) + '</div>' +
           '<div class="evm-grid evm-grid-2" style="margin-top:16px">' +
-          R.chart('emb-rejected', '⛔ Motivos de rechazo', 'Por qué no se aprobaron los créditos (' + F.int(f.rechazados) + ' rechazados).', R.hbarConfig(rej.map(r => r.key), rej.map(r => r.count), rej.map(() => 'var(--evm-color-danger)@0.8'), v => F.int(v), i => F.pct(U.div(rej[i].count * 100, f.rechazados), 1) + ' de los rechazos'), 300) +
+          R.chart('emb-rejected', '⛔ Motivos de rechazo', 'Por qué los leads no siguieron (' + F.int(f.rechazados) + ' rechazados).', R.hbarConfig(rej.map(r => r.key), rej.map(r => r.count), rej.map(() => 'var(--evm-color-danger)@0.8'), v => F.int(v), i => F.pct(U.div(rej[i].count * 100, f.rechazados), 1) + ' de los rechazos'), 300) +
           R.chart('emb-capital', '🏦 Capital colocado por campaña', 'Créditos desembolsados que nacieron de cada campaña.', R.hbarConfig(cap.map(c => R.short(c.name)), cap.map(c => c.capital), cap.map((c, i) => ['var(--evm-chart-5)', 'var(--evm-chart-1)', 'var(--evm-chart-4)', 'var(--evm-chart-3)', 'var(--evm-chart-2)'][i % 5]), v => F.money(v), i => cap[i].colocados + ' créditos · costo por colocado ' + F.money(cap[i].costColocado, 2)), 300) + '</div>' +
           R.serviceSplit(vm) + R.cohortTable(m.weekly, 'Cohortes semanales: ¿qué pasó con los leads de cada semana?', 'Semana de ingreso del lead. Las semanas recientes siguen madurando.', true);
       },
@@ -2048,12 +2070,12 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
           h.days.slice().reverse().map(d => '<tr><td>' + F.date(d.date) + (d.impressions ? '' : ' <span class="evm-chip evm-chip-warn">Sin entrega</span>') + '</td><td class="evm-num">' + F.money(d.spend, 2) + '</td><td class="evm-num">' + F.int(d.impressions) + '</td><td class="evm-num">' + F.int(d.reach) + '</td><td class="evm-num">' + F.int(d.clicks) + '</td><td class="evm-num">' + F.pct(d.ctr, 2) + '</td><td class="evm-num">' + F.money(d.cpc, 2) + '</td><td class="evm-num">' + F.int(d.leads) + '</td><td class="evm-num">' + F.money(d.cpl, 2) + '</td><td class="evm-num">' + F.int(d.crm) + '</td></tr>').join('') +
           '</tbody></table></div></div>';
       },
-      funnelBars(metaLeads, f) {
-        const rows = [{ label: 'Leads (Meta)', v: metaLeads, color: 'var(--evm-chart-5)' }].concat(cfg.stages.map((s, i) => ({ label: i === 0 ? 'Leads en CRM' : s.label, v: f.counts[i], color: s.color })));
+      funnelBars(metaLeads, f, metaLabel) {
+        const rows = [{ label: metaLabel || 'Leads (Meta)', v: metaLeads, color: 'var(--evm-chart-5)' }].concat(cfg.stages.map((s, i) => ({ label: i === 0 ? 'Leads en el sistema' : s.label, v: f.counts[i], color: s.color })));
         // FIX: la barra se escala al mayor valor (antes podía pasar del 100% si el CRM tenía más leads que Meta)
         const max = Math.max.apply(null, rows.map(r => r.v).concat([1, f.rechazados]));
         return rows.map((r, i) => '<div class="evm-funnel-row' + (i > 0 ? ' evm-click" role="button" tabindex="0" data-evm-action="drill" data-evm-value="met:stage:' + (i - 1) + '" title="Ver los leads' : '') + '"><span>' + E(r.label) + '</span><div class="evm-funnel-bar"><i style="width:' + (r.v / max * 100).toFixed(1) + '%;background:' + r.color + '"></i></div>' +
-          '<div class="evm-funnel-val"><b>' + F.int(r.v) + '</b><small>' + (i === 0 ? '100%' : F.pct(U.div(r.v * 100, rows[i - 1].v), 1)) + '</small></div></div>').join('') +
+          '<div class="evm-funnel-val"><b>' + F.int(r.v) + '</b><small>' + (i === 0 ? 'referencia' : i === 1 ? '100%' : F.pct(U.div(r.v * 100, rows[i - 1].v), 1)) + '</small></div></div>').join('') +
           '<div class="evm-funnel-row evm-click" role="button" tabindex="0" data-evm-action="drill" data-evm-value="met:rej" title="Ver los leads" style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--evm-color-border)"><span style="color:var(--evm-color-danger);font-weight:600">' + E(cfg.rejected.label) + '</span><div class="evm-funnel-bar"><i style="width:' + (f.rechazados / max * 100).toFixed(1) + '%;background:' + cfg.rejected.color + '"></i></div>' +
           '<div class="evm-funnel-val"><b>' + F.int(f.rechazados) + '</b><small>' + F.pct(U.div(f.rechazados * 100, f.counts[0]), 1) + ' de los leads</small></div></div>' +
           '<p class="evm-click-hint" style="margin:6px 0 0">Haz clic en una etapa para ver sus leads.</p>' +
@@ -2209,7 +2231,9 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
         const rowsCur = d.insights.filter(x => Calc.inRange(x.date, range));
         const rowsPrev = d.insights.filter(x => Calc.inRange(x.date, prev));
         const metaLeadsCur = leadsInRange.filter(l => l.fromMeta);
-        state._metLeads = metaLeadsCur;
+        // Embudo: todos los leads del periodo (Meta, WhatsApp, manuales), incluido hoy; las métricas de Meta siguen hasta ayer
+        const leadsSeg = d.leads.filter(l => Calc.inRange(l.date, segRange));
+        state._metLeads = leadsSeg;
         const metaLeadsPrev = d.leads.filter(l => l.fromMeta && Calc.inRange(l.date, prev));
         const totals = Calc.derive(Calc.sum(rowsCur)), prevTotals = Calc.derive(Calc.sum(rowsPrev));
         const campTable = Calc.entityTable('campaign', d, range, prev, cfg);
@@ -2249,9 +2273,10 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
         vm.met = { totals, prevTotals, funnel: Calc.funnel(metaLeadsCur, cfg.stages), prevFunnel: Calc.funnel(metaLeadsPrev, cfg.stages),
           daily, alerts, table, tableTotals: tt, statusCounts, bySvc, campTable, bySvcLeads, byPlat,
           adTable: ui.level === 'ad' ? table : Calc.entityTable('ad', d, range, prev, cfg),
-          funnelBySvc: Object.fromEntries(cfg.services.map(s => [s.id, Calc.funnel(metaLeadsCur.filter(l => l.servicio === s.id), cfg.stages)])),
+          funnelBySvc: Object.fromEntries(cfg.services.map(s => [s.id, Calc.funnel(leadsSeg.filter(l => l.servicio === s.id), cfg.stages)])),
+          funnelAll: Calc.funnel(leadsSeg, cfg.stages), leadsSeg,
           reasons: Calc.countBy(metaLeadsCur.filter(l => l.status === 'descartado'), l => l.motivoDescarte || 'Sin motivo'),
-          rejReasons: Calc.countBy(metaLeadsCur.filter(l => l.status === 'rechazado'), l => l.motivoRechazo || 'Sin motivo'),
+          rejReasons: Calc.countBy(leadsSeg.filter(l => l.status === 'rechazado'), l => l.motivoRechazo || 'Sin motivo'),
           weekly: Calc.weekly(daily, metaLeadsCur, cfg.stages),
           att, prevAtt: Calc.attention(d.leads.filter(l => Calc.inRange(l.date, prev)), cfg, nowMs),
           hist: { id: histId, status: hc.status, rawStatus: hc.rawStatus, days: histDays, weekly: Calc.weekly(histDays, histLeads, cfg.stages), weekday: Calc.byWeekday(histDays) } };
@@ -2391,12 +2416,12 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
       const statusTxt = { abierto: 'Abierto', descartado: 'Descartado', rechazado: 'Rechazado' };
       const head = ['ID', 'Fecha de ingreso', 'Nombre', 'DNI', 'Celular', 'Correo', 'Distrito', 'En cobertura', 'Servicio', 'Monto solicitado (S/)', 'Detalle de la garantía',
         'Etapa', 'Estado', 'Motivo de rechazo', 'Asesor', 'Origen', 'Red social', 'Tipo', 'Campaña', 'Conjunto', 'Anuncio',
-        'Monto aprobado (S/)', 'Monto desembolsado (S/)', 'Próximo seguimiento', 'N.° de acciones', 'Última acción', 'Fecha última acción', 'Resultado última acción'];
+        'Monto aprobado (S/)', 'Monto desembolsado (S/)', 'Respuestas del formulario', 'Próximo seguimiento', 'N.° de acciones', 'Última acción', 'Fecha última acción', 'Resultado última acción'];
       const body = rows.map(l => {
         const last = l.actividades[0], st = cfg.stages[l.stageIdx] || cfg.stages[0];
         return [l.id, fullDt(l.createdAt), l.nombre, l.dni, l.celular, l.correo, l.distrito, l.enCobertura === false ? 'No' : l.enCobertura === true ? 'Sí' : '',
           svcShort(l.servicio), l.montoSolicitado || null, l.garantiaDetalle, st.label, statusTxt[l.status] || l.status, l.motivoRechazo, l.asesor, l.origen, (cfg.channels.find(c => c.id === l.canal) || {}).label || 'Otros', l.tipo === 'organico' ? 'Orgánico' : 'Campaña',
-          l.campaignName, l.adsetName, l.adName, l.montoAprobado || null, l.montoDesembolsado || null, fullD(l.proximoSeguimiento),
+          l.campaignName, l.adsetName, l.adName, l.montoAprobado || null, l.montoDesembolsado || null, (l.respuestas || []).map(r => r.pregunta + ': ' + r.respuesta).join(' | '), fullD(l.proximoSeguimiento),
           l.actividades.length, last ? actType(last.tipo).label : '', last ? fullDt(last.fecha) : '', last ? (last.resultado || last.nota || '') : ''];
       });
       return [head].concat(body);
