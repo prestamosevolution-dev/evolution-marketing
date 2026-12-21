@@ -109,12 +109,45 @@
 .evm-header-spacer { flex: 1; }
 .evm-badge-demo { background: var(--evm-color-accent); color: var(--evm-color-on-accent); font-weight: 700; font-size: 11px;
   padding: 3px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: .5px; }
-.evm-period { display: flex; gap: 4px; background: rgba(255,255,255,.12); padding: 3px; border-radius: 8px; flex-wrap: wrap; }
-.evm-period button { background: transparent; border: 0; color: var(--evm-color-on-primary); padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 13px; opacity: .85; }
-.evm-period button.evm-is-active { background: var(--evm-color-surface); color: var(--evm-color-primary); opacity: 1; font-weight: 600; }
-.evm-daterange { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,.12); padding: 3px 8px; border-radius: 8px; font-size: 12.5px; flex-wrap: wrap; }
-.evm-daterange.evm-is-active { background: var(--evm-color-surface); color: var(--evm-color-primary); font-weight: 600; }
-.evm-daterange input { border: 0; border-radius: 6px; padding: 4px 6px; background: var(--evm-color-surface); color: var(--evm-color-text); min-height: 28px; }
+/* Selector de fechas (como el del Administrador de anuncios) */
+.evm-date { position: relative; margin-left: auto; }
+.evm-date-btn { display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 8px; padding: 7px 12px; cursor: pointer; font-size: 13px;
+  background: var(--evm-color-surface); color: var(--evm-color-text); min-height: 34px; max-width: 100%; }
+.evm-date-btn b { color: var(--evm-color-primary); }
+.evm-date-btn .evm-date-range { color: var(--evm-color-muted); white-space: nowrap; }
+.evm-date-btn .evm-caret { color: var(--evm-color-muted); font-size: 11px; }
+.evm-pop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 70; background: var(--evm-color-surface); color: var(--evm-color-text);
+  border: 1px solid var(--evm-color-border); border-radius: var(--evm-radius); box-shadow: 0 12px 32px rgba(19,42,116,.18); }
+.evm-date-pop { width: min(560px, calc(100vw - 24px)); display: grid; grid-template-columns: 200px 1fr; }
+.evm-date-presets { padding: 8px; border-right: 1px solid var(--evm-color-border); display: flex; flex-direction: column; gap: 2px; max-height: 440px; overflow-y: auto; }
+.evm-date-opt { display: flex; align-items: center; gap: 10px; text-align: left; border: 0; background: transparent; padding: 7px 10px; border-radius: 6px; cursor: pointer; font-size: 13.5px; }
+.evm-date-opt::before { content: ''; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--evm-color-border); flex: 0 0 auto; box-sizing: border-box; }
+.evm-date-opt:hover { background: var(--evm-color-bg); }
+.evm-date-opt.evm-is-active { font-weight: 600; color: var(--evm-color-primary); }
+.evm-date-opt.evm-is-active::before { border: 4px solid var(--evm-color-info); }
+.evm-date-side { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+.evm-date-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.evm-date-inputs label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--evm-color-muted); }
+.evm-date-sum { font-size: 13px; }
+.evm-date-note { font-size: 12px; color: var(--evm-color-muted); margin: 0; }
+.evm-pop-foot { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--evm-color-border); }
+.evm-menu { min-width: 220px; padding: 6px; display: flex; flex-direction: column; }
+.evm-menu button { text-align: left; border: 0; background: transparent; padding: 9px 12px; border-radius: 6px; cursor: pointer; font-size: 13.5px; }
+.evm-menu button:hover { background: var(--evm-color-bg); }
+.evm-moremenu { position: relative; margin-left: auto; }
+/* Filtros: un botón, un panel y etiquetas que se quitan con un clic */
+.evm-filter-panel { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--evm-color-surface); border: 1px solid var(--evm-color-border);
+  border-radius: var(--evm-radius); padding: 10px 12px; margin: -4px 0 12px; }
+.evm-fchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.evm-fchip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--evm-color-info); background: var(--evm-color-surface); color: var(--evm-color-info);
+  border-radius: 999px; padding: 3px 6px 3px 10px; font-size: 12.5px; cursor: pointer; }
+.evm-fchip span { font-weight: 700; }
+.evm-fchip:hover { background: var(--evm-color-bg); }
+.evm-badge-n { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 999px; background: var(--evm-color-info); color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
+.evm-funnel-note { font-size: 12.5px; color: var(--evm-color-muted); margin: -4px 0 10px; }
+.evm-funnel-note b { color: var(--evm-color-text); }
+.evm-q-btn { font-weight: 600; text-decoration: none; }
+.evm-q-box { margin-top: 6px; background: var(--evm-color-surface); border: 1px solid var(--evm-color-border); border-radius: var(--evm-radius-sm); padding: 8px 10px; color: var(--evm-color-text); }
 .evm-tabs { display: flex; gap: 4px; margin-top: 12px; flex-wrap: wrap; }
 .evm-tab { background: transparent; border: 0; color: var(--evm-color-on-primary); opacity: .75; padding: 10px 14px; cursor: pointer;
   border-radius: 8px 8px 0 0; font-weight: 600; }
@@ -336,21 +369,21 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
 .evm-notice-row { display: flex; gap: 8px 12px; align-items: center; flex-wrap: wrap; }
 .evm-wa-msg.evm-wa-fail { background: var(--evm-color-danger-soft); }
 .evm-wa-msg.evm-wa-fail small { color: var(--evm-color-danger); }
-.evm-filters { display: contents; }
-.evm-root .evm-filters-btn { display: none; }
 @media (max-width: 600px) {
   .evm-header-top { gap: 8px; }
   .evm-brand { font-size: 16px; }
-  .evm-period, .evm-tabs { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
-  .evm-period button, .evm-tab { white-space: nowrap; flex: 0 0 auto; }
+  .evm-tabs { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+  .evm-tab { white-space: nowrap; flex: 0 0 auto; }
+  .evm-date { width: 100%; }
+  .evm-date-btn { width: 100%; }
+  .evm-date-btn .evm-date-range { overflow: hidden; text-overflow: ellipsis; flex: 1; text-align: left; }
+  .evm-date-pop { position: fixed; left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; grid-template-columns: 1fr; max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); overflow-y: auto; }
+  .evm-date-presets { border-right: 0; border-bottom: 1px solid var(--evm-color-border); flex-direction: row; flex-wrap: wrap; max-height: none; }
+  .evm-date-opt { flex: 1 1 45%; }
   .evm-tab { padding: 9px 11px; }
   .evm-header-spacer { display: none; }
-  .evm-daterange input { width: 122px; }
-  .evm-root .evm-filters-btn { display: inline-flex; }
-  .evm-filters { display: none; }
-  .evm-filters.evm-is-open { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
-  .evm-seg-toolbar .evm-optional, .evm-board-hint, .evm-src-legend { display: none; }
-  .evm-seg-toolbar .evm-filters.evm-is-open ~ .evm-optional { display: inline-flex; }
+  .evm-board-hint, .evm-src-legend { display: none; }
+  .evm-filter-panel .evm-select { flex: 1 1 100%; }
   .evm-seg-toolbar #evm-search { flex: 1 1 100%; min-width: 0 !important; }
   .evm-kpi-strip, .evm-main .evm-stagebar { display: flex; overflow-x: auto; gap: 8px; padding-bottom: 4px; }
   .evm-kpi-strip > *, .evm-main .evm-stagebar > * { flex: 0 0 132px; }
@@ -538,8 +571,9 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
     targets: { cpl: { min: 10, max: 18 } },
 
     periods: [
-      { id: '7d', label: '7 días' }, { id: '30d', label: '30 días' }, { id: 'mes', label: 'Este mes' },
-      { id: '90d', label: '90 días' }, { id: 'todo', label: 'Todo' }
+      { id: 'ayer', label: 'Ayer' }, { id: '7d', label: 'Últimos 7 días' }, { id: '14d', label: 'Últimos 14 días' }, { id: '28d', label: 'Últimos 28 días' },
+      { id: '30d', label: 'Últimos 30 días' }, { id: '90d', label: 'Últimos 90 días' }, { id: 'mes', label: 'Este mes' }, { id: 'mes_pasado', label: 'Mes pasado' },
+      { id: 'todo', label: 'Todo' }
     ],
     customPeriodLabel: 'Personalizado',
     statusLabels: { activa: 'Activa', sin_entrega: 'Activa sin entrega', pausada: 'Pausada', sin_actividad: 'Sin actividad' },
@@ -1204,6 +1238,28 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
   const Calc = {
     // ¿Esta acción cuenta como atención? Un WhatsApp que no se entregó no cuenta
     isContact(cfg, a) { return cfg.attention.firstResponseTypes.indexOf(a.tipo) >= 0 && a.estado !== 'fallido'; },
+    // ¿El asesor ya habló con el lead? Una llamada, visita, correo o WhatsApp registrado que no sea "no contesta",
+    // o una conversación de WhatsApp (el asesor escribió y el cliente respondió)
+    // "Sin contacto": la frase dice que no contestó (en cualquier parte) y no dice que luego sí hubo conversación
+    NO_CONTACT: {
+      NEG: /(^|[^a-záéíóúñ])(no\s*(contest|respond|atend|timbr)|no\s+(entr[aoó]|ingres[aoó])\s+(la\s+)?llamada|sin\s+(respuesta|contestar)|no\s+hay\s+respuesta|no\s+se\s+(pudo|logr[oó])\s+(contactar|comunicar|ubicar)|buz[oó]n|apagad|n[uú]mero\s+(equivocad|errad|no\s+existe|no\s+v[aá]lido)|fuera\s+de\s+servicio|ocupad|colg[oó]|rechaz[oó]\s+la\s+llamada)|^\s*(equivocad|nc\b)/i,
+      DROP: /no\s*(contest|respond|atend)[a-záéíóúñ]*|sin\s+(respuesta|contestar)/gi,
+      POS: /contest[oó]|respondi[oó]|convers|habl([oóé]|amos)|interesad|confirm[oó]|acept[oó]|agend[oó]|pidi[oó]|dijo|indic[oó]|coment[oó]/i,
+      test(t) { t = String(t || ''); return this.NEG.test(t) && !this.POS.test(t.replace(this.DROP, ' ')); }
+    },
+    isAiAct(cfg, a) { const ai = ((cfg.attention && cfg.attention.aiActors) || cfg.aiActors || ['IA']).map(x => U.norm(x)); return a.tipo === 'wa_auto' || ai.indexOf(U.norm(a.asesor || '')) >= 0; },
+    // Contacto logrado por una persona del equipo (no cuenta la respuesta automática de la IA)
+    goodContact(cfg, a) { return Calc.isContact(cfg, a) && a.tipo !== 'wa_out' && !Calc.isAiAct(cfg, a) && !Calc.NO_CONTACT.test(a.resultado || ''); },
+    contacted(l, cfg) {
+      const acts = l.actividades || [];
+      if (acts.some(a => Calc.goodContact(cfg, a))) return true;
+      return acts.some(a => a.tipo === 'wa_in') && acts.some(a => a.tipo === 'wa_out' && a.estado !== 'fallido' && !Calc.isAiAct(cfg, a));
+    },
+    // Etapa que cuenta en el embudo: la que marcó el asesor, o "Contactados" si ya hubo contacto aunque no movió la etapa
+    markReach(leads, cfg) {
+      const iC = cfg.stages.findIndex(s => s.id === 'contactado');
+      leads.forEach(l => { l.reachIdx = iC > 0 && l.stageIdx < iC && Calc.contacted(l, cfg) ? iC : l.stageIdx; });
+    },
     // Mensaje del cliente que sigue sin respuesta. En un lead cerrado solo cuenta si escribió después de cerrarlo
     unanswered(l, cfg) {
       const a = l.actividades.find(x => x.tipo === 'wa_in' || (Calc.isContact(cfg, x) && !/no\s+contest/i.test(x.resultado || '')) || (l.status !== 'abierto' && x.tipo === 'cambio_etapa'));
@@ -1226,18 +1282,26 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
       out.total = seen.size;
       return out;
     },
-    periodRange(id, dataEnd, dataStart, custom) {
+    periodRange(id, dataEnd, dataStart, custom, today) {
       if (id === 'custom' && custom && custom.from && custom.to) {
         let a = custom.from, b = custom.to;
         if (a > b) { const t = a; a = b; b = t; }
         if (a < dataStart) a = dataStart; if (b > dataEnd) b = dataEnd; if (a > b) a = b;
         return { from: a, to: b, days: U.diffDays(a, b) + 1, custom: true };
       }
+      // Ayer y Mes pasado son fechas fijas: los leads usan esas fechas exactas (nominal); las métricas se cortan en el último día con datos
+      const base = today || U.addDays(dataEnd, 1);
+      if (id === 'ayer' || id === 'mes_pasado') {
+        let nf, nt;
+        if (id === 'ayer') nf = nt = U.addDays(base, -1);
+        else { nt = U.addDays(base.slice(0, 8) + '01', -1); nf = nt.slice(0, 8) + '01'; }
+        let a = nf < dataStart ? dataStart : nf, b = nt > dataEnd ? dataEnd : nt; if (a > b) { a = nf; b = nt; }
+        return { from: a, to: b, days: U.diffDays(a, b) + 1, fixed: true, nominal: { from: nf, to: nt } };
+      }
       const to = dataEnd;
       let from;
-      if (id === '7d') from = U.addDays(to, -6);
-      else if (id === '30d') from = U.addDays(to, -29);
-      else if (id === '90d') from = U.addDays(to, -89);
+      const roll = { '7d': 7, '14d': 14, '28d': 28, '30d': 30, '90d': 90 }[id];
+      if (roll) from = U.addDays(to, -(roll - 1));
       else if (id === 'mes') from = to.slice(0, 8) + '01';
       else from = dataStart;
       // FIX: "Este mes" también se recorta al inicio de los datos
@@ -1260,8 +1324,15 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
     funnel(leads, stages) {
       const counts = stages.map(() => 0);
       let descartados = 0, rechazados = 0, capital = 0;
-      leads.forEach(l => { for (let i = 0; i <= l.stageIdx; i++) counts[i]++; if (l.status === 'descartado') descartados++; if (l.status === 'rechazado') rechazados++; if (l.stageIdx === stages.length - 1) capital += l.montoDesembolsado; });
-      return { counts, descartados, rechazados, capital, total: leads.length };
+      let rechSinContacto = 0;
+      leads.forEach(l => {
+        const r = l.reachIdx != null ? l.reachIdx : l.stageIdx;
+        for (let i = 0; i <= r; i++) counts[i]++;
+        if (l.status === 'descartado') descartados++;
+        if (l.status === 'rechazado') { rechazados++; if (r === 0) rechSinContacto++; }
+        if (l.stageIdx === stages.length - 1) capital += l.montoDesembolsado;
+      });
+      return { counts, descartados, rechazados, rechSinContacto, capital, total: leads.length };
     },
     daily(rows, leads, r) {
       const map = {};
@@ -1317,7 +1388,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
       if (ranked.length && totals.cpl && ranked[0].cpl <= totals.cpl * T.goodCplFactor)
         out.push({ level: 'success', title: 'Oportunidad: escalar ' + ranked[0].name, text: 'CPL de S/ ' + ranked[0].cpl.toFixed(2) + ' vs S/ ' + totals.cpl.toFixed(2) + ' de la cuenta. Subir presupuesto 15–20% cada 3 días y vigilar CPL.' });
       const byCol = table.filter(c => c.colocados > 0 && c.costColocado != null).sort((a, b) => a.costColocado - b.costColocado);
-      if (byCol.length) out.push({ level: 'success', title: 'Mejor costo por crédito colocado: ' + byCol[0].name, text: 'S/ ' + byCol[0].costColocado.toFixed(2) + ' de inversión por crédito colocado (' + byCol[0].colocados + ' colocados).' });
+      if (byCol.length) out.push({ level: 'success', title: 'Mejor costo por adquisición: ' + byCol[0].name, text: 'S/ ' + byCol[0].costColocado.toFixed(2) + ' de inversión por crédito colocado (' + byCol[0].colocados + ' colocados).' });
       // FIX: se exige CPL calculado (null <= número daba verdadero en JS)
       table.filter(c => c.status === 'pausada' && c.leads >= T.minLeadsForRanking && totals.cpl && c.cpl != null && c.cpl <= totals.cpl * T.goodCplFactor)
         .forEach(c => out.push({ level: 'info', title: 'Pausada con buen CPL: ' + c.name, text: 'Tuvo CPL de S/ ' + c.cpl.toFixed(2) + ' en el periodo. Evaluar reactivarla.' }));
@@ -1329,7 +1400,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
         const d = (totals.cpl - prevTotals.cpl) / prevTotals.cpl * 100;
         if (Math.abs(d) >= 10) out.push({ level: d > 0 ? 'warning' : 'success', title: 'CPL de la cuenta ' + (d > 0 ? 'subió' : 'bajó') + ' ' + Math.abs(d).toFixed(1) + '%', text: 'S/ ' + prevTotals.cpl.toFixed(2) + ' → S/ ' + totals.cpl.toFixed(2) + ' vs el periodo anterior.' });
       }
-      const sinContacto = leadsInRange.filter(l => l.status === 'abierto' && l.stageIdx === 0 && U.diffDays(l.date, dataEnd) >= 1).length;
+      const sinContacto = leadsInRange.filter(l => l.status === 'abierto' && (l.reachIdx != null ? l.reachIdx : l.stageIdx) === 0 && U.diffDays(l.date, dataEnd) >= 1).length;
       if (sinContacto) out.push({ level: 'warning', title: sinContacto + ' leads sin primer contacto (más de ' + T.firstContactHours + ' h)', text: 'Están en la etapa "Leads" del seguimiento. Cada hora sin contacto baja la probabilidad de cierre.' });
       const order = { danger: 0, warning: 1, info: 2, success: 3 };
       return out.sort((a, b) => order[a.level] - order[b.level]);
@@ -1580,36 +1651,77 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
           '<div class="evm-brand">Préstamos Evolution<small>Marketing y seguimiento de leads · Lima y Callao</small></div>' +
           (vm.source === 'demo' ? '<span class="evm-badge-demo">Datos de demostración</span>' : R.liveBadge(vm.status)) +
           '<div class="evm-header-spacer"></div>' + R.bell(vm.overdueCount) +
-          '<div class="evm-period" role="group" aria-label="Periodo">' + cfg.periods.map(p =>
-            '<button type="button" data-evm-action="period" data-evm-value="' + p.id + '" class="' + (vm.ui.period === p.id ? 'evm-is-active' : '') + '" aria-pressed="' + (vm.ui.period === p.id) + '">' + E(p.label) + '</button>').join('') + '</div>' +
-          '<div class="evm-daterange ' + (vm.ui.period === 'custom' ? 'evm-is-active' : '') + '" title="' + E(cfg.customPeriodLabel) + '"><label for="evm-date-from">Desde</label> <input type="date" id="evm-date-from" data-evm-change="dateFrom" value="' + (vm.segRange && vm.segRange.from || vm.range.from) + '" min="' + vm.bounds.from + '" max="' + (vm.today || vm.bounds.to) + '">' +
-          ' <label for="evm-date-to">hasta</label> <input type="date" id="evm-date-to" data-evm-change="dateTo" value="' + (vm.segRange && vm.segRange.to || vm.range.to) + '" min="' + vm.bounds.from + '" max="' + (vm.today || vm.bounds.to) + '" title="Los leads incluyen hoy; las métricas de Meta llegan hasta ayer"></div>' +
+          R.datePicker(vm) +
           '</div><nav class="evm-tabs">' +
           [['seguimiento', 'Seguimiento de leads'], ['hoy', 'Pendientes de hoy' + (vm.todoCount ? '<span class="evm-tab-count">' + vm.todoCount + '</span>' : '')], ['metricas', 'Métricas de marketing'], ['config', '⚙️ Configuración']].map(t =>
             '<button type="button" class="evm-tab ' + (vm.ui.view === t[0] ? 'evm-is-active' : '') + '" data-evm-action="view" data-evm-value="' + t[0] + '">' + t[1] + '</button>').join('') +
           '</nav></header><main class="evm-main" id="evm-view">' + vm.viewHtml + '</main>' + (vm.modalHtml || '');
       },
 
+      // Fechas cortas: "21 nov al 20 dic 2026" (el año solo al final si es el mismo)
+      shortRange(a, b) {
+        const M = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+        const p = x => { const [y, m, d] = x.split('-'); return { y, t: (+d) + ' ' + M[+m - 1] }; };
+        const x = p(a), y = p(b);
+        if (a === b) return x.t + ' ' + x.y;
+        return x.y === y.y ? x.t + ' al ' + y.t + ' ' + y.y : x.t + ' ' + x.y + ' al ' + y.t + ' ' + y.y;
+      },
+      periodLabel(id) { const p = cfg.periods.find(x => x.id === id); return p ? p.label : cfg.customPeriodLabel; },
+      datePicker(vm) {
+        const dp = vm.ui.datePop, r = vm.segRange;
+        let pop = '';
+        if (dp) {
+          const max = vm.today || vm.bounds.to;
+          pop = '<div class="evm-pop evm-date-pop" role="dialog" aria-label="Elegir periodo"><div class="evm-date-presets" role="radiogroup" aria-label="Periodos">' +
+            cfg.periods.concat([{ id: 'custom', label: cfg.customPeriodLabel }]).map(p =>
+              '<button type="button" class="evm-date-opt' + (dp.period === p.id ? ' evm-is-active' : '') + '" role="radio" aria-checked="' + (dp.period === p.id) + '" data-evm-action="date-preset" data-evm-value="' + p.id + '">' + E(p.label) + '</button>').join('') +
+            '</div><div class="evm-date-side"><div class="evm-date-inputs">' +
+            '<label for="evm-date-from">Desde<input class="evm-input" type="date" id="evm-date-from" data-evm-change="dp-from" value="' + dp.from + '" min="' + vm.bounds.from + '" max="' + max + '"></label>' +
+            '<label for="evm-date-to">Hasta<input class="evm-input" type="date" id="evm-date-to" data-evm-change="dp-to" value="' + dp.to + '" min="' + vm.bounds.from + '" max="' + max + '"></label></div>' +
+            '<div class="evm-date-sum"><b>' + E(R.periodLabel(dp.period)) + '</b>: ' + E(R.shortRange(dp.from, dp.to)) + '</div>' +
+            '<p class="evm-date-note">Los leads incluyen hoy. Las métricas de Meta llegan hasta ayer.</p></div>' +
+            '<div class="evm-pop-foot"><button type="button" class="evm-btn" data-evm-action="date-cancel">Cancelar</button><button type="button" class="evm-btn evm-btn-primary" data-evm-action="date-apply">Actualizar</button></div></div>';
+        }
+        return '<div class="evm-date"><button type="button" class="evm-date-btn" data-evm-action="date-open" aria-haspopup="dialog" aria-expanded="' + !!dp + '" title="Cambiar el periodo">' +
+          '<span aria-hidden="true">📅</span><b>' + E(R.periodLabel(vm.ui.period)) + '</b><span class="evm-date-range">' + E(R.shortRange(r.from, r.to)) + '</span><span class="evm-caret" aria-hidden="true">▼</span></button>' + pop + '</div>';
+      },
+      // Filtros activos como etiquetas: un clic en la ✕ los quita
+      filterChips(vm) {
+        const u = vm.ui, out = [];
+        const svc = cfg.services.find(x => x.id === u.fService), ch = cfg.channels.find(c => c.id === u.fCanal);
+        if (u.fService) out.push(['fService', 'Servicio', svc ? svc.short : u.fService]);
+        if (u.fAdvisor) out.push(['fAdvisor', 'Asesor', u.fAdvisor]);
+        if (u.fCanal) out.push(['fCanal', 'Red', ch ? ch.label : u.fCanal]);
+        if (u.fTipo) out.push(['fTipo', 'Tipo', u.fTipo === 'campana' ? 'Solo campañas' : 'Solo orgánicos']);
+        if (u.fStatus !== 'todos') out.push(['fStatus', 'Estado', u.fStatus === 'abierto' ? 'Abiertos' : 'Rechazados']);
+        return out;
+      },
+
       /* ---------- Seguimiento ---------- */
       seguimiento(vm) {
         const s = vm.seg;
         const msg = vm.ui.msg ? '<div class="evm-msg ' + (vm.ui.msg.ok ? 'evm-msg-ok' : 'evm-msg-err') + '" role="status">' + E(vm.ui.msg.text) + '</div>' : '';
-        const nf = ['fService', 'fAdvisor', 'fCanal', 'fTipo'].filter(k => vm.ui[k]).length + (vm.ui.fStatus !== 'todos' ? 1 : 0);
-        return msg + R.hiddenNotice(vm) + R.periodNote(vm.segRange, 'Leads ingresados', vm.segRange.to > vm.range.to ? ' · incluye los leads de hoy' : '') +
-          '<div class="evm-toolbar evm-seg-toolbar">' +
-          '<input class="evm-input" id="evm-search" data-evm-input="search" type="search" placeholder="Buscar nombre, celular, DNI…" value="' + E(vm.ui.search) + '" style="min-width:230px" aria-label="Buscar lead">' +
-          '<button type="button" class="evm-btn evm-filters-btn" data-evm-action="toggle-filters" aria-expanded="' + !!vm.ui.showFilters + '">Filtros y más' + (nf ? ' (' + nf + ')' : '') + '</button>' +
-          '<span class="evm-filters' + (vm.ui.showFilters ? ' evm-is-open' : '') + '"><select class="evm-select" data-evm-change="fService" aria-label="Servicio"><option value="">Todos los servicios</option>' + cfg.services.map(x => '<option value="' + x.id + '"' + (vm.ui.fService === x.id ? ' selected' : '') + '>' + E(x.short) + '</option>').join('') + '</select>' +
+        const chips = R.filterChips(vm), nf = chips.length;
+        const panel = vm.ui.showFilters ? '<div class="evm-filter-panel" role="group" aria-label="Filtros">' +
+          '<select class="evm-select" data-evm-change="fService" aria-label="Servicio"><option value="">Todos los servicios</option>' + cfg.services.map(x => '<option value="' + x.id + '"' + (vm.ui.fService === x.id ? ' selected' : '') + '>' + E(x.short) + '</option>').join('') + '</select>' +
           '<select class="evm-select" data-evm-change="fAdvisor" aria-label="Asesor"><option value="">Todos los asesores</option>' + vm.allAdvisors.map(a => '<option value="' + E(a) + '"' + (vm.ui.fAdvisor === a ? ' selected' : '') + '>' + E(a) + (cfg.advisors.indexOf(a) < 0 ? ' (retirado)' : '') + '</option>').join('') + '</select>' +
           '<select class="evm-select" data-evm-change="fCanal" aria-label="Red social"><option value="">Todas las redes</option>' + cfg.channels.map(c => '<option value="' + c.id + '"' + (vm.ui.fCanal === c.id ? ' selected' : '') + '>' + E(c.label) + '</option>').join('') + '</select>' +
           '<select class="evm-select" data-evm-change="fTipo" aria-label="Campaña u orgánico"><option value="">Campaña y orgánico</option><option value="campana"' + (vm.ui.fTipo === 'campana' ? ' selected' : '') + '>Solo campañas</option><option value="organico"' + (vm.ui.fTipo === 'organico' ? ' selected' : '') + '>Solo orgánicos</option></select>' +
-          '<select class="evm-select" data-evm-change="fStatus" aria-label="Estado"><option value="todos"' + (vm.ui.fStatus === 'todos' ? ' selected' : '') + '>Todos los estados</option><option value="abierto"' + (vm.ui.fStatus === 'abierto' ? ' selected' : '') + '>Abiertos</option><option value="rechazado"' + (vm.ui.fStatus === 'rechazado' ? ' selected' : '') + '>Rechazados</option></select></span>' +
+          '<select class="evm-select" data-evm-change="fStatus" aria-label="Estado"><option value="todos"' + (vm.ui.fStatus === 'todos' ? ' selected' : '') + '>Todos los estados</option><option value="abierto"' + (vm.ui.fStatus === 'abierto' ? ' selected' : '') + '>Abiertos</option><option value="rechazado"' + (vm.ui.fStatus === 'rechazado' ? ' selected' : '') + '>Rechazados</option></select>' +
+          (nf ? '<button type="button" class="evm-linkbtn" data-evm-action="clear-filters">Quitar filtros</button>' : '') + '</div>' : '';
+        const more = vm.ui.moreOpen ? '<div class="evm-pop evm-menu" role="menu">' +
+          '<button type="button" role="menuitem" data-evm-action="open-export">⬇ Descargar base</button>' +
+          '<button type="button" role="menuitem" data-evm-action="open-import">⬆ Importar CSV de Meta</button>' +
+          (vm.source === 'demo' ? '<button type="button" role="menuitem" data-evm-action="reset-demo" title="Borra los cambios hechos en esta demo">↺ Restablecer demo</button>' : '') + '</div>' : '';
+        return msg + R.hiddenNotice(vm) + R.periodNote(vm.segRange, 'Leads ingresados', vm.segRange.to > vm.range.to && vm.segRange.to === vm.today ? ' · incluye los leads de hoy' : '') +
+          '<div class="evm-toolbar evm-seg-toolbar">' +
+          '<input class="evm-input" id="evm-search" data-evm-input="search" type="search" placeholder="Buscar nombre, celular, DNI…" value="' + E(vm.ui.search) + '" style="min-width:230px" aria-label="Buscar lead">' +
+          '<button type="button" class="evm-btn" data-evm-action="toggle-filters" aria-expanded="' + !!vm.ui.showFilters + '"><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:-2px;margin-right:4px"><path d="M1.5 2h13l-5 6.2V13l-3 1.5V8.2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Filtros' + (nf ? ' <span class="evm-badge-n">' + nf + '</span>' : '') + '</button>' +
+          (nf ? '<span class="evm-fchips">' + chips.map(c => '<button type="button" class="evm-fchip" data-evm-action="clear-filter" data-evm-value="' + c[0] + '" title="Quitar este filtro" aria-label="Quitar filtro ' + E(c[1]) + ': ' + E(c[2]) + '">' + E(c[1]) + ': ' + E(c[2]) + ' <span aria-hidden="true">✕</span></button>').join('') + '</span>' : '') +
           '<span class="evm-seg"><button type="button" data-evm-action="pipe-mode" data-evm-value="kanban" class="' + (vm.ui.pipeMode === 'kanban' ? 'evm-is-active' : '') + '">Pipeline</button><button type="button" data-evm-action="pipe-mode" data-evm-value="lista" class="' + (vm.ui.pipeMode === 'lista' ? 'evm-is-active' : '') + '">Lista</button></span>' +
           '<div class="evm-header-spacer"></div>' +
-          (vm.source === 'demo' ? '<button type="button" class="evm-btn evm-btn-sm evm-optional" data-evm-action="reset-demo" title="Borra los cambios hechos en esta demo">Restablecer demo</button>' : '') +
-          '<button type="button" class="evm-btn evm-optional" data-evm-action="open-export">⬇ Descargar base</button>' +
-          '<button type="button" class="evm-btn evm-optional" data-evm-action="open-import">Importar CSV de Meta</button>' +
-          '<button type="button" class="evm-btn evm-btn-primary" data-evm-action="open-new">+ Nuevo lead</button></div>' +
+          '<div class="evm-moremenu"><button type="button" class="evm-btn" data-evm-action="more-open" aria-haspopup="menu" aria-expanded="' + !!vm.ui.moreOpen + '">Más ▾</button>' + more + '</div>' +
+          '<button type="button" class="evm-btn evm-btn-primary" data-evm-action="open-new">+ Nuevo lead</button></div>' + panel +
           '<div class="evm-grid evm-grid-kpi evm-kpi-strip" style="margin-bottom:12px">' +
           R.miniKpi('Leads en el periodo', F.int(s.total), 'seg:all') +
           R.miniKpi('Tiempo medio a 1er contacto', s.stats.avgFirstContactH == null ? '—' : F.dec(s.stats.avgFirstContactH, 1) + ' h') +
@@ -1619,9 +1731,18 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
           '<div class="evm-stagebar">' + cfg.stages.map((st, i) =>
             '<button type="button" class="evm-stagebar-item evm-click" data-evm-action="drill" data-evm-value="seg:stage:' + i + '" style="border-top-color:' + st.color + '" title="' + E(st.hint) + ' · clic para ver los leads"><span>' + E(st.label) + '</span><b>' + F.int(s.funnel.counts[i]) + '</b><span>' +
             (i === 0 ? 'alcanzaron la etapa' : F.pct(U.div(s.funnel.counts[i] * 100, s.funnel.counts[i - 1]), 0) + ' de la anterior') + '</span></button>').join('') +
-          '<button type="button" class="evm-stagebar-item evm-click" data-evm-action="drill" data-evm-value="seg:rej" style="border-top-color:' + cfg.rejected.color + ';background:var(--evm-color-danger-soft)" title="' + E(cfg.rejected.hint) + ' · clic para ver los leads"><span>' + E(cfg.rejected.label) + '</span><b>' + F.int(s.funnel.rechazados) + '</b><span>' + F.pct(U.div(s.funnel.rechazados * 100, s.funnel.counts[0]), 0) + ' de los leads</span></button></div>' +
-          '<p class="evm-board-hint" style="margin:-4px 0 10px">Haz clic en cualquier número para ver la lista de leads con toda su información.</p>' +
+          '<button type="button" class="evm-stagebar-item evm-click" data-evm-action="drill" data-evm-value="seg:rej" style="border-top-color:' + cfg.rejected.color + ';background:var(--evm-color-danger-soft)" title="' + E(cfg.rejected.hint) + ' · clic para ver los leads"><span>' + E(cfg.rejected.label) + '</span><b>' + F.int(s.funnel.rechazados) + '</b><span>' + (s.funnel.rechSinContacto ? F.int(s.funnel.rechSinContacto) + ' sin contacto' : F.pct(U.div(s.funnel.rechazados * 100, s.funnel.counts[0]), 0) + ' de los leads') + '</span></button></div>' +
+          R.funnelNote(s.funnel, vm.ui) +
           (vm.ui.pipeMode === 'kanban' ? R.kanban(vm) : R.leadTable(vm));
+      },
+      // Cómo cuadran los números: leads = contactados + sin contactar; los rechazados están dentro de esas dos cifras
+      funnelNote(f, ui) {
+        if (!f.counts[0]) return '';
+        const c = f.counts[SI(cfg, 'contactado')] || 0, sin = f.counts[0] - c;
+        return '<div class="evm-funnel-note">De <b>' + F.int(f.counts[0]) + '</b> leads, <b>' + F.int(c) + '</b> ya tuvieron contacto y <b>' + F.int(sin) + '</b> todavía no' +
+          (f.rechazados ? '. De los <b>' + F.int(f.rechazados) + '</b> rechazados, ' + F.int(f.rechSinContacto || 0) + ' fueron sin contacto' : '') +
+          '. <button type="button" class="evm-linkbtn evm-q-btn" data-evm-action="toggle-how" aria-expanded="' + !!ui.howOpen + '">¿Cómo se cuenta?</button>' +
+          (ui.howOpen ? '<div class="evm-q-box">Cuenta como contactado si el asesor movió la etapa o registró una llamada, visita, correo o WhatsApp en el que habló con el cliente (no «no contesta», buzón o número equivocado). Las respuestas automáticas de la IA no cuentan. Cada etapa suma a los que la alcanzaron, aunque luego se hayan rechazado. Las columnas de abajo muestran dónde está cada lead hoy.</div>' : '') + '</div>';
       },
       liveBadge(st) {
         const last = st && st.lastInsightsSync ? F.dateTime(st.lastInsightsSync) : null, bad = R.syncProblem(st);
@@ -1671,7 +1792,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
           quietos: x => 'Sin contacto hace ' + R.dur(x.ageMin) + ' y sin fecha de seguimiento.'
         };
         const row = (k, x) => {
-          const l = x.lead, st = cfg.stages[l.stageIdx], ok = l.celular && l.celular.length === 9, la = l.actividades.find(a => Calc.isContact(cfg, a));
+          const l = x.lead, st = cfg.stages[l.reachIdx != null ? l.reachIdx : l.stageIdx], ok = l.celular && l.celular.length === 9, la = l.actividades.find(a => Calc.isContact(cfg, a));
           return '<div class="evm-todo-row"><div class="evm-todo-main"><button type="button" class="evm-todo-name" data-evm-action="open-lead" data-evm-value="' + E(l.id) + '">' + E(l.nombre || '(sin nombre)') + '</button>' +
             '<div class="evm-lead-meta"><span class="evm-chip evm-chip-' + E(l.servicio || 'x') + '">' + E(svcShort(l.servicio)) + '</span>' + (l.montoSolicitado ? '<span>' + F.money(l.montoSolicitado) + '</span>' : '') + (l.distrito ? '<span>' + E(l.distrito) + '</span>' : '') + '<span>' + E(st.short) + '</span></div>' +
             '<div class="evm-todo-why">' + why[k](x) + (la && (k !== 'mensajes' || la.fecha > x.msg.fecha) ? ' Última gestión: ' + E(actType(la.tipo).label) + ' ' + F.dateTime(la.fecha) + (la.resultado ? ', ' + E(la.resultado) : '') : '') + '</div></div>' +
@@ -1748,7 +1869,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
         if (!rows.length) return '<div class="evm-card evm-empty">No hay leads con estos filtros.</div>';
         return '<div class="evm-card evm-table-wrap"><table class="evm-table"><thead><tr><th>Ingreso</th><th>Cliente</th><th>Celular</th><th>Servicio</th><th class="evm-num">Monto solicitado</th><th>Distrito</th><th>Etapa</th><th>Asesor</th><th>Campaña</th><th>Última acción</th><th>Próx. seguimiento</th></tr></thead><tbody>' +
           rows.slice(0, 400).map(l => {
-            const st = cfg.stages[l.stageIdx]; const last = l.actividades[0];
+            const st = cfg.stages[l.reachIdx != null ? l.reachIdx : l.stageIdx]; const last = l.actividades[0];
             return '<tr class="evm-row-click" data-evm-action="open-lead" data-evm-value="' + E(l.id) + '"><td>' + F.date(l.date) + '</td><td><b>' + E(l.nombre) + '</b></td><td>' + E(l.celular) + '</td>' +
               '<td><span class="evm-chip evm-chip-' + E(l.servicio || 'x') + '">' + E(svcShort(l.servicio)) + '</span></td><td class="evm-num">' + F.money(l.montoSolicitado) + '</td>' +
               '<td>' + E(l.distrito) + (l.enCobertura === false ? ' <span class="evm-chip evm-chip-bad">Fuera</span>' : '') + '</td>' +
@@ -1776,6 +1897,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
           }).join('') +
           (l.status === 'rechazado' ? '<div class="evm-step" style="background:' + cfg.rejected.color + ';color:#fff;border-color:transparent">' + E(cfg.rejected.short) + '</div>'
             : l.stageIdx < cfg.stages.length - 1 ? '<button type="button" class="evm-step evm-step-reject" data-evm-action="step-to" data-evm-value="rechazado" title="Marcar como rechazado">✕ ' + E(cfg.rejected.short) + '</button>' : '') + '</div>' + msg +
+          (l.status === 'abierto' && l.reachIdx > l.stageIdx ? '<div class="evm-notice evm-notice-row"><span style="flex:1;min-width:200px">Ya tiene un contacto registrado: en el embudo cuenta como <b>' + E(cfg.stages[l.reachIdx].label) + '</b>.</span><button type="button" class="evm-btn evm-btn-sm" data-evm-action="step-to" data-evm-value="' + l.reachIdx + '">Pasar a ' + E(cfg.stages[l.reachIdx].short) + '</button></div>' : '') +
           (vm.dups && vm.dups.length ? '<div class="evm-notice evm-notice-row"><span>Este celular también está en: </span>' + vm.dups.slice(0, 5).map(x => '<button type="button" class="evm-linkbtn" data-evm-action="open-lead" data-evm-value="' + E(x.id) + '">' + E(x.nombre || '(sin nombre)') + ' · ' + F.date(x.date) + ' · ' + E(x.status === 'rechazado' ? cfg.rejected.short : cfg.stages[x.stageIdx].short) + '</button>').join('') + '</div>' : '') +
           R.formAnswers(l) +
           '<form class="evm-card" novalidate data-evm-form="save-lead" data-evm-value="' + E(l.id) + '"><h3>Datos del cliente y solicitud</h3><p class="evm-card-sub">Cobertura: solo ' + E(cfg.coverage.label) + '.</p><div class="evm-form-grid">' +
@@ -1852,7 +1974,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
         const ageD = l => Math.max(0, Math.floor((Date.now() - Date.parse(l.createdAt)) / 864e5));
         const head = ['Ingreso', 'Cliente', 'Celular', 'DNI', 'Correo', 'Distrito', 'Servicio', 'Monto solicitado', 'Red social', 'Campaña / origen', 'Asesor', 'Etapa actual', 'Estado', 'Última acción', 'Próx. seguimiento', 'Días'];
         const body = rows.map(l => {
-          const st = cfg.stages[l.stageIdx] || cfg.stages[0], la = lastAct(l);
+          const st = cfg.stages[l.reachIdx != null ? l.reachIdx : l.stageIdx] || cfg.stages[0], la = lastAct(l);
           return '<tr class="evm-click" data-evm-action="drill-open" data-evm-value="' + E(l.id) + '" title="Abrir la ficha">' +
             '<td>' + F.date(l.date) + '</td><td><b>' + E(l.nombre || '(sin nombre)') + '</b></td><td>' + E(l.celular) + '</td><td>' + E(l.dni) + '</td><td>' + E(l.correo) + '</td>' +
             '<td>' + E(l.distrito) + (l.enCobertura === false ? ' <span class="evm-chip evm-chip-bad">Fuera</span>' : '') + '</td><td>' + E(svcShort(l.servicio)) + '</td><td class="evm-num">' + F.money(l.montoSolicitado) + '</td>' +
@@ -1992,7 +2114,8 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
         const sub = '<nav class="evm-subtabs">' + tabs.map(t => '<button type="button" class="' + (vm.ui.metTab === t[0] ? 'evm-is-active' : '') + '" data-evm-action="met-tab" data-evm-value="' + t[0] + '">' + t[1] + '</button>').join('') + '</nav>';
         const body = { resumen: R.metResumen, campanas: R.metCampanas, embudo: R.metEmbudo, atencion: R.metAtencion, asesores: R.metAsesores, historico: R.metHistorico }[vm.ui.metTab] || R.metResumen;
         const msg = vm.ui.msg ? '<div class="evm-msg ' + (vm.ui.msg.ok ? 'evm-msg-ok' : 'evm-msg-err') + '" role="status">' + E(vm.ui.msg.text) + '</div>' : '';
-        return msg + R.syncNotice(vm) + sub + (vm.loadingOlder ? '<div class="evm-notice" role="status">Cargando métricas de fechas anteriores…</div>' : '') + (vm.ui.metTab === 'asesores' ? R.periodNote(vm.segRange, 'Trabajo') : vm.ui.metTab === 'embudo' ? R.periodNote(vm.segRange, 'Leads ingresados') : R.periodNote(vm.range, 'Periodo')) + body(vm);
+        const late = vm.range.fixed && vm.range.nominal && vm.bounds.to && vm.range.nominal.to > vm.bounds.to ? '<div class="evm-notice" role="status">Meta todavía no entrega las métricas de ' + (vm.range.nominal.from === vm.range.nominal.to ? 'ese día' : 'todo ese mes') + '. Las cifras de inversión llegan hasta el ' + F.date(vm.bounds.to) + '.</div>' : '';
+        return msg + R.syncNotice(vm) + late + sub + (vm.loadingOlder ? '<div class="evm-notice" role="status">Cargando métricas de fechas anteriores…</div>' : '') + (vm.ui.metTab === 'asesores' ? R.periodNote(vm.segRange, 'Trabajo') : vm.ui.metTab === 'embudo' ? R.periodNote(vm.segRange, 'Leads ingresados') : R.periodNote(vm.range, 'Periodo')) + body(vm);
       },
       kpi(label, value, cur, prev, goodWhen, tag, foot) {
         return '<div class="evm-card evm-kpi"><div class="evm-kpi-label">' + E(label) + (tag ? ' <span class="evm-kpi-tag">' + tag + '</span>' : '') + '</div><div class="evm-kpi-value">' + value + '</div><div class="evm-kpi-foot">' +
@@ -2011,12 +2134,12 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
           k('CPC', F.money(t.cpc, 2), t.cpc, p.cpc, 'down', 'calc.') + k('CPM', F.money(t.cpm, 2), t.cpm, p.cpm, 'down', 'calc.') +
           k('Leads (Meta)', F.int(t.leads), t.leads, p.leads, 'up') + k('Costo por lead', F.money(t.cpl, 2), t.cpl, p.cpl, 'down', 'calc.') + '</div>' +
           '<div class="evm-section-title">Resultado comercial y atención · leads de anuncios de Meta del periodo de métricas (hasta ayer)</div><div class="evm-grid evm-grid-kpi">' +
+          k('Costo por adquisición', F.money(U.div(t.spend, f.counts[L]), 2), U.div(t.spend, f.counts[L]), U.div(p.spend, fp.counts[L]), 'down', 'calc.', 'Inversión ÷ créditos colocados (' + F.int(f.counts[L]) + ')') +
           k('Leads en CRM', F.int(f.counts[0]), f.counts[0], fp.counts[0], 'up', '', F.pct(U.div(f.counts[0] * 100, t.leads), 1) + ' de Meta') +
           k('Mediana 1ª respuesta', R.dur(m.att.median), m.att.median, m.prevAtt.median, 'down', 'calc.', F.pct(m.att.pctSla, 0) + ' en ≤ ' + cfg.attention.slaMinutes + ' min') +
           k('Atendidos después de ' + cfg.attention.slaMinutes + ' min', F.int(m.att.tarde), m.att.tarde, m.prevAtt.tarde, 'down', 'SLA', F.pct(U.div(m.att.tarde * 100, m.att.atendidos), 1) + ' de los atendidos') +
           k('Sin atender > ' + cfg.attention.slaMinutes + ' min', F.int(m.att.vencidos), m.att.vencidos, undefined, 'down', 'SLA', m.att.vencidos ? '<a href="#" data-evm-action="go-sla">Ver lista</a>' : 'ninguno') +
           k('Costo por lead calificado', F.money(U.div(t.spend, f.counts[Q]), 2), U.div(t.spend, f.counts[Q]), U.div(p.spend, fp.counts[Q]), 'down', 'calc.') +
-          k('Costo por crédito colocado', F.money(U.div(t.spend, f.counts[L]), 2), U.div(t.spend, f.counts[L]), U.div(p.spend, fp.counts[L]), 'down', 'calc.') +
           k('Créditos rechazados', F.int(f.rechazados), f.rechazados, fp.rechazados, 'down', '', F.pct(U.div(f.rechazados * 100, f.counts[Q]), 1) + ' de los calificados') +
           k('Créditos colocados', F.int(f.counts[L]), f.counts[L], fp.counts[L], 'up') + k('Capital colocado', F.money(f.capital), f.capital, fp.capital, 'up') +
           k('S/ colocados por S/ invertido', U.div(f.capital, t.spend) == null ? '—' : F.dec(U.div(f.capital, t.spend), 1) + '×', U.div(f.capital, t.spend), U.div(fp.capital, p.spend), 'up', 'calc.') +
@@ -2315,7 +2438,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
         const cols = [
           ['status', 'Estado'], ['name', ui.level === 'campaign' ? 'Campaña' : ui.level === 'adset' ? 'Conjunto de anuncios' : 'Anuncio'], ['spend', 'Inversión', 1], ['impressions', 'Impr.', 1], ['clicks', 'Clics', 1],
           ['ctr', 'CTR', 1], ['cpc', 'CPC', 1], ['cpm', 'CPM', 1], ['leads', 'Leads Meta', 1], ['cpl', 'CPL', 1], ['cplDelta', 'Δ CPL', 1],
-          ['crmLeads', 'Leads CRM', 1, 1], ['calificados', 'Calificados', 1, 1], ['rechazados', 'Rechazados', 1, 1], ['colocados', 'Colocados', 1, 1], ['capital', 'Capital', 1, 1], ['costColocado', 'Costo / colocado', 1, 1]
+          ['crmLeads', 'Leads CRM', 1, 1], ['calificados', 'Calificados', 1, 1], ['rechazados', 'Rechazados', 1, 1], ['colocados', 'Colocados', 1, 1], ['capital', 'Capital', 1, 1], ['costColocado', 'Costo por adquisición', 1, 1]
         ];
         const arrow = k => ui.sort.key === k ? (ui.sort.dir > 0 ? ' ▲' : ' ▼') : '';
         const counts = m.statusCounts;
@@ -2340,7 +2463,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
       },
       serviceSplit(vm) {
         const rows = vm.met.bySvc;
-        return '<div class="evm-card" style="margin-top:16px"><h3>Por servicio</h3><p class="evm-card-sub">Servicio deducido del nombre de la campaña (convención "EV | Vehicular | …"). Las campañas de marca quedan como "Sin servicio".</p><div class="evm-table-wrap"><table class="evm-table"><thead><tr><th>Servicio</th><th class="evm-num">Inversión</th><th class="evm-num">Leads Meta</th><th class="evm-num">CPL</th><th class="evm-num evm-th-crm">Calificados</th><th class="evm-num evm-th-crm">Colocados</th><th class="evm-num evm-th-crm">Capital colocado</th><th class="evm-num evm-th-crm">Costo / colocado</th></tr></thead><tbody>' +
+        return '<div class="evm-card" style="margin-top:16px"><h3>Por servicio</h3><p class="evm-card-sub">Servicio deducido del nombre de la campaña (convención "EV | Vehicular | …"). Las campañas de marca quedan como "Sin servicio".</p><div class="evm-table-wrap"><table class="evm-table"><thead><tr><th>Servicio</th><th class="evm-num">Inversión</th><th class="evm-num">Leads Meta</th><th class="evm-num">CPL</th><th class="evm-num evm-th-crm">Calificados</th><th class="evm-num evm-th-crm">Colocados</th><th class="evm-num evm-th-crm">Capital colocado</th><th class="evm-num evm-th-crm">Costo por adquisición</th></tr></thead><tbody>' +
           (rows.length ? rows.map(r => '<tr><td><b>' + E(r.label) + '</b></td><td class="evm-num">' + F.money(r.spend) + '</td><td class="evm-num">' + F.int(r.leads) + '</td><td class="evm-num">' + F.money(r.cpl, 2) + '</td><td class="evm-num">' + F.int(r.calificados) + '</td><td class="evm-num">' + F.int(r.colocados) + '</td><td class="evm-num">' + F.money(r.capital) + '</td><td class="evm-num">' + F.money(r.costColocado, 2) + '</td></tr>').join('') : '<tr><td colspan="8" class="evm-empty">Sin datos en el periodo.</td></tr>') +
           '</tbody></table></div></div>';
       }
@@ -2419,23 +2542,34 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
     } catch (e) { }
     const saveUi = () => { try { global.localStorage.setItem(cfg.storage.uiKey, JSON.stringify({ period: state.ui.period, pipeMode: state.ui.pipeMode, level: state.ui.level, metTab: state.ui.metTab, customFrom: state.ui.customFrom, customTo: state.ui.customTo })); } catch (e) { } };
 
-    function buildVM() {
-      const d = state.data, ui = state.ui;
-      const range = Calc.periodRange(ui.period, d.range.until, d.range.since, { from: ui.customFrom, to: ui.customTo });
-      const prev = Calc.prevRange(range);
+    // Rango de métricas (range) y de leads (segRange) para un periodo
+    function rangesFor(period, cFrom, cTo) {
+      const d = state.data;
+      const range = Calc.periodRange(period, d.range.until, d.range.since, { from: cFrom, to: cTo }, d.today);
       const today = d.today || d.range.until, firstLead = Data.firstLeadDate(d);
       const span = (a, b, x) => Object.assign({ from: a, to: b, days: U.diffDays(a, b) + 1 }, x);
       // Meta cierra al día anterior, pero los leads de HOY deben verse: si el periodo llega al último día de datos, el seguimiento se extiende hasta hoy.
-      let segRange = range.to === d.range.until && today > range.to ? span(range.from, today) : range;
-      if (ui.period === 'todo') segRange = span(firstLead, today);
+      let segRange = range.to === d.range.until && today > range.to && !range.fixed ? span(range.from, today) : range;
+      // Ayer y Mes pasado: los leads usan las fechas exactas aunque las métricas aún no lleguen
+      if (range.fixed) segRange = span(range.nominal.from, range.nominal.to);
+      if (period === 'todo') segRange = span(firstLead, today);
       // El día 1 las métricas aún muestran el mes anterior (cierran ayer), pero "Este mes" para los leads ya es el mes nuevo
-      if (ui.period === 'mes') segRange = span(today.slice(0, 8) + '01', today);
+      if (period === 'mes') segRange = span(today.slice(0, 8) + '01', today);
       // Periodo personalizado: los leads usan las fechas elegidas tal cual (pueden incluir hoy); las métricas de Meta se cortan en ayer
-      if (range.custom && ui.customFrom && ui.customTo) {
-        let a = ui.customFrom, b = ui.customTo; if (a > b) { const t = a; a = b; b = t; }
+      if (range.custom && cFrom && cTo) {
+        let a = cFrom, b = cTo; if (a > b) { const t = a; a = b; b = t; }
         if (b > today) b = today; if (a > b) a = b; if (a < firstLead) a = firstLead; if (b < a) b = a;
         segRange = span(a, b, { custom: true });
       }
+      return { range, segRange };
+    }
+
+    function buildVM() {
+      const d = state.data, ui = state.ui;
+      const rs = rangesFor(ui.period, ui.customFrom, ui.customTo), range = rs.range, segRange = rs.segRange;
+      const prev = Calc.prevRange(range);
+      const today = d.today || d.range.until, firstLead = Data.firstLeadDate(d);
+      Calc.markReach(d.leads, cfg);
       const overdue = Calc.overdueNow(d.leads, cfg, Date.now());
       const vm = { ui, source: d.source, status: d.status, today: d.today, range, segRange, loadingOlder: !!state._older, bounds: { from: firstLead, to: d.range.until }, campaigns: d.entities.campaigns,
         overdueCount: overdue.length, overdueIds: new Set(overdue.map(x => x.lead.id)) };
@@ -2457,14 +2591,17 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
         const q = U.norm(ui.search);
         const qDigits = q.replace(/\D/g, '');
         const hits = l => !q || U.norm(l.nombre + ' ' + l.celular + ' ' + l.dni + ' ' + l.correo).indexOf(q) >= 0 || (qDigits.length >= 4 && (l.celular + ' ' + l.dni).indexOf(qDigits) >= 0);
-        vm.hidden = { newer: segRange.to < today ? d.leads.filter(l => l.date > segRange.to).length : 0, search: q ? d.leads.filter(l => !Calc.inRange(l.date, segRange) && hits(l)).length : 0 };
+        vm.hidden = { newer: segRange.to < today && !range.fixed ? d.leads.filter(l => l.date > segRange.to).length : 0, search: q ? d.leads.filter(l => !Calc.inRange(l.date, segRange) && hits(l)).length : 0 };
         const list = segLeads.filter(l => hits(l) &&
           (!ui.fService || l.servicio === ui.fService) && (!ui.fAdvisor || l.asesor === ui.fAdvisor) && (!ui.fCanal || l.canal === ui.fCanal) && (!ui.fTipo || l.tipo === ui.fTipo) && (ui.fStatus === 'todos' || l.status === ui.fStatus))
           .sort((a, b) => a.createdAt < b.createdAt ? 1 : -1);
-        vm.seg = { total: segLeads.length, list, byStage: cfg.stages.map(s => list.filter(l => l.stage === s.id && l.status !== 'rechazado')),
+        // Las cifras (franja de etapas, indicadores y sus listas) siguen los filtros elegidos; la búsqueda solo reduce el tablero
+        const pass = l => (!ui.fService || l.servicio === ui.fService) && (!ui.fAdvisor || l.asesor === ui.fAdvisor) && (!ui.fCanal || l.canal === ui.fCanal) && (!ui.fTipo || l.tipo === ui.fTipo) && (ui.fStatus === 'todos' || l.status === ui.fStatus);
+        const base = segLeads.filter(pass);
+        vm.seg = { total: base.length, list, byStage: cfg.stages.map((s, i) => list.filter(l => l.reachIdx === i && l.status !== 'rechazado')),
           rejected: ui.fStatus === 'abierto' ? null : segLeads.filter(l => l.status === 'rechazado' && hits(l) && (!ui.fService || l.servicio === ui.fService) && (!ui.fAdvisor || l.asesor === ui.fAdvisor) && (!ui.fCanal || l.canal === ui.fCanal) && (!ui.fTipo || l.tipo === ui.fTipo)).sort((a, b) => a.createdAt < b.createdAt ? 1 : -1),
-          funnel: Calc.funnel(segLeads, cfg.stages), stats: Calc.pipelineStats(segLeads, cfg, d.today) };
-        state._lastSeg = vm.seg; state._segLeads = segLeads;
+          funnel: Calc.funnel(base, cfg.stages), stats: Calc.pipelineStats(base, cfg, d.today) };
+        state._lastSeg = vm.seg; state._segLeads = base;
         vm.viewHtml = Render.seguimiento(vm);
       } else {
         ui.view = 'metricas';
@@ -2549,9 +2686,10 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
       // Si se abrió una ventana corta encima de la ficha (mover, eliminar), se guarda para cuando se vuelva a ella
       state._stash = state.ui.backLead ? kept : null;
     }
-    const SCROLLERS = '.evm-board, .evm-tabs, .evm-period, .evm-kpi-strip, .evm-stagebar, .evm-drill-wrap, .evm-table-wrap';
+    const SCROLLERS = '.evm-board, .evm-tabs, .evm-kpi-strip, .evm-stagebar, .evm-drill-wrap, .evm-table-wrap';
     function render() {
       state._pendingRender = false;
+      if (state.ui.modal) { state.ui.datePop = null; state.ui.moreOpen = false; }
       if (!state.data) { host.innerHTML = '<div class="evm-main"><p class="evm-empty">Cargando datos…</p></div>'; return; }
       const ae = global.document.activeElement;
       const focusId = ae && rootEl.contains(ae) && ae.id ? ae.id : null;
@@ -2573,11 +2711,20 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
       if (state._drawn === before) Array.from(host.querySelectorAll(SCROLLERS)).forEach((x, i) => { if (scrolls[i]) { x.scrollLeft = scrolls[i][0]; x.scrollTop = scrolls[i][1]; } });
       else { const tb = host.querySelector('.evm-tabs'), on = tb && tb.querySelector('.evm-is-active'); if (on) tb.scrollLeft = on.offsetLeft - tb.offsetLeft - (tb.clientWidth - on.offsetWidth) / 2; }   // en celular, la pestaña activa siempre a la vista
       ChartLayer.mount(rootEl, vm.charts);
+      fitPops();
       checkSla();
       const m = rootEl.querySelector('.evm-modal'); if (m) m.scrollTop = modalScroll;
       if (focusId) { const el = global.document.getElementById(focusId); if (el) { el.focus(); try { if (caret != null && el.setSelectionRange) el.setSelectionRange(caret, caret); } catch (e) { } } }
     }
 
+    // Las ventanas emergentes se anclan a la derecha; si así se salen por la izquierda, se anclan a la izquierda
+    function fitPops() {
+      host.querySelectorAll('.evm-pop').forEach(p => {
+        if (global.getComputedStyle(p).position !== 'absolute') return;
+        const r = p.getBoundingClientRect();
+        if (r.left < 8) { p.style.right = 'auto'; p.style.left = '0'; const r2 = p.getBoundingClientRect(); if (r2.right > global.innerWidth - 8) p.style.left = Math.min(0, global.innerWidth - 8 - r2.right) + 'px'; }
+      });
+    }
     // Vigilante del SLA: revisa cada 30 s qué leads abiertos pasaron los 10 min sin ninguna acción del asesor
     function checkSla() {
       if (!state.data || !cfg.attention.notify || !cfg.attention.notify.enabled) return;
@@ -2626,7 +2773,8 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
     }
     // Primera fecha que necesita el periodo elegido, y si hay que pedirla al servidor
     function neededSince() {
-      const u = state.ui, n = u.period === 'todo' ? Data.firstLeadDate(state.data) : u.period === 'custom' && u.customFrom ? (u.customTo && u.customTo < u.customFrom ? u.customTo : u.customFrom) : '';
+      const u = state.ui, n = u.period === 'todo' ? Data.firstLeadDate(state.data) : u.period === 'custom' && u.customFrom ? (u.customTo && u.customTo < u.customFrom ? u.customTo : u.customFrom)
+        : u.period === 'mes_pasado' ? U.addDays(state.data.today.slice(0, 8) + '01', -1).slice(0, 8) + '01' : '';
       const floor = U.addDays(state.data.today, -cfg.maxHistoryDays); return n && n < floor ? floor : n;
     }
     function needsOlder() { const n = neededSince(); return cfg.dataSource === 'api' && !!n && n < state.data.range.since; }
@@ -2650,7 +2798,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
     }
 
     function setView(v) {
-      state.ui.view = v; state.ui.modal = null; state.ui.backLead = null; state._stash = null;
+      state.ui.view = v; state.ui.modal = null; state.ui.backLead = null; state._stash = null; state.ui.datePop = null; state.ui.moreOpen = false;
       if (cfg.routing.useHash && global.location && global.location.hash !== '#' + v) { try { global.history.replaceState(null, '', '#' + v); } catch (e) { try { global.location.hash = v; } catch (e2) { } } }
       render();
     }
@@ -2716,7 +2864,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
         'Etapa', 'Estado', 'Motivo de rechazo', 'Asesor', 'Origen', 'Red social', 'Tipo', 'Campaña', 'Conjunto', 'Anuncio',
         'Monto aprobado (S/)', 'Monto desembolsado (S/)', 'Respuestas del formulario', 'Próximo seguimiento', 'N.° de acciones', 'Última acción', 'Fecha última acción', 'Resultado última acción'];
       const body = rows.map(l => {
-        const last = l.actividades[0], st = cfg.stages[l.stageIdx] || cfg.stages[0];
+        const last = l.actividades[0], st = cfg.stages[l.reachIdx != null ? l.reachIdx : l.stageIdx] || cfg.stages[0];
         return [l.id, fullDt(l.createdAt), l.nombre, l.dni, l.celular, l.correo, l.distrito, l.enCobertura === false ? 'No' : l.enCobertura === true ? 'Sí' : '',
           svcShort(l.servicio), l.montoSolicitado || null, l.garantiaDetalle, st.label, statusTxt[l.status] || l.status, l.motivoRechazo, l.asesor, l.origen, (cfg.channels.find(c => c.id === l.canal) || {}).label || 'Otros', l.tipo === 'organico' ? 'Orgánico' : 'Campaña',
           l.campaignName, l.adsetName, l.adName, l.montoAprobado || null, l.montoDesembolsado || null, (l.respuestas || []).map(r => r.pregunta + ': ' + r.respuesta).join(' | '), fullD(l.proximoSeguimiento),
@@ -2763,7 +2911,8 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
         if (L.stageIdx >= last) { if (fromModal) return modalErr('Un crédito ya colocado no puede marcarse como rechazado.'); flash('Un crédito ya colocado no puede marcarse como rechazado.', false); render(); return; }
       } else {
         if (!(target >= 0 && target <= last)) return;
-        if (target === L.stageIdx && L.status === 'abierto') return;
+        if (!fromModal && L.status === 'abierto' && target === L.reachIdx) return;   // soltar en su misma columna del tablero no cambia nada
+        if (target === L.stageIdx && L.status === 'abierto') { if (L.reachIdx > target) { flash((L.nombre || 'Lead') + ' ya tiene un contacto registrado: sigue contando como ' + cfg.stages[L.reachIdx].label + '.', false); render(); } return; }
       }
       const needs = target === 'rechazado' || (target >= stageIndex('aprobacion') && !L.montoAprobado) || (cfg.stages[target].id === 'colocado' && !L.montoDesembolsado);
       if (needs) { state.ui.modal = 'drop'; state.ui.drop = { leadId: id, target }; state.ui.backLead = fromModal ? id : null; state.ui.modalMsg = null; render(); return; }
@@ -2777,6 +2926,29 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
       async view(v) { setView(v); },
       async period(v) { state.ui.period = v; saveUi(); render(); loadOlder(); },
       async 'toggle-filters'() { state.ui.showFilters = !state.ui.showFilters; render(); },
+      async 'clear-filter'(k) { if (k === 'fStatus') state.ui.fStatus = 'todos'; else if (['fService', 'fAdvisor', 'fCanal', 'fTipo'].indexOf(k) >= 0) state.ui[k] = ''; render(); },
+      async 'toggle-how'() { state.ui.howOpen = !state.ui.howOpen; render(); },
+      async 'clear-filters'() { Object.assign(state.ui, { fService: '', fAdvisor: '', fCanal: '', fTipo: '', fStatus: 'todos' }); render(); },
+      async 'more-open'() { state.ui.moreOpen = !state.ui.moreOpen; state.ui.datePop = null; render(); },
+      // Selector de fechas: se elige en el borrador y se aplica con Actualizar (como en el Administrador de anuncios)
+      async 'date-open'() {
+        if (state.ui.datePop) { state.ui.datePop = null; render(); return; }
+        const u = state.ui, rs = rangesFor(u.period, u.customFrom, u.customTo);
+        u.datePop = { period: u.period, from: rs.segRange.from, to: rs.segRange.to }; u.moreOpen = false; render();
+      },
+      async 'date-preset'(v) {
+        const dp = state.ui.datePop; if (!dp) return;
+        dp.period = v;
+        if (v !== 'custom') { const rs = rangesFor(v, '', ''); dp.from = rs.segRange.from; dp.to = rs.segRange.to; }
+        render();
+        if (v === 'custom') { const el = global.document.getElementById('evm-date-from'); if (el) el.focus(); }
+      },
+      async 'date-cancel'() { state.ui.datePop = null; render(); },
+      async 'date-apply'() {
+        const dp = state.ui.datePop; if (!dp) return;
+        if (dp.period === 'custom') { state.ui.customFrom = dp.from; state.ui.customTo = dp.to; }
+        state.ui.period = dp.period; state.ui.datePop = null; saveUi(); render(); loadOlder();
+      },
       // Llamada sin respuesta en un clic: queda en el historial y se recuerda el siguiente día hábil
       async 'quick-noanswer'(v) {
         const L = state.data.leads.find(l => l.id === v); if (!L) return gone();
@@ -2822,7 +2994,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
           d = { title: names[kind] || 'Pendientes', sub: 'De cualquier fecha de ingreso.', reached: ((state._todo || {})[kind] || []).map(x => x.lead.id), current: null };
         } else if (kind === 'stage') {
           const i = Math.max(0, Math.min(last, parseInt(arg, 10) || 0)), st = cfg.stages[i];
-          d = { title: i === last ? st.label + ' (créditos colocados)' : st.label, sub: where, reached: ids(sortNew(base.filter(l => l.stageIdx >= i))), current: ids(sortNew(base.filter(l => l.stageIdx === i && l.status === 'abierto'))), mode: 'reached' };
+          d = { title: i === last ? st.label + ' (créditos colocados)' : st.label, sub: where, reached: ids(sortNew(base.filter(l => l.reachIdx >= i))), current: ids(sortNew(base.filter(l => l.reachIdx === i && l.status === 'abierto'))), mode: 'reached' };
         } else if (kind === 'rej') d = { title: cfg.rejected.label, sub: where, reached: ids(sortNew(base.filter(l => l.status === 'rechazado'))), current: null };
         else if (kind === 'venc') d = { title: 'Seguimientos vencidos', sub: where + ' Abiertos con fecha de seguimiento ya pasada.', reached: ids(sortNew(base.filter(l => l.status === 'abierto' && l.proximoSeguimiento && l.proximoSeguimiento < today && l.stageIdx < last))), current: null };
         else if (kind === 'olv') d = { title: 'Leads sin acción en más de 48 h · ' + decodeURIComponent(arg || ''), sub: 'Abiertos, de cualquier fecha.', reached: ids(sortNew(state.data.leads.filter(l => l.asesor === decodeURIComponent(arg || '') && Calc.forgotten(l, cfg)))), current: null };
@@ -2999,8 +3171,16 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
     };
 
     rootEl.addEventListener('click', ev => {
-      const t = ev.target.closest('[data-evm-action]');
-      if (!t || !rootEl.contains(t)) return;
+      // Se toma el botón antes de redibujar: un clic fuera cierra la ventana o el menú y además hace lo que pide ese botón
+      const t = ev.target.closest('[data-evm-action]'), inRoot = !!t && rootEl.contains(t);
+      if ((state.ui.datePop && !ev.target.closest('.evm-date')) || (state.ui.moreOpen && !ev.target.closest('.evm-moremenu'))) {
+        state.ui.datePop = null; state.ui.moreOpen = false;
+        if (!inRoot) { render(); return; }
+        host.querySelectorAll('.evm-pop').forEach(p => p.remove());
+        host.querySelectorAll('[data-evm-action=date-open],[data-evm-action=more-open]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+      }
+      if (state.ui.moreOpen && ev.target.closest('.evm-menu [data-evm-action]')) state.ui.moreOpen = false;
+      if (!inRoot) return;
       const a = t.getAttribute('data-evm-action');
       if (a === 'close-modal-bg') { if (ev.target === t) { dismiss(); render(); } return; }
       if (!handlers[a]) return;
@@ -3040,7 +3220,11 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
     });
     rootEl.addEventListener('dragend', () => { dragId = null; clearDrop(); rootEl.querySelectorAll('.evm-dragging').forEach(x => x.classList.remove('evm-dragging')); });
     // FIX: Escape cierra el modal
-    global.document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && state.ui.modal) { dismiss(); render(); } });
+    global.document.addEventListener('keydown', ev => {
+      if (ev.key !== 'Escape') return;
+      if (state.ui.datePop || state.ui.moreOpen) { const sel = state.ui.moreOpen ? '[data-evm-action=more-open]' : '.evm-date-btn'; state.ui.datePop = null; state.ui.moreOpen = false; render(); const b = rootEl.querySelector(sel); if (b) b.focus(); return; }
+      if (state.ui.modal) { dismiss(); render(); }
+    });
     // FIX: la búsqueda espera a que termines de escribir (antes redibujaba toda la página en cada tecla)
     let searchTimer = null;
     rootEl.addEventListener('input', ev => {
@@ -3053,15 +3237,11 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
       if (ev.target.hasAttribute && ev.target.hasAttribute('data-evm-cfg')) { setCfg(ev.target); return; }
       const k = ev.target.getAttribute('data-evm-change'); if (!k) return;
       if (k === 'hist') { state.ui.histId = ev.target.value; render(); return; }
-      if (k === 'dateFrom' || k === 'dateTo') {
-        if (!ev.target.value || !state.data) return;
-        const d = state.data, cur = Calc.periodRange(state.ui.period, d.range.until, d.range.since, { from: state.ui.customFrom, to: state.ui.customTo });
-        const isCustom = state.ui.period === 'custom' && state.ui.customFrom && state.ui.customTo;
-        const prevFrom = isCustom ? state.ui.customFrom : cur.from, prevTo = isCustom ? state.ui.customTo : (d.today || cur.to);
-        state.ui.customFrom = k === 'dateFrom' ? ev.target.value : prevFrom;
-        state.ui.customTo = k === 'dateTo' ? ev.target.value : prevTo;
-        state.ui.period = 'custom'; saveUi(); render();
-        loadOlder();
+      if (k === 'dp-from' || k === 'dp-to') {
+        const dp = state.ui.datePop; if (!ev.target.value || !dp) return;
+        if (k === 'dp-from') dp.from = ev.target.value; else dp.to = ev.target.value;
+        if (dp.from > dp.to) { const t = dp.from; dp.from = dp.to; dp.to = t; }
+        dp.period = 'custom'; render();
         return;
       }
       if (k === 'import-file') {
@@ -3163,9 +3343,17 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
           await Data.addActivity(state.data, id, { id: U.uid('A'), tipo: fd.tipo, fecha: U.nowIso(), asesor: fd.asesor, resultado: fd.resultado, nota: fd.nota });
           const L = state.data.leads.find(l => l.id === id);
           const patch = {}; if (fd.proximoSeguimiento) patch.proximoSeguimiento = fd.proximoSeguimiento; if (L && !L.asesor) patch.asesor = fd.asesor;
-          if (Object.keys(patch).length) await Data.updateLead(state.data, id, patch);
           done();
-          state.ui.modalMsg = { ok: true, text: 'Acción registrada.' }; render();
+          let warn = '';
+          if (Object.keys(patch).length) { try { await Data.updateLead(state.data, id, patch); } catch (e) { const nm = [patch.proximoSeguimiento ? 'el próximo seguimiento' : '', patch.asesor ? 'el asesor' : ''].filter(Boolean); warn = ' No se pudo guardar ' + nm.join(' ni ') + ': ' + (nm.length > 1 ? 'guárdalos' : 'guárdalo') + ' en «Datos del cliente y solicitud».'; } }
+          // Si fue un contacto logrado y el lead seguía en "Leads", pasa solo a "Contactados"
+          const iC = stageIndex('contactado'), act = { tipo: fd.tipo, resultado: fd.resultado, asesor: fd.asesor };
+          let moved = '';
+          if (L && L.status === 'abierto' && iC > 0 && L.stageIdx < iC && Calc.goodContact(cfg, act)) {
+            try { await changeStage(L, iC, fd.asesor); moved = ' El lead pasó a ' + cfg.stages[iC].label + '.'; }
+            catch (e) { moved = ' No se pudo pasar a ' + cfg.stages[iC].label + ': usa el botón de la etapa.'; warn = warn || ' '; }
+          }
+          state.ui.modalMsg = { ok: !warn, text: 'Acción registrada.' + moved + warn.trimEnd() }; render();
         }
         if (kind === 'new-lead') {
           state.ui.draft = fd; // FIX: si hay un error, el formulario conserva lo escrito
@@ -3192,7 +3380,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
     });
     const VIEWS = ['seguimiento', 'hoy', 'metricas', 'config'];
     if (cfg.routing.useHash && global.addEventListener) {
-      const fromHash = () => { const h = (global.location.hash || '').replace('#', ''); if (VIEWS.indexOf(h) >= 0 && h !== state.ui.view) { state.ui.view = h; render(); } };
+      const fromHash = () => { const h = (global.location.hash || '').replace('#', ''); if (VIEWS.indexOf(h) >= 0 && h !== state.ui.view) { state.ui.view = h; state.ui.datePop = null; state.ui.moreOpen = false; render(); } };
       const h0 = (global.location.hash || '').replace('#', ''); if (VIEWS.indexOf(h0) >= 0) state.ui.view = h0;
       global.addEventListener('hashchange', fromHash);
     }
