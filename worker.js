@@ -152,7 +152,7 @@ async function listLeads(env, q) {
   const where = desde ? 'WHERE l.updated_at > ?1' : "WHERE l.source <> 'eliminado'";
   const sql = `SELECT json_set(l.raw, '$.patch', json(l.patch), '$.updated_at', l.updated_at,
       '$.acts', json((SELECT json_group_array(json(a.data)) FROM activities a WHERE a.lead_id = l.id))) AS j
-    FROM leads l ${where} ORDER BY l.created_time DESC LIMIT ${limit} OFFSET ${offset}`;
+    FROM leads l ${where} ORDER BY ${desde ? 'l.updated_at ASC, l.id ASC' : 'l.created_time DESC, l.id ASC'} LIMIT ${limit} OFFSET ${offset}`;
   const st = env.DB.prepare(sql);
   const rows = (await (desde ? st.bind(desde) : st).all()).results;
   return '[' + rows.map(r => r.j).join(',') + ']';
@@ -163,7 +163,8 @@ async function createLead(env, raw, user) {
   raw.created_time = toIso(raw.created_time) || new Date().toISOString();
   raw.crm = Object.assign({ etapa: 'lead', estado: 'abierto', origen: 'Manual', actividades: [] }, raw.crm || {});
   raw.crm.creado_por = user;
-  await insertLead(env, raw, raw.crm.origen);
+  // "omitido": ese código ya existía o fue eliminado; la importación lo descuenta y lo avisa
+  if (!(await insertLead(env, raw, raw.crm.origen))) raw.omitido = true;
   raw.patch = {};
   return raw;
 }
@@ -229,28 +230,55 @@ async function nextAdvisor(env) {
 
 /* ============================== Normalización de formularios ============================== */
 // Convierte las preguntas del formulario (Meta o TikTok) a los nombres que entiende el sistema.
+// Cada regla mira la pregunta y también la respuesta: así "¿Cuentas con los documentos?" (Sí) no termina en el DNI
+// ni "¿Qué tipo de préstamo necesitas?" en el monto. La pregunta original se guarda en "label" para mostrarla tal cual.
 // Si tus preguntas usan otras palabras, agrégalas aquí.
+const YES_NO = /^\s*(si|no|s[ií]|claro|ok)\s*[.!]*\s*$/i;
+const digits = v => String(v || '').replace(/\D/g, '');
+// "12 meses, 15 mil": se quita el plazo y se mira si queda una cantidad de dinero
+const sinPlazo = v => String(v || '').replace(/(^|[^\d.,])(\d{1,2}\s*(a|y|o|-)\s*)?\d{1,3}\s*(d[ií]as?|semanas?|mes|meses|a[nñ]os?|cuotas?)(?![a-záéíóúñ])/gi, '$1 ');
+const isMoney = x => { const v = sinPlazo(x); return /\d/.test(v) && (digits(v).length >= 3 || /\d\s*(mil|k|mill[oó]n(es)?)(?![a-záéíóúñ])/i.test(v)); };
+// Preguntan sin duda por el monto, aunque además mencionen plazo, cuotas o garantía
+const ASKS_AMOUNT = /(monto|importe|cantidad|cuanto)_((de|del|dinero|deseas|quieres|te|a)_)*(necesit|solicit|requier|pedir|prestamo|credito)|que_prestamo_necesitas|que_monto_(buscas|deseas|quieres|te_gustaria)(?!_pagar)/;
+// Preguntas con "cuánto" que no son el monto del préstamo: plazo, cuotas, ingresos, deudas o datos y precio del bien
+const NOT_MONEY = /(tiempo|hace_cuanto|^cuanto_pagas|cuota|ingreso|gana|sueldo|cuando|(debes|deudas?_(tienes|tiene|actual)|(tienes|tiene)_.*deuda)|tu_deuda|kilomet|recorrid|_km|mide|metros|area|(valor|vale|cuesta|costo|precio|tasad).*(vehiculo|auto|carro|camioneta|moto|inmueble|casa|propiedad|terreno|departamento|garantia)|(vehiculo|auto|carro|camioneta|moto|inmueble|casa|propiedad|terreno|departamento).*(valor|vale|cuesta|costo|precio|tasad))/;
+const NOT_AMOUNT = { test: k => NOT_MONEY.test(k) || (/(meses|anos)/.test(k) && !/(monto|necesit|solicit|prestamo)/.test(k)) };
+// Versión de las reglas. Al subirla, los leads de Meta que ya estaban se vuelven a leer una vez con las reglas nuevas
+const LABELS_V = 2;
+const STANDARD_KEYS = ['full_name', 'phone_number', 'email', 'dni', 'distrito', 'monto_solicitado', 'tipo_de_garantia', 'detalle_garantia'];
 const FIELD_RULES = [
-  [/^(full_?name|nombre(_completo)?|name|nombres?_y_apellidos?)$/, 'full_name'],
-  [/(phone|telefono|celular|whatsapp|movil)/, 'phone_number'],
-  [/(email|correo)/, 'email'],
-  [/(^dni$|documento|dni)/, 'dni'],
-  [/(distrito|city|ciudad|zona)/, 'distrito'],
-  [/(monto|cuanto|importe|prestamo)/, 'monto_solicitado'],
-  [/(tipo.*garantia|garantia$|tipo_de_garantia|servicio)/, 'tipo_de_garantia'],
-  [/(detalle|vehiculo|auto|placa|marca|modelo|inmueble|propiedad)/, 'detalle_garantia']
+  { re: /^(full_?name|name|nombres?|nombres?_completos?|nombres?_y_apellidos?|apellidos?_y_nombres?)$|^((cual_es|escribe|ingresa|indica|dinos)_)?(tu|su)_nombres?(_completos?)?$|^como_te_llamas$/, to: 'full_name', ok: v => /[a-záéíóúñ]{2}/i.test(v) && !/^\s*(si|sí|no)(?![a-záéíóúñ])/i.test(v) },
+  { re: /(^|_)(phone|telefono|celular|whatsapp|movil)(_|$)/, to: 'phone_number', ok: v => digits(v).length >= 7 && digits(v).length <= 15 },
+  { re: /(^|_)(e_?mail|correo)(_|$)/, to: 'email', ok: v => v.indexOf('@') > 0 },
+  { re: /(^|_)(dni|documento|documento_de_identidad)(_|$)/, to: 'dni', ok: v => /^\D{0,6}\d[\d\s.]{6,13}$/.test(v) && digits(v).length >= 8 && digits(v).length <= 12 },
+  { re: /(^|_)(distrito|city|ciudad|zona)(_|$)|donde_(vives|resides|te_encuentras)/, to: 'distrito', ok: v => /[a-záéíóúñ]{2}/i.test(v) && !YES_NO.test(v) },
+  // Pregunta por un monto con todas sus letras y respuesta con cifras: es el monto aunque también mencione la garantía
+  { re: ASKS_AMOUNT, not: /(credito|prestamo)_debes(?!_(ser|tener|contar|indicar)(_|$))/, to: 'monto_solicitado', ok: isMoney },
+  { re: /(monto|importe|cuanto|cantidad)/, not: NOT_AMOUNT, to: 'monto_solicitado', ok: isMoney },
+  { re: /(tipo|clase).*(garantia|prestamo|credito)|(^|_)garantia$|(que|cual)_(prestamo|credito|servicio|garantia)|(^|_)servicio(_|$)/, to: 'tipo_de_garantia', ok: v => !YES_NO.test(v) && /[a-z]{3}/i.test(v) },
+  { re: /(prestamo|credito|dinero)/, not: /(tiempo|plazo|cuota|ingreso|gana|sueldo|cuando|para_que|tipo|meses|anos|deuda|_debes(?!_(ser|tener|contar|indicar)(_|$)))/, to: 'monto_solicitado', ok: isMoney },
+  { re: /(^|_)(detalle|vehiculo|auto|carro|camioneta|moto|placa|marca|modelo|inmueble|propiedad|casa|terreno|departamento)(_|$)/, to: 'detalle_garantia', ok: v => !YES_NO.test(v) && v.trim().length > 1 }
 ];
-function normKey(k) { return String(k || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''); }
+function normKey(k) { return String(k || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''); }
 function normalizeFields(list) {
-  const seen = {};
-  return list.map(f => {
-    const nk = normKey(f.name);
-    const rule = FIELD_RULES.find(([re]) => re.test(nk));
-    let name = rule ? rule[1] : nk;
-    if (seen[name]) name = nk; // no pisar un campo ya mapeado
-    seen[name] = true;
-    return { name, values: (f.values || []).map(String) };
+  const rows = (list || []).map(f => ({ label: String(f.name || ''), nk: normKey(f.name), values: (f.values || []).filter(v => v != null).map(String), name: '' }));
+  const taken = new Set();
+  // 1) Campos estándar de Meta con su nombre exacto; 2) preguntas propias, por reglas
+  rows.forEach(r => { if (STANDARD_KEYS.indexOf(r.nk) >= 0 && !taken.has(r.nk) && String(r.values[0] || '').trim()) { r.name = r.nk; taken.add(r.nk); } });
+  const val = k => { const r = rows.find(x => x.nk === k); return r ? String(r.values[0] || '').trim() : ''; };
+  // Formularios que piden nombre y apellido por separado: se unen antes de mirar las demás preguntas
+  const pideNombre = rows.some(r => !r.name && FIELD_RULES[0].re.test(r.nk) && FIELD_RULES[0].ok(String(r.values[0] || '')));
+  const partido = !taken.has('full_name') && !pideNombre && (val('first_name') || val('last_name')) ? (val('first_name') + ' ' + val('last_name')).trim() : '';
+  if (partido) taken.add('full_name');
+  rows.forEach(r => {
+    if (r.name) return;
+    const v = String(r.values[0] || '').replace(/_/g, ' ');
+    const rule = FIELD_RULES.find(x => !taken.has(x.to) && x.re.test(r.nk) && !(x.not && x.not.test(r.nk)) && x.ok(v));
+    if (rule) { r.name = rule.to; taken.add(rule.to); } else r.name = r.nk;
   });
+  const out = rows.map(r => ({ name: r.name, label: r.label, values: r.values }));   // label = la pregunta original del formulario
+  if (partido) out.unshift({ name: 'full_name', values: [partido] });
+  return out;
 }
 function crmForNew(origen, asesor, actividades) {
   return { etapa: 'lead', estado: 'abierto', origen, asesor: asesor || '', actividades: actividades || [] };
@@ -305,7 +333,7 @@ async function metaImportLead(env, leadId, preloaded, pageId) {
     id: String(lead.id || leadId), created_time: toIso(lead.created_time) || new Date().toISOString(),
     campaign_id: str(lead.campaign_id), campaign_name: str(lead.campaign_name), adset_id: str(lead.adset_id), adset_name: str(lead.adset_name),
     ad_id: str(lead.ad_id), ad_name: str(lead.ad_name), form_id: str(lead.form_id), platform: str(lead.platform) || 'fb', is_organic: !!lead.is_organic,
-    page_id: str(pageId), field_data: normalizeFields(lead.field_data || []),
+    page_id: str(pageId), field_data: normalizeFields(lead.field_data || []), labels: LABELS_V,
     crm: crmForNew(lead.is_organic ? 'Meta · Orgánico' : 'Meta · Formulario', await nextAdvisor(env))
   };
   const ok = await insertLead(env, raw, 'meta');
@@ -360,8 +388,15 @@ async function metaPollCron(env) {
 async function importMetaLeadsBulk(env, items) {
   if (!items.length) return 0;
   const ids = Array.from(new Set(items.map(x => String(x.lead.id))));
-  const have = new Set((await env.DB.prepare('SELECT id FROM leads WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ids)).all()).results.map(r => String(r.id)));
+  const ya = (await env.DB.prepare("SELECT id, source <> 'eliminado' AND COALESCE(json_extract(raw, '$.labels'), 0) < " + LABELS_V + ' AS pend FROM leads WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ids)).all()).results;
+  const have = new Set(ya.map(r => String(r.id))), pend = new Set(ya.filter(r => r.pend).map(r => String(r.id)));
   const seen = new Set();
+  // Leads que ya estaban: se completan las preguntas originales y se vuelven a ubicar con las reglas vigentes
+  // (una sola consulta y una sola vez por lead; los cambios del sistema no se tocan)
+  const upd = []; const seenU = new Set();
+  items.forEach(x => { const id = String(x.lead.id); if (pend.has(id) && seenU.size < 200 && !seenU.has(id) && (x.lead.field_data || []).length) { seenU.add(id); upd.push({ id, fd: normalizeFields(x.lead.field_data) }); } });
+  if (upd.length) await env.DB.prepare(`UPDATE leads SET raw = json_set(raw, '$.field_data', json((SELECT json_extract(j.value, '$.fd') FROM json_each(?1) j WHERE json_extract(j.value, '$.id') = leads.id)), '$.labels', ${LABELS_V}), updated_at = ?2
+    WHERE source <> 'eliminado' AND id IN (SELECT json_extract(value, '$.id') FROM json_each(?1)) AND COALESCE(json_extract(raw, '$.labels'), 0) < ${LABELS_V}`).bind(JSON.stringify(upd), new Date().toISOString()).run();
   const fresh = items.filter(x => { const id = String(x.lead.id); if (have.has(id) || seen.has(id)) return false; seen.add(id); return true; })
     .sort((a, b) => String(a.lead.created_time).localeCompare(String(b.lead.created_time)));
   if (!fresh.length) return 0;
@@ -385,7 +420,7 @@ async function importMetaLeadsBulk(env, items) {
       campaign_id: campId, campaign_name: str(lead.campaign_name || (ents['campaign:' + campId] || {}).name),
       adset_id: adsetId, adset_name: str(lead.adset_name || (ents['adset:' + adsetId] || {}).name),
       ad_id: str(lead.ad_id), ad_name: str(lead.ad_name || (ad && ad.name)), form_id: str(lead.form_id), platform: str(lead.platform) || 'fb', is_organic: !!lead.is_organic,
-      page_id: str(page), field_data: normalizeFields(lead.field_data || []),
+      page_id: str(page), field_data: normalizeFields(lead.field_data || []), labels: LABELS_V,
       crm: crmForNew(lead.is_organic ? 'Meta · Orgánico' : 'Meta · Formulario', advisors.length ? advisors[(rr++) % advisors.length] : '')
     };
     return { id: raw.id, created_time: raw.created_time, raw: JSON.stringify(raw), _raw: raw };
@@ -538,7 +573,7 @@ async function waWebhook(env, data) {
     if (c.field !== 'messages' || !c.value) continue;
     const v = c.value;
     if (env.WA_PHONE_ID && v.metadata && v.metadata.phone_number_id && String(v.metadata.phone_number_id) !== String(env.WA_PHONE_ID)) continue;
-    (v.statuses || []).forEach(st => { if (st.status === 'failed') logError(env, 'whatsapp-envio ' + st.recipient_id, new Error(((st.errors || [])[0] || {}).title || 'Mensaje no entregado')); });
+    for (const st of v.statuses || []) { try { await waStatus(env, st); } catch (e) { await logError(env, 'whatsapp-estado', e); } }
     for (const m of v.messages || []) {
       const from = String(m.from || ''); if (!from) continue;
       const contact = (v.contacts || []).find(x => String(x.wa_id) === from) || (v.contacts || [])[0] || {};
@@ -565,6 +600,20 @@ async function waWebhook(env, data) {
       await addSysActivity(env, leadId, { id: 'wa_' + m.id, fecha: when, tipo: 'wa_in', resultado: 'Mensaje recibido' + (name ? ' de ' + name : ''), nota: waText(m).slice(0, 2000) });
     }
   }
+}
+// Estado de un mensaje enviado: entregado, leído o no entregado. Se guarda en el historial del lead para que el asesor lo vea.
+async function waStatus(env, st) {
+  const estado = { delivered: 'entregado', read: 'leido', failed: 'fallido' }[st.status];
+  if (!estado || !st.id) return;
+  const err = (st.errors || [])[0] || {}, motivo = estado === 'fallido' ? redact(err.title || err.message || 'Mensaje no entregado').slice(0, 200) : '';
+  if (estado === 'fallido') await logError(env, 'whatsapp-envio', new Error(motivo));
+  const actId = 'wa_' + st.id;
+  // "leído" no vuelve a "entregado" si los avisos llegan en desorden
+  // Si el aviso llega antes de que el mensaje termine de guardarse, se espera un momento y se intenta una vez más
+  if (estado === 'fallido' && !(await env.DB.prepare('SELECT id FROM activities WHERE id = ?1').bind(actId).first())) await sleep(1500);
+  const r = await env.DB.prepare("UPDATE activities SET data = json_set(data, '$.estado', ?2, '$.error', ?3) WHERE id = ?1 AND COALESCE(json_extract(data, '$.estado'), '') NOT IN (?2, 'leido')")
+    .bind(actId, estado, motivo).run();
+  if (r.meta && r.meta.changes) await env.DB.prepare('UPDATE leads SET updated_at = ?1 WHERE id = (SELECT lead_id FROM activities WHERE id = ?2)').bind(new Date().toISOString(), actId).run();
 }
 async function leadPhone(env, id) {
   const r = await env.DB.prepare("SELECT raw, patch FROM leads WHERE id = ?1 AND source <> 'eliminado'").bind(id).first();
@@ -628,6 +677,7 @@ async function metaSyncEntities(env) {
   const t = env.META_SYSTEM_TOKEN, out = {};
   for (const id of adAccounts(env)) {
     const act = '/act_' + id;
+    try {
     const camps = await graphAll(env, act + '/campaigns', { fields: 'id,name,effective_status,objective,daily_budget', limit: 500 }, t, 10);
     const sets = await graphAll(env, act + '/adsets', { fields: 'id,name,campaign_id,effective_status', limit: 500 }, t, 10);
     const ads = await graphAll(env, act + '/ads', { fields: 'id,name,adset_id,campaign_id,effective_status', limit: 500 }, t, 10);
@@ -635,12 +685,14 @@ async function metaSyncEntities(env) {
     await saveEntities(env, 'meta', 'adset', sets);
     await saveEntities(env, 'meta', 'ad', ads);
     out[id] = { campanas: camps.length, conjuntos: sets.length, anuncios: ads.length };
+    } catch (e) { out[id] = { error: e.message }; await logError(env, 'meta-campañas cuenta ' + id, e); }
   }
   return out;
 }
 async function metaSyncInsights(env, since, until) {
   const out = {};
   for (const id of adAccounts(env)) {
+    try {   // si una cuenta falla (sin permiso, bloqueada…), las demás se copian igual
     // moneda de la cuenta (se guarda para no consultarla cada vez)
     let cur = await kvGet(env, 'meta_currency_' + id, null);
     if (!cur) { const a = await graph(env, '/act_' + id, { fields: 'currency' }, env.META_SYSTEM_TOKEN); cur = a.currency || 'PEN'; await kvSet(env, 'meta_currency_' + id, cur); }
@@ -655,6 +707,7 @@ async function metaSyncInsights(env, since, until) {
       ad_id: r.ad_id, ad_name: r.ad_name, spend: (Number(r.spend || 0) * rate).toFixed(2), spend_original: r.spend || '0', currency: cur, account_id: id,
       impressions: r.impressions || '0', reach: r.reach || '0', inline_link_clicks: r.inline_link_clicks || '0', actions: r.actions || [] })));
     out[id] = { filas: rows.length, moneda: cur, desde: since, hasta: until };
+    } catch (e) { out[id] = { error: e.message }; await logError(env, 'meta-métricas cuenta ' + id, e); }
   }
   return out;
 }
@@ -754,8 +807,33 @@ async function syncRange(env, since, until, withEntities) {
   if (withEntities && tiktok) await step('tiktok_entidades', () => tiktokSyncEntities(env));
   if (meta) await step('meta_metricas', () => metaSyncInsights(env, since, until)); else out.meta = 'Sin configurar';
   if (tiktok) await step('tiktok_metricas', () => tiktokSyncInsights(env, since, until)); else out.tiktok = 'Sin configurar';
-  await kvSet(env, 'last_insights_sync', new Date().toISOString());
+  // Lo que falló se guarda con su motivo. La hora de las métricas avanza si al menos una cuenta se copió; "completa", solo si salieron todas
+  const { problemas, avisos, copiadas } = syncResult(out);
+  if (until >= limaDate(-1) && (meta || tiktok)) {
+    const now = new Date().toISOString();
+    const antes = await kvGet(env, 'insights_sync_state', null);
+    if (copiadas || !problemas.length) await kvSet(env, 'last_insights_sync', now);
+    await kvSet(env, 'insights_sync_state', { intento: now, ok: !problemas.length, completa: problemas.length ? (antes && antes.completa) || null : now, problemas: problemas.slice(0, 5), avisos: avisos.slice(0, 5) });
+  }
+  out.ok = !problemas.length;
   return out;
+}
+function syncResult(out) {
+  const problemas = [], avisos = []; let copiadas = 0;
+  const limpio = t => String(t || '').replace(/^(Meta|TikTok): /, '');
+  ['meta_metricas', 'tiktok_metricas'].forEach(k => {
+    const v = out[k]; if (!v || typeof v !== 'object') return;
+    const quien = k.indexOf('tiktok') === 0 ? 'TikTok' : 'Meta';
+    if (v.error) { problemas.push(quien + ': ' + limpio(v.error)); return; }
+    if ('filas' in v) { copiadas++; return; }   // TikTok: una sola cuenta
+    Object.keys(v).forEach(id => {
+      const x = v[id]; if (!x || typeof x !== 'object') return;
+      if (x.error) problemas.push('Cuenta ' + id + ': ' + limpio(x.error));
+      else if (x.omitida) avisos.push('Cuenta ' + id + ': ' + limpio(x.aviso || 'omitida'));   // decisión de configuración, no una falla
+      else copiadas++;
+    });
+  });
+  return { problemas, avisos, copiadas };
 }
 // Botón de la página Conexiones: ?desde=AAAA-MM-DD&hasta=AAAA-MM-DD&entidades=1  (o ?dias=N para los últimos N días, máx. 15)
 async function syncAdmin(env, q) {
@@ -779,7 +857,8 @@ async function runScheduled(env, when) {
 }
 async function status(env, user, detail) {
   const out = {
-    user, lastInsightsSync: await kvGet(env, 'last_insights_sync', null), lastLeadsPoll: await kvGet(env, 'meta_last_poll_at', null),
+    user, asesores: String(env.ASESORES || '').split(',').map(x => x.trim()).filter(Boolean), sync: await kvGet(env, 'insights_sync_state', null),
+    lastInsightsSync: await kvGet(env, 'last_insights_sync', null), lastLeadsPoll: await kvGet(env, 'meta_last_poll_at', null),
     meta: { configurado: !!(env.META_SYSTEM_TOKEN && env.META_AD_ACCOUNT_ID), pagina: !!env.META_PAGE_ID, webhook: !!(env.META_APP_SECRET && env.META_VERIFY_TOKEN) },
     tiktok: { configurado: !!env.TIKTOK_APP_ID, conectado: !!(await tiktokToken(env)), cuenta: env.TIKTOK_ADVERTISER_ID || null },
     whatsapp: { configurado: waReady(env), bienvenida: !!(waReady(env) && env.WA_TEMPLATE) }
@@ -920,7 +999,8 @@ input{font:inherit;width:100%;box-sizing:border-box;padding:10px 12px;border:1px
 button,.btn{font:inherit;font-weight:600;background:#132A74;color:#fff;border:0;border-radius:8px;padding:10px 16px;cursor:pointer;text-decoration:none;display:inline-block;margin:4px 6px 4px 0}
 .btn2{background:#fff;color:#132A74;border:1px solid #132A74}.err{background:#FBE5E3;color:#C8372D;padding:10px 12px;border-radius:8px;margin-bottom:12px}
 .ok{background:#E1F3EA;color:#14804A;padding:10px 12px;border-radius:8px;margin-bottom:12px}pre{background:#0F1B2B;color:#DCE6F2;padding:12px;border-radius:8px;overflow:auto;font-size:12px;max-height:420px}
-h2{font-size:17px;margin:18px 0 6px}p{margin:6px 0}`;
+h2{font-size:17px;margin:18px 0 6px}p{margin:6px 0}
+.fila{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid #DDE3EE}.fila b{min-width:170px}.pill{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}.p-ok{background:#E1F3EA;color:#14804A}.p-mal{background:#FBE5E3;color:#C8372D}.p-no{background:#F5F7FC;color:#5D6785}@media(max-width:560px){.fila{flex-wrap:wrap}.fila b{min-width:0;width:100%}}`;
 // Páginas públicas que Meta exige para publicar la app (política de privacidad y eliminación de datos).
 const LEGAL = { empresa: 'INVERSIONES PROYECTOS VERDES S.A.C.', marca: 'Préstamos Evolution', ruc: '20605946161', domicilio: 'Calle Las Golondrinas 393, Oficina 902, San Isidro, Lima, Perú', correo: 'prestamos.evolution@gmail.com' };
 function legalShell(title, body) {
@@ -953,7 +1033,7 @@ function adminPage(msg) {
   return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Conexiones · Préstamos Evolution</title><style>${BASE_CSS}</style></head><body>
 <div class="top">Conexiones con Meta y TikTok<small><a href="/" style="color:#fff">← Volver al sistema</a></small></div>
 <div class="box">${msg ? `<div class="ok">${esc(msg)}</div>` : ''}
-<h2>1. Estado</h2><p>Qué está configurado y los últimos errores.</p><button class="btn2" onclick="go('GET','/api/estado?detalle=1')">Ver estado</button>
+<h2>1. Estado</h2><div id="estado"><p>Revisando…</p></div><button class="btn2" onclick="estado()">Actualizar estado</button>
 <h2>2. Meta</h2><p>Primero prueba el token. "Conectar páginas" busca las páginas que usan tus cuentas publicitarias y las conecta para recibir leads al instante.</p>
 <button class="btn2" onclick="go('GET','/api/admin/meta/probar')">Probar conexión con Meta</button>
 <button onclick="go('POST','/api/admin/meta/suscribir')">Conectar páginas (recibir leads)</button>
@@ -967,6 +1047,21 @@ function adminPage(msg) {
 <p style="margin-top:10px"><input id="watest" placeholder="Tu celular (9 dígitos)" style="padding:8px;border:1px solid #ccd;border-radius:8px;width:200px"> <button class="btn2" onclick="go('POST','/api/admin/whatsapp/prueba?celular='+encodeURIComponent(document.getElementById('watest').value))">Enviar bienvenida de prueba</button></p>
 <h2>Resultado</h2><pre id="out">Pulsa un botón…</pre></div>
 <script>
+function txt(s){const d=document.createElement('div');d.textContent=s==null?'':String(s);return d.innerHTML;}
+function hora(i){if(!i)return 'nunca';const t=new Date(Date.parse(i)-5*36e5).toISOString();return t.slice(8,10)+'/'+t.slice(5,7)+' '+t.slice(11,16);}
+async function estado(){const c=document.getElementById('estado');c.innerHTML='<p>Revisando…</p>';
+try{const r=await fetch('/api/estado?detalle=1',{credentials:'same-origin'});if(r.status===401){location.href='/entrar';return;}const e=await r.json();if(!r.ok)throw new Error(e.error||('código '+r.status));
+const f=(n,cls,p,d)=>'<div class="fila"><b>'+n+'</b><span class="pill '+cls+'">'+p+'</span><span>'+txt(d||'')+'</span></div>';const s=e.sync,m=e.meta||{},t=e.tiktok||{},w=e.whatsapp||{};
+let h=f('Leads de Meta',m.configurado&&m.webhook&&m.pagina?'p-ok':'p-mal',m.configurado&&m.webhook&&m.pagina?'Conectado':'Falta configurar','Última revisión de formularios: '+hora(e.lastLeadsPoll));
+h+=f('Métricas',s&&!s.ok?'p-mal':e.lastInsightsSync?'p-ok':'p-no',s&&!s.ok?'Con problemas':e.lastInsightsSync?'Al día':'Sin copiar','Última copia: '+hora(e.lastInsightsSync)+(s&&!s.ok&&s.completa?' (completa: '+hora(s.completa)+')':''));
+if(s&&!s.ok)h+='<div class="err" style="margin-top:8px">'+(s.problemas||[]).map(txt).join('<br>')+'</div>';
+if(s&&s.avisos&&s.avisos.length)h+='<p style="font-size:13px;color:#5D6785">'+s.avisos.map(txt).join('<br>')+'</p>';
+h+=f('WhatsApp',w.configurado?'p-ok':'p-no',w.configurado?'Conectado':'Sin configurar',w.configurado?(w.bienvenida?'Con bienvenida automática':'Sin plantilla de bienvenida'):'');
+h+=f('TikTok',t.conectado?'p-ok':'p-no',t.conectado?'Conectado':'Sin conectar','');
+h+=f('Leads guardados','p-no',(e.leads||[]).filter(x=>x.source!=='eliminado').reduce((a,x)=>a+x.n,0),(e.leads||[]).filter(x=>x.source!=='eliminado').map(x=>(x.source||'manual')+': '+x.n).join(', '));
+const er=(e.errores||[]);h+='<details style="margin:10px 0"><summary style="cursor:pointer;font-weight:600">Últimos errores ('+er.length+')</summary>'+(er.length?er.map(x=>'<p style="font-size:13px"><b>'+hora(x.at)+'</b> '+txt(x.donde)+'<br>'+txt(x.error)+'</p>').join(''):'<p>Ninguno.</p>')+'</details>';c.innerHTML=h;}
+catch(e){c.innerHTML='<div class="err">No se pudo leer el estado: '+txt(e.message)+'</div>';}}
+estado();
 async function go(m,u){const o=document.getElementById('out');o.textContent='Procesando… (puede tardar hasta un minuto)';try{const r=await fetch(u,{method:m,credentials:'same-origin'});o.textContent=JSON.stringify(await r.json(),null,2);}catch(e){o.textContent='Error: '+e.message;}}
 async function pullLeads(days){const o=document.getElementById('out');let i=0,n=0,found=0,total=0,errs=[];o.textContent='Revisando formularios…';
 try{for(let k=0;k<40;k++){const r=await (await fetch('/api/admin/meta/leads?dias='+days+'&inicio='+i,{method:'POST',credentials:'same-origin'})).json();

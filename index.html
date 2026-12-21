@@ -324,6 +324,42 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
 @media (min-width: 900px) { .evm-cfg-bar { position: sticky; top: 0; z-index: 5; } }
 .evm-sla-card .evm-kpi { border-top-color: var(--evm-color-danger-soft); }
 
+/* Pendientes de hoy */
+.evm-tab-count { display: inline-block; min-width: 20px; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: var(--evm-color-accent); color: var(--evm-color-on-accent); font-size: 12px; line-height: 20px; text-align: center; }
+.evm-todo { margin-bottom: 16px; }
+.evm-todo-row { display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid var(--evm-color-border); }
+.evm-todo-main { flex: 1 1 320px; min-width: 0; }
+.evm-todo-name { border: 0; background: none; padding: 0; font-weight: 700; font-size: 14px; color: var(--evm-color-text); cursor: pointer; text-align: left; }
+.evm-todo-name:hover { color: var(--evm-color-info); text-decoration: underline; }
+.evm-todo-why { font-size: 12.5px; color: var(--evm-color-muted); margin-top: 3px; overflow-wrap: anywhere; }
+.evm-todo-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.evm-notice-row { display: flex; gap: 8px 12px; align-items: center; flex-wrap: wrap; }
+.evm-wa-msg.evm-wa-fail { background: var(--evm-color-danger-soft); }
+.evm-wa-msg.evm-wa-fail small { color: var(--evm-color-danger); }
+.evm-filters { display: contents; }
+.evm-root .evm-filters-btn { display: none; }
+@media (max-width: 600px) {
+  .evm-header-top { gap: 8px; }
+  .evm-brand { font-size: 16px; }
+  .evm-period, .evm-tabs { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+  .evm-period button, .evm-tab { white-space: nowrap; flex: 0 0 auto; }
+  .evm-tab { padding: 9px 11px; }
+  .evm-header-spacer { display: none; }
+  .evm-daterange input { width: 122px; }
+  .evm-root .evm-filters-btn { display: inline-flex; }
+  .evm-filters { display: none; }
+  .evm-filters.evm-is-open { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+  .evm-seg-toolbar .evm-optional, .evm-board-hint, .evm-src-legend { display: none; }
+  .evm-seg-toolbar .evm-filters.evm-is-open ~ .evm-optional { display: inline-flex; }
+  .evm-seg-toolbar #evm-search { flex: 1 1 100%; min-width: 0 !important; }
+  .evm-kpi-strip, .evm-main .evm-stagebar { display: flex; overflow-x: auto; gap: 8px; padding-bottom: 4px; }
+  .evm-kpi-strip > *, .evm-main .evm-stagebar > * { flex: 0 0 132px; }
+  .evm-kpi-strip .evm-kpi { padding: 8px 10px; }
+  .evm-kpi-strip .evm-kpi-value { font-size: 18px; }
+  .evm-kpi-strip .evm-click-hint { display: none; }
+  .evm-todo-actions { width: 100%; }
+}
+
 .evm-muted { color: var(--evm-color-muted); }
 .evm-empty { color: var(--evm-color-muted); padding: 18px; text-align: center; }
 .evm-root ol, .evm-root ul { padding-left: 20px; }
@@ -380,6 +416,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
     currency: { code: 'PEN', locale: 'es-PE' },
 
     demo: { seed: 20261119, days: 90, syncRate: 0.95 },
+    maxHistoryDays: 730,   // hasta dónde llega "Todo"
 
     stages: [
       { id: 'lead',        label: 'Leads',            short: 'Lead',        color: 'var(--evm-stage-1)', hint: 'Ingresó, sin contacto aún' },
@@ -429,6 +466,26 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
     ],
     advisors: ['Andrea Salas', 'Kevin Rojas', 'Milagros Paz', 'Renzo Fuentes'],
 
+    // Otras formas de escribir un distrito. '' = zona dentro de Lima sin distrito exacto
+    districtAliases: {
+      'surco': 'Santiago de Surco', 'cercado de lima': 'Lima', 'lima cercado': 'Lima', 'cercado': 'Lima', 'centro de lima': 'Lima', 'barrios altos': 'Lima',
+      'magdalena': 'Magdalena del Mar', 'magdalena vieja': 'Pueblo Libre', 'chosica': 'Lurigancho-Chosica', 'lurigancho': 'Lurigancho-Chosica', 'huachipa': 'Lurigancho-Chosica',
+      'sjl': 'San Juan de Lurigancho', 's j l': 'San Juan de Lurigancho', 'zarate': 'San Juan de Lurigancho', 'canto grande': 'San Juan de Lurigancho', 'sjm': 'San Juan de Miraflores', 's j m': 'San Juan de Miraflores',
+      'smp': 'San Martín de Porres', 's m p': 'San Martín de Porres', 'san martin': 'San Martín de Porres', 'san martin de porras': 'San Martín de Porres',
+      'ves': 'Villa El Salvador', 'v e s': 'Villa El Salvador', 'villa salvador': 'Villa El Salvador', 'vmt': 'Villa María del Triunfo', 'v m t': 'Villa María del Triunfo', 'villa maria': 'Villa María del Triunfo',
+      'carmen de la legua': 'Carmen de la Legua Reynoso', 'agustino': 'El Agustino', 'molina': 'La Molina', 'victoria': 'La Victoria', 'olivos': 'Los Olivos', 'perla': 'La Perla',
+      's j de lurigancho': 'San Juan de Lurigancho', 's j lurigancho': 'San Juan de Lurigancho', 'sj de lurigancho': 'San Juan de Lurigancho', 'sj lurigancho': 'San Juan de Lurigancho', 'san juan lurigancho': 'San Juan de Lurigancho',
+      's j de miraflores': 'San Juan de Miraflores', 's j miraflores': 'San Juan de Miraflores', 'sj de miraflores': 'San Juan de Miraflores', 'sj miraflores': 'San Juan de Miraflores', 'san juan miraflores': 'San Juan de Miraflores', 's martin de porres': 'San Martín de Porres',
+      'canta callao': '', 'vitarte': 'Ate', 'ate vitarte': 'Ate', 'huaycan': 'Ate', 'santa clara': 'Ate', 'salamanca': 'Ate', 'manchay': 'Pachacámac', 'lima norte': '', 'lima sur': '', 'lima este': '', 'lima centro': '', 'lima moderna': '', 'lima metropolitana': '', 'lima y callao': ''
+    },
+    // Alias que también son palabras comunes o lugares de provincia: solo valen si es lo único que escribió el cliente
+    districtAliasesExact: ['cercado', 'san martin', 'victoria', 'salamanca', 'santa clara', 'perla', 'molina', 'magdalena', 'olivos'],
+    // Lugares de fuera de Lima y Callao que comparten nombre con un distrito ("Miraflores, Arequipa")
+    outsidePlaces: ['provincia', 'provincias', 'huaral', 'canete', 'huacho', 'huaura', 'chancay', 'barranca', 'huarochiri', 'canta', 'yauyos', 'oyon', 'cajatambo', 'amazonas', 'ancash', 'apurimac', 'arequipa', 'ayacucho', 'cajamarca', 'cusco', 'cuzco', 'huancavelica', 'huanuco', 'ica',
+      'junin', 'huancayo', 'la libertad', 'trujillo', 'lambayeque', 'chiclayo', 'loreto', 'iquitos', 'madre de dios', 'moquegua', 'pasco', 'piura', 'puno', 'juliaca', 'tarapoto', 'tacna', 'tumbes', 'ucayali', 'pucallpa', 'chimbote', 'sullana',
+      'huaraz', 'abancay', 'pisco', 'chincha', 'nazca', 'nasca', 'jaen', 'talara', 'paita', 'ilo', 'tarma', 'jauja', 'tingo maria', 'huanta', 'huamanga', 'moyobamba', 'rioja', 'tocache', 'juanjui', 'yurimaguas', 'huamachuco', 'chepen', 'pacasmayo', 'casma', 'huarmey', 'andahuaylas', 'sicuani', 'camana', 'mollendo',
+      'satipo', 'oxapampa', 'cerro de pasco', 'la oroya', 'bagua', 'chachapoyas', 'ferrenafe', 'catacaos', 'sechura', 'puerto maldonado', 'chota', 'cutervo', 'quillabamba', 'region san martin', 'departamento de san martin'],
+
     coverage: {
       label: 'Lima Metropolitana y Callao',
       districts: ['Ancón','Ate','Barranco','Breña','Carabayllo','Chaclacayo','Chorrillos','Cieneguilla','Comas','El Agustino','Independencia',
@@ -442,13 +499,14 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
     fields: {
       insight: { date: 'date_start', campaignId: 'campaign_id', campaignName: 'campaign_name', adsetId: 'adset_id', adsetName: 'adset_name',
         adId: 'ad_id', adName: 'ad_name', spend: 'spend', impressions: 'impressions', reach: 'reach', clicks: 'inline_link_clicks',
-        actions: 'actions', leadActionTypes: ['lead', 'onsite_conversion.lead_grouped', 'leadgen_grouped'] },
+        actions: 'actions', // Meta informa el MISMO lead con varias etiquetas: se usa solo la primera que venga (nunca se suman)
+        leadActionTypes: ['lead', 'onsite_conversion.lead_grouped', 'leadgen_grouped'], chatActionType: 'onsite_conversion.messaging_conversation_started_7d' },
       entity: { id: 'id', name: 'name', status: 'effective_status', objective: 'objective', dailyBudget: 'daily_budget', campaignId: 'campaign_id', adsetId: 'adset_id' },
       metaLead: { id: 'id', createdTime: 'created_time', campaignId: 'campaign_id', campaignName: 'campaign_name', adsetId: 'adset_id',
         adsetName: 'adset_name', adId: 'ad_id', adName: 'ad_name', formId: 'form_id', fieldData: 'field_data',
         formQuestions: { full_name: 'nombre', phone_number: 'celular', email: 'correo', dni: 'dni', distrito: 'distrito',
           monto_solicitado: 'montoSolicitado', tipo_de_garantia: 'servicio', detalle_garantia: 'garantiaDetalle' } },
-      csv: { nombre: ['full_name', 'nombre', 'nombre_completo'], celular: ['phone_number', 'celular', 'telefono'], correo: ['email', 'correo'],
+      csv: { id: ['id', 'lead_id'], platform: ['platform', 'plataforma'], nombre: ['full_name', 'nombre', 'nombre_completo'], celular: ['phone_number', 'celular', 'telefono'], correo: ['email', 'correo'],
         dni: ['dni', 'documento'], distrito: ['distrito', 'city', 'ciudad'], montoSolicitado: ['monto_solicitado', 'monto'],
         servicio: ['tipo_de_garantia', 'servicio', 'garantia'], garantiaDetalle: ['detalle_garantia'], createdTime: ['created_time', 'fecha'],
         campaignId: ['campaign_id'], campaignName: ['campaign_name'], adsetId: ['adset_id'], adsetName: ['adset_name'], adId: ['ad_id'], adName: ['ad_name'], formId: ['form_id'] }
@@ -473,7 +531,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
       // Acciones registradas con estos nombres de asesor (o la bienvenida automática) cuentan como IA / automatización
       aiActors: ['IA', 'Asistente IA', 'Bot', 'Automatización'],
       businessHours: { start: 9, end: 18 },   // horario de atención (Lima), para medir respuestas fuera de horario
-      notify: { enabled: true, checkEverySeconds: 30, maxToasts: 4 },   // aviso en pantalla cuando un lead pasa los 10 min sin atender
+      notify: { enabled: true, checkEverySeconds: 30, maxToasts: 2 },   // aviso en pantalla cuando un lead pasa los 10 min sin atender
       buckets: [ { max: 5, label: '≤ 5 min' }, { max: 10, label: '5–10 min' }, { max: 60, label: '10–60 min' },
         { max: 240, label: '1–4 h' }, { max: 1440, label: '4–24 h' }, { max: Infinity, label: '> 24 h' } ]
     },
@@ -499,6 +557,29 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
     // FIX: rango de diacríticos escrito con escapes (antes eran caracteres invisibles que se rompían al copiar/pegar)
     norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim(); },
     num(v) { if (v == null || v === '') return 0; const n = typeof v === 'number' ? v : parseFloat(String(v).replace(/[^0-9.\-]/g, '')); return isFinite(n) ? n : 0; },
+    // Monto escrito por el cliente: "S/. 15,000", "15.000", "10 mil", "s/5,000_a_s/10,000" (de un rango se toma el menor)
+    amount(v) {
+      if (v == null || v === '') return 0;
+      if (typeof v === 'number') return isFinite(v) ? v : 0;
+      const t = String(v).toLowerCase().replace(/_/g, ' ').replace(/(\d)['’´`](?=\d{3})/g, '$1').replace(/(\d)\s+(?=\d{3}(?!\d))/g, '$1');
+      let hits = []; const other = /^\s*(de\s+)?(mes|a[nñ]o|cuota|d[ií]a|semana|quincena|auto|carro|camioneta|moto|veh[ií]culo|casa|terreno|departamento|persona|%)/; const re = /(\d[\d.,]*)\s*(mil\b|k\b|millon(?:es)?\b|mill[oó]n\b)?/g; let m;
+      while ((m = re.exec(t))) {
+        let s = m[1].replace(/[.,]+$/, '');
+        const dec = /[.,](\d{1,2})$/.exec(s);
+        s = dec ? s.slice(0, -dec[0].length).replace(/[.,]/g, '') + '.' + dec[1] : s.replace(/[.,]/g, '');
+        const n = parseFloat(s);
+        if (!m[2] && n < 1000 && other.test(t.slice(m.index + m[0].length))) continue;   // "12 meses" o "2 autos" no son el monto
+        if (isFinite(n)) hits.push({ n, f: !m[2] ? 1 : m[2].indexOf('mill') === 0 ? 1e6 : 1e3 });
+      }
+      if (!hits.length) return 0;
+      // "5 a 10 mil": el "mil" del final vale para los dos números
+      if (hits.length > 1 && hits[0].f === 1 && hits[1].f > 1 && hits[0].n < hits[1].n) hits[0].f = hits[1].f;
+      if (hits.some(h => h.n * h.f >= 100)) hits = hits.filter(h => h.n * h.f >= 100);
+      return hits[0].n * hits[0].f;
+    },
+    // Monto escrito por el asesor en un formulario: número, o null si no se entiende (nunca se guarda un 0 por error)
+    money(v) { const t = String(v == null ? '' : v).trim(); if (!t) return 0; return /^(s\/?\.?\s*)?(\d{1,3}([.,' ]\d{3})+|\d+)([.,]\d{0,2})?\s*(mil|k)?$/i.test(t) ? U.amount(t) : null; },
+    words(s) { return U.norm(s).replace(/[^a-z0-9ñ]+/g, ' ').trim(); },
     addDays(iso, n) { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); },
     diffDays(a, b) { return Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 864e5); },
     limaToday() { const d = new Date(Date.now() - 5 * 3600e3); return d.toISOString().slice(0, 10); },
@@ -774,17 +855,41 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
       },
       phone(v) { let d = String(v || '').replace(/\D/g, ''); if (d.length === 11 && d.indexOf('51') === 0) d = d.slice(2); return d; },
       district(cfg, v) {
-        const n = U.norm(v); if (!n) return { distrito: '', enCobertura: null };
-        const hit = cfg.coverage.districts.find(d => U.norm(d) === n || n.indexOf(U.norm(d)) === 0 && U.norm(d).length > 4);
-        return hit ? { distrito: hit, enCobertura: true } : { distrito: String(v).trim(), enCobertura: false };
+        const list = cfg.coverage.districts, W = U.words, text = String(v == null ? '' : v).replace(/_/g, ' ').trim();
+        const n = W(v).replace(/^distrito( de)? /, '').replace(/provincia constitucional( del callao)?/, 'callao').replace(/\b(provincia|departamento|region) (de |del )?(lima|callao)\b/, '$3'); if (!n) return { distrito: '', enCobertura: null };
+        const yes = d => ({ distrito: d, enCobertura: true }), find = k => list.find(d => W(d) === k);
+        const byName = k => {
+          const exact = find(k); if (exact) return yes(exact);
+          const al = cfg.districtAliases || {}; if (!Object.prototype.hasOwnProperty.call(al, k)) return null;
+          if (al[k] === '') return yes(text);
+          const d = find(W(al[k])); return d ? yes(d) : null;
+        };
+        const hit = byName(n); if (hit) return hit;
+        const has = (k, w) => (' ' + k + ' ').indexOf(' ' + w + ' ') >= 0;
+        // Una avenida puede llamarse como una provincia ("Av. Arequipa 1200, Lince"): primero se mira sin el nombre de la calle
+        const noStreet = n.replace(/\b(av |avenida )?canta callao\b/g, ' ').replace(/\b(av|avenida|jr|jiron|calle|psje|pasaje|prolongacion) ((la|las|los|el|san|santa) )?[a-z0-9]+/g, ' ').replace(/\b\d+\b/g, ' ').replace(/\s+/g, ' ').trim();
+        const covered = new Set(list.map(W)), exactOnly = cfg.districtAliasesExact || [];
+        const al = cfg.districtAliases || {}, longest = (a, b) => b.length - a.length, loose = Object.keys(al).filter(k => k.length > 4 && exactOnly.indexOf(k) < 0);
+        // Un distrito concreto gana a una zona general ("Comas, Lima Norte" es Comas)
+        const general = k => !al[k] || al[k] === 'Lima';
+        const places = list.filter(d => W(d) !== 'lima').map(W).concat(loose.filter(k => !general(k))).sort(longest).concat(loose.filter(general).sort(longest));
+        for (const t of noStreet && noStreet !== n ? [noStreet, n] : [n]) {
+          const same = byName(t); if (same) return same;
+          if ((cfg.outsidePlaces || []).some(x => !covered.has(x) && has(t, x))) return { distrito: text, enCobertura: false };
+          const bare = t.replace(/( (lima|peru|callao|lima metropolitana))+$/, ''), hit2 = bare !== t && byName(bare); if (hit2) return hit2;
+          // El distrito aparece dentro de un texto más largo ("vivo en Los Olivos"): gana el nombre más largo
+          const inside = places.find(k => has(t, k)), hit3 = inside && byName(inside); if (hit3) return hit3;
+        }
+        return { distrito: text, enCobertura: false };
       },
       insightRow(cfg, raw) {
         const f = cfg.fields.insight;
         const acts = raw[f.actions] || [];
-        const leads = acts.filter(a => f.leadActionTypes.indexOf(a.action_type) >= 0).reduce((s, a) => s + U.num(a.value), 0);
+        const act = t => { const a = acts.find(x => x.action_type === t); return a ? U.num(a.value) : 0; };
+        const leads = f.leadActionTypes.map(act).find(n => n > 0) || 0, chats = act(f.chatActionType);
         return { date: String(raw[f.date]).slice(0, 10), campaignId: String(raw[f.campaignId]), campaignName: raw[f.campaignName] || '',
           adsetId: String(raw[f.adsetId] || ''), adsetName: raw[f.adsetName] || '', adId: String(raw[f.adId] || ''), adName: raw[f.adName] || '',
-          spend: U.num(raw[f.spend]), impressions: U.num(raw[f.impressions]), reach: U.num(raw[f.reach]), clicks: U.num(raw[f.clicks]), leads };
+          spend: U.num(raw[f.spend]), impressions: U.num(raw[f.impressions]), reach: U.num(raw[f.reach]), clicks: U.num(raw[f.clicks]), leads, chats };
       },
       entities(cfg, raw) {
         const f = cfg.fields.entity;
@@ -806,7 +911,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
         const stageIdx = Math.max(0, cfg.stages.findIndex(s => s.id === crm.etapa));
         const createdAt = raw[f.createdTime] || U.nowIso();
         let rawActs = raw.acts; if (typeof rawActs === 'string') { try { rawActs = JSON.parse(rawActs); } catch (e) { rawActs = []; } }
-        const acts = (crm.actividades || []).concat(Array.isArray(rawActs) ? rawActs : []).filter(a => a && a.fecha).map(a => ({ id: a.id || U.uid('A'), tipo: a.tipo, fecha: a.fecha, asesor: a.asesor || '', resultado: a.resultado || '', nota: a.nota || '' }))
+        const acts = (crm.actividades || []).concat(Array.isArray(rawActs) ? rawActs : []).filter(a => a && a.fecha).map(a => ({ id: a.id || U.uid('A'), tipo: a.tipo, fecha: a.fecha, asesor: a.asesor || '', resultado: a.resultado || '', nota: a.nota || '', estado: a.estado || '', error: a.error || '' }))
           .sort((a, b) => a.fecha < b.fecha ? 1 : -1);
         const campName = raw[f.campaignName] || '';
         // Todas las respuestas del formulario tal como las llenó el cliente (pregunta → respuesta)
@@ -820,8 +925,8 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
           id: String(raw[f.id]), createdAt, date: U.limaDate(createdAt) || String(createdAt).slice(0, 10),
           nombre: String(q.nombre || '').trim(), dni: String(q.dni || '').replace(/\D/g, ''), celular: Data.clean.phone(q.celular), correo: String(q.correo || '').trim().toLowerCase(),
           distrito: dist.distrito, enCobertura: dist.enCobertura,
-          servicio: Data.clean.service(cfg, q.servicio) || Data.clean.serviceFromCampaign(cfg, campName),
-          montoSolicitado: U.num(q.montoSolicitado), garantiaDetalle: q.garantiaDetalle || '',
+          servicio: Data.clean.service(cfg, q.servicio) || (/\d/.test(q.montoSolicitado || '') ? '' : Data.clean.service(cfg, q.montoSolicitado)) || Data.clean.serviceFromCampaign(cfg, campName),
+          montoSolicitado: U.amount(q.montoSolicitado), garantiaDetalle: q.garantiaDetalle || '',
           campaignId: String(raw[f.campaignId] || ''), campaignName: campName, adsetId: String(raw[f.adsetId] || ''), adsetName: raw[f.adsetName] || '',
           adId: String(raw[f.adId] || ''), adName: raw[f.adName] || '', formId: raw[f.formId] || '',
           canal: Data.channelOf(raw, crm), tipo: Data.typeOf(raw, crm),
@@ -834,6 +939,8 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
         // El servidor guarda aparte los cambios hechos en el sistema (patch); se aplican sobre el lead original
         if (raw.updated_at) out.updatedAt = raw.updated_at;
         if (raw.patch && typeof raw.patch === 'object') { const p = Object.assign({}, raw.patch); delete p.stageIdx; delete p.actividades; delete p.id; Object.assign(out, p); }
+        // La cobertura siempre se calcula con las reglas vigentes (aunque se haya guardado antes con otras)
+        const cov = Data.clean.district(cfg, out.distrito); out.distrito = cov.distrito; out.enCobertura = cov.enCobertura;
         Data.noDiscard(out);
         return out;
       },
@@ -843,9 +950,12 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
         const fd = ['nombre', 'celular', 'correo', 'dni', 'distrito', 'montoSolicitado', 'servicio', 'garantiaDetalle']
           .map(k => ({ name: inv[k], values: [get(k)] })).filter(x => x.values[0]);
         const created = get('createdTime');
-        return { id: U.uid('CSV'), created_time: created && isFinite(Date.parse(created)) ? new Date(Date.parse(created)).toISOString() : U.nowIso(),
-          campaign_id: get('campaignId'), campaign_name: get('campaignName'), adset_id: get('adsetId'), adset_name: get('adsetName'),
-          ad_id: get('adId'), ad_name: get('adName'), form_id: get('formId'), field_data: fd, crm: { etapa: 'lead', estado: 'abierto', origen: 'Meta · CSV', actividades: [] } };
+        // Meta exporta los códigos con un prefijo (l:, ag:, as:, c:, f:, p:)
+        const code = k => get(k).replace(/^[a-z]{1,2}:/i, ''), metaId = code('id');
+        fd.forEach(x => { if (x.name === inv.celular) x.values = [x.values[0].replace(/^p:/i, '')]; });
+        return { id: /^\d{8,}$/.test(metaId) ? metaId : U.uid('CSV'), created_time: created && isFinite(Date.parse(created)) ? new Date(Date.parse(created)).toISOString() : U.nowIso(),
+          campaign_id: code('campaignId'), campaign_name: get('campaignName'), adset_id: code('adsetId'), adset_name: get('adsetName'),
+          ad_id: code('adId'), ad_name: get('adName'), form_id: code('formId'), platform: get('platform'), field_data: fd, crm: { etapa: 'lead', estado: 'abierto', origen: 'Meta · CSV', actividades: [] } };
       }
     },
 
@@ -878,34 +988,73 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
       for (let a = since; a <= until; a = U.addDays(a, 30)) { const b = U.addDays(a, 29) < until ? U.addDays(a, 29) : until; parts.push(Data._api(Data._cfg.api.endpoints.insightsDaily + '?since=' + a + '&until=' + b)); }
       return [].concat.apply([], await Promise.all(parts));
     },
+    // Una sola descarga de métricas a la vez: así dos pedidos no se pisan ni se suman dos veces
+    _queue(data, fn) { const run = (data._insQueue || Promise.resolve()).then(fn); data._insQueue = run.catch(() => {}); return run; },
     // Refresco liviano (cada minuto): solo los leads que cambiaron desde la última vez; métricas solo si hubo sincronización nueva
-    async refresh(data) {
+    async refresh(data, isStale) {
       const cfg = Data._cfg;
       const since = data.leads.reduce((m, l) => l.updatedAt && l.updatedAt > m ? l.updatedAt : m, data._tombSince || '');
       const [status, changed] = await Promise.all([
         cfg.api.endpoints.status ? Data._api(cfg.api.endpoints.status).catch(() => null) : null,
-        Data._api(cfg.api.endpoints.leads + '?limit=500' + (since ? '&desde=' + encodeURIComponent(since) : ''))
+        Data._changedLeads(since)
       ]);
-      (changed || []).forEach(raw => {
+      if (isStale && isStale()) return false;   // mientras tanto se guardó algo: se descarta esta lectura y se repite en el siguiente ciclo
+      changed.forEach(raw => {
         // Lead eliminado por otro usuario: se quita de la pantalla
         if (raw && raw.eliminado) { data.leads = data.leads.filter(x => x.id !== String(raw.id)); if (raw.updated_at && raw.updated_at > (data._tombSince || '')) data._tombSince = raw.updated_at; return; }
         const L = Data.clean.lead(cfg, raw);
         const i = data.leads.findIndex(x => x.id === L.id);
         if (i >= 0) data.leads[i] = L; else data.leads.unshift(L);
       });
-      if (changed && changed.length) data.leads.sort((a, b) => a.createdAt < b.createdAt ? 1 : -1);
+      if (changed.length) data.leads.sort((a, b) => a.createdAt < b.createdAt ? 1 : -1);
+      // Cambió el día con la pestaña abierta: se corre la fecha para que entren los leads de hoy y las métricas de ayer
+      const today = cfg.today || U.limaToday(), until = U.addDays(today, -1);
+      if (today !== data.today) { data.today = today; data._metricsPending = true; }
       let metrics = false;
-      if (status && data.status && status.lastInsightsSync && status.lastInsightsSync !== data.status.lastInsightsSync) {
+      const stamp = s => s ? (s.lastInsightsSync || '') + '|' + ((s.sync && s.sync.intento) || '') : '';
+      if (status && data.status && stamp(status) !== stamp(data.status)) data._metricsPending = true;
+      if (data._metricsPending) try {
+        await Data._queue(data, async () => {
+          const [ent, ins] = await Promise.all([Data._api(cfg.api.endpoints.entities), Data._insightsRange(data.range.since, until)]);
+          data.entities = Data.clean.entities(cfg, ent);
+          data.insights = (ins || []).map(x => Data.clean.insightRow(cfg, x));
+          data.range.until = until; data._metricsPending = false;
+        });
         metrics = true;
-        const [ent, ins] = await Promise.all([Data._api(cfg.api.endpoints.entities), Data._insightsRange(data.range.since, data.range.until)]);
-        data.entities = Data.clean.entities(cfg, ent);
-        data.insights = (ins || []).map(x => Data.clean.insightRow(cfg, x));
-      }
+      } catch (e) { metrics = true; /* los leads ya se actualizaron; las métricas se vuelven a pedir en el siguiente ciclo */ }
+      const syncChanged = !!status && JSON.stringify(status.sync || null) !== JSON.stringify((data.status && data.status.sync) || null);
       if (status) data.status = status;
       Data.normalizeStages(data, cfg);
       Data.fillFromEntities(data);
-      return !!((changed && changed.length) || metrics);
+      return !!(changed.length || metrics || syncChanged);
     },
+    // Todos los leads que cambiaron desde "since", por páginas (una reasignación en bloque puede tocar miles)
+    async _changedLeads(since) {
+      const size = 400, byId = new Map(), stamp = x => x.updated_at || '';
+      // Con varias páginas, un lead editado a mitad de camino corre a los demás: se repasa hasta que no aparezca nada nuevo
+      for (let pass = 0; pass < 3; pass++) {
+        let pages = 0, news = 0;
+        for (let offset = 0; offset < 50 * size; offset += size) {
+          const page = await Data._api(Data._cfg.api.endpoints.leads + '?limit=' + size + '&offset=' + offset + (since ? '&desde=' + encodeURIComponent(since) : ''));
+          pages++;
+          (page || []).forEach(x => { if (!x) return; const old = byId.get(String(x.id)); if (!old || stamp(old) !== stamp(x)) news++; byId.set(String(x.id), x); });
+          if (!page || page.length < size) break;
+        }
+        if (pages < 2 || !news) break;
+      }
+      return Array.from(byId.values());
+    },
+    // Trae métricas más antiguas cuando el periodo elegido empieza antes de lo que ya se cargó
+    async ensureSince(data, from) {
+      if (Data._cfg.dataSource !== 'api' || !from) return;
+      await Data._queue(data, async () => {
+        if (from >= data.range.since) return;   // otro pedido ya las trajo
+        const more = await Data._insightsRange(from, U.addDays(data.range.since, -1));
+        data.insights = (more || []).map(x => Data.clean.insightRow(Data._cfg, x)).concat(data.insights);
+        data.range.since = from;
+      });
+    },
+    firstLeadDate(data) { return data.leads.reduce((m, l) => l.date && l.date < m ? l.date : m, data.range.since); },
     _ep(name, id) { return Data._cfg.api.endpoints[name].replace(':id', encodeURIComponent(id || '')); },
     _ops() { try { const v = JSON.parse(global.localStorage.getItem(Data._cfg.storage.demoOpsKey) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } },
     _saveOp(op) { try { const ops = Data._ops(); ops.push(op); global.localStorage.setItem(Data._cfg.storage.demoOpsKey, JSON.stringify(ops)); } catch (e) { /* sin almacenamiento: solo en memoria */ } },
@@ -969,6 +1118,8 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
         if (!l.adsetName && sets[l.adsetId]) l.adsetName = sets[l.adsetId].name;
         const c = camps[l.campaignId];
         if (c && !l.campaignName) { l.campaignName = c.name; if (!l.servicio) l.servicio = c.service || ''; }
+        // Vino de un anuncio aunque Meta no enviara la campaña: también cuenta en las métricas
+        if (!l.fromMeta && l.campaignId && l.tipo === 'campana' && /^(meta|tiktok)/i.test(l.origen)) l.fromMeta = true;
       });
     },
     // Recalcula la posición de cada lead según el id de su etapa (necesario cuando se agregan o quitan etapas)
@@ -977,7 +1128,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
     },
     async createLead(data, raw) {
       const op = { op: 'create', raw };
-      if (Data._cfg.dataSource === 'api') { const saved = await Data._api(Data._cfg.api.endpoints.leads, { method: 'POST', body: JSON.stringify(raw) }); op.raw = saved || raw; }
+      if (Data._cfg.dataSource === 'api') { const saved = await Data._api(Data._cfg.api.endpoints.leads, { method: 'POST', body: JSON.stringify(raw) }); if (saved && saved.omitido) return null; op.raw = saved || raw; }
       else Data._saveOp(op);
       Data._apply(data, op); return data.leads[0];
     },
@@ -1051,6 +1202,30 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
      3) CALC — funciones puras (sin DOM, sin API).
      ======================================================================= */
   const Calc = {
+    // ¿Esta acción cuenta como atención? Un WhatsApp que no se entregó no cuenta
+    isContact(cfg, a) { return cfg.attention.firstResponseTypes.indexOf(a.tipo) >= 0 && a.estado !== 'fallido'; },
+    // Mensaje del cliente que sigue sin respuesta. En un lead cerrado solo cuenta si escribió después de cerrarlo
+    unanswered(l, cfg) {
+      const a = l.actividades.find(x => x.tipo === 'wa_in' || (Calc.isContact(cfg, x) && !/no\s+contest/i.test(x.resultado || '')) || (l.status !== 'abierto' && x.tipo === 'cambio_etapa'));
+      if (!a || a.tipo !== 'wa_in') return null;
+      return l.status === 'abierto' || Date.now() - Date.parse(a.fecha) < 7 * 864e5 ? a : null;   // en un lead cerrado, solo los de la última semana
+    },
+    // Lista de trabajo del día, por prioridad. Cada lead sale una sola vez
+    todo(leads, cfg, today, nowMs) {
+      const last = cfg.stages.length - 1, seen = new Set(), out = { mensajes: [], nuevos: [], seguimientos: [], quietos: [] };
+      const put = (k, l, x) => { if (seen.has(l.id)) return; seen.add(l.id); out[k].push(Object.assign({ lead: l }, x)); };
+      const mins = iso => Math.max(0, (nowMs - Date.parse(iso)) / 60000);
+      const touched = l => l.actividades.find(a => Calc.isContact(cfg, a));
+      leads.forEach(l => { const m = Calc.unanswered(l, cfg); if (m) put('mensajes', l, { msg: m, ageMin: mins(m.fecha) }); });
+      const open = leads.filter(l => l.status === 'abierto' && l.stageIdx < last);
+      open.forEach(l => { if (!touched(l)) put('nuevos', l, { ageMin: mins(l.createdAt) }); });
+      open.forEach(l => { if (l.proximoSeguimiento && l.proximoSeguimiento <= today) put('seguimientos', l, { late: U.diffDays(l.proximoSeguimiento, today) }); });
+      open.forEach(l => { if (!l.proximoSeguimiento && Calc.forgotten(l, cfg)) { const a = touched(l); put('quietos', l, { ageMin: mins(a ? a.fecha : l.createdAt) }); } });
+      ['mensajes', 'nuevos', 'quietos'].forEach(k => out[k].sort((a, b) => a.ageMin - b.ageMin));
+      out.seguimientos.sort((a, b) => b.late - a.late);
+      out.total = seen.size;
+      return out;
+    },
     periodRange(id, dataEnd, dataStart, custom) {
       if (id === 'custom' && custom && custom.from && custom.to) {
         let a = custom.from, b = custom.to;
@@ -1072,8 +1247,8 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
     prevRange(r) { const to = U.addDays(r.from, -1); return { from: U.addDays(to, -(r.days - 1)), to, days: r.days }; },
     inRange(d, r) { return d >= r.from && d <= r.to; },
     sum(rows) {
-      return rows.reduce((t, x) => { t.spend += x.spend; t.impressions += x.impressions; t.clicks += x.clicks; t.leads += x.leads; t.reach += x.reach; return t; },
-        { spend: 0, impressions: 0, clicks: 0, leads: 0, reach: 0 });
+      return rows.reduce((t, x) => { t.spend += x.spend; t.impressions += x.impressions; t.clicks += x.clicks; t.leads += x.leads; t.reach += x.reach; t.chats += x.chats || 0; return t; },
+        { spend: 0, impressions: 0, clicks: 0, leads: 0, reach: 0, chats: 0 });
     },
     derive(t) {
       return Object.assign(t, {
@@ -1134,7 +1309,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
       }
       table.forEach(c => {
         if (c.status === 'sin_entrega') out.push({ level: 'danger', title: 'Activa sin entrega: ' + c.name, text: 'Estado ACTIVO pero sin impresiones en los últimos ' + T.noDeliveryDays + ' días. Revisa método de pago, revisión del anuncio, presupuesto o público.' });
-        if (c.spend >= T.spendNoLeads && c.leads === 0) out.push({ level: 'warning', title: 'Inversión sin leads: ' + c.name, text: 'Gastó S/ ' + c.spend.toFixed(2) + ' en el periodo sin generar leads.' });
+        if (c.spend >= T.spendNoLeads && c.leads === 0 && !c.chats) out.push({ level: 'warning', title: 'Inversión sin leads: ' + c.name, text: 'Gastó S/ ' + c.spend.toFixed(2) + ' en el periodo sin generar leads.' });
         if (c.cplDelta != null && c.cplDelta > T.cplIncreasePct && c.leads >= 3) out.push({ level: 'warning', title: 'CPL al alza: ' + c.name, text: 'El costo por lead subió ' + c.cplDelta.toFixed(1) + '% vs el periodo anterior (S/ ' + c.prevCpl.toFixed(2) + ' → S/ ' + c.cpl.toFixed(2) + ').' });
         if (c.impressions > T.minImpressions && c.ctr != null && c.ctr < T.ctrMin) out.push({ level: 'warning', title: 'CTR bajo: ' + c.name, text: 'CTR de ' + c.ctr.toFixed(2) + '% (mínimo esperado ' + T.ctrMin + '%). Probar nuevos creativos o ajustar el público.' });
       });
@@ -1179,7 +1354,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
       const names = new Set(cfg.advisors);
       leadsIn.forEach(l => { if (l.asesor && !aiNames.has(U.norm(l.asesor))) names.add(l.asesor); });
       acts.forEach(({ a, l }) => { if (sys.indexOf(a.tipo) < 0 && !isAI(a)) names.add(a.asesor || l.asesor || 'Sin asignar'); });
-      const firstHuman = l => { const xs = l.actividades.filter(a => A.firstResponseTypes.indexOf(a.tipo) >= 0 && !isAI(a)); return xs.length ? xs.reduce((m, a) => a.fecha < m ? a.fecha : m, xs[0].fecha) : null; };
+      const firstHuman = l => { const xs = l.actividades.filter(a => Calc.isContact(cfg, a) && !isAI(a)); return xs.length ? xs.reduce((m, a) => a.fecha < m ? a.fecha : m, xs[0].fecha) : null; };
       const med = arr => Calc.quantile(arr.slice().sort((x, y) => x - y), 0.5);
       const groups = { llamadas: ['llamada'], whatsapp: ['whatsapp', 'wa_out'], visitas: ['visita_oficina', 'visita_garantia'], correos: ['correo'], notas: ['nota'] };
       const rows = Array.from(names).filter(Boolean).map(name => {
@@ -1187,7 +1362,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
         const mins = mine.map(l => { const f = firstHuman(l); return f ? Math.max(0, (Date.parse(f) - Date.parse(l.createdAt)) / 60000) : null; }).filter(x => x != null);
         const myActs = acts.filter(({ a, l }) => sys.indexOf(a.tipo) < 0 && !isAI(a) && (a.asesor || l.asesor) === name);
         const byType = {}; Object.keys(groups).forEach(k => { byType[k] = myActs.filter(({ a }) => groups[k].indexOf(a.tipo) >= 0).length; });
-        const contactKeys = new Set(myActs.filter(({ a }) => A.firstResponseTypes.indexOf(a.tipo) >= 0).map(({ a, l }) => l.id + '|' + U.limaDate(a.fecha)));
+        const contactKeys = new Set(myActs.filter(({ a }) => Calc.isContact(cfg, a)).map(({ a, l }) => l.id + '|' + U.limaDate(a.fecha)));
         const perDay = days.map(d => { let n = 0; contactKeys.forEach(k => { if (k.slice(-10) === d) n++; }); return n; });
         const open = leads.filter(l => l.asesor === name && l.status === 'abierto');
         const coloc = mine.filter(l => l.stageIdx >= last);
@@ -1202,7 +1377,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
       }).sort((a, b) => b.asignados - a.asignados || b.acciones - a.acciones);
       const bh = A.businessHours || { start: 9, end: 18 };
       const resp = leadsIn.map(l => {
-        const c = l.actividades.filter(a => (isAI(a) && a.tipo !== 'wa_in' && a.tipo !== 'cambio_etapa') || (!isAI(a) && A.firstResponseTypes.indexOf(a.tipo) >= 0));
+        const c = l.actividades.filter(a => (isAI(a) && a.tipo !== 'wa_in' && a.tipo !== 'cambio_etapa' && a.estado !== 'fallido') || (!isAI(a) && Calc.isContact(cfg, a)));
         if (!c.length) return { l, who: null };
         const f = c.reduce((m, a) => a.fecha < m.fecha ? a : m, c[0]);
         const loc = new Date(Date.parse(f.fecha) - 5 * 3600e3), h = loc.getUTCHours(), dow = loc.getUTCDay();
@@ -1227,7 +1402,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
     attention(leads, cfg, nowMs) {
       const A = cfg.attention, iCal = SI(cfg, 'calificado');
       const rows = leads.map(l => {
-        const acts = l.actividades.filter(a => A.firstResponseTypes.indexOf(a.tipo) >= 0);
+        const acts = l.actividades.filter(a => Calc.isContact(cfg, a));
         const first = acts.length ? acts.reduce((m, a) => a.fecha < m ? a.fecha : m, acts[0].fecha) : null;
         const created = Date.parse(l.createdAt);
         const loc = new Date(created - 5 * 3600e3);
@@ -1270,7 +1445,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
     // Leads abiertos SIN ninguna acción del asesor que ya pasaron el límite (para el aviso en vivo; no depende del periodo)
     overdueNow(leads, cfg, nowMs) {
       const A = cfg.attention;
-      return leads.filter(l => l.status === 'abierto' && !l.actividades.some(a => A.firstResponseTypes.indexOf(a.tipo) >= 0))
+      return leads.filter(l => l.status === 'abierto' && !l.actividades.some(a => Calc.isContact(cfg, a)))
         .map(l => ({ lead: l, ageMin: (nowMs - Date.parse(l.createdAt)) / 60000 }))
         .filter(x => x.ageMin > A.slaMinutes)
         .sort((a, b) => a.ageMin - b.ageMin);
@@ -1297,7 +1472,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
     pipelineStats(leads, cfg, today) {
       const open = leads.filter(l => l.status === 'abierto');
       const firstContact = leads.map(l => {
-        const acts = l.actividades.filter(a => cfg.attention.firstResponseTypes.indexOf(a.tipo) >= 0);
+        const acts = l.actividades.filter(a => Calc.isContact(cfg, a));
         if (!acts.length) return null;
         const firstAct = acts.reduce((m, a) => a.fecha < m ? a.fecha : m, acts[0].fecha);
         return (Date.parse(firstAct) - Date.parse(l.createdAt)) / 3600e3;
@@ -1333,7 +1508,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
         targets: cfg.targets,
         thresholds: { spendNoLeads: cfg.thresholds.spendNoLeads, ctrMin: cfg.thresholds.ctrMin, cplIncreasePct: cfg.thresholds.cplIncreasePct, syncGapPct: cfg.thresholds.syncGapPct, noDeliveryDays: cfg.thresholds.noDeliveryDays, kanbanCardsPerColumn: cfg.thresholds.kanbanCardsPerColumn },
         rejected: cfg.rejected, rejectReasons: cfg.rejectReasons,
-        discardReasons: cfg.discardReasons, origins: cfg.origins, originsV: 2, coverage: { label: cfg.coverage.label, districts: cfg.coverage.districts }
+        discardReasons: cfg.discardReasons, origins: cfg.origins, originsV: 2, reasonsV: 2, coverage: { label: cfg.coverage.label, districts: cfg.coverage.districts }
       });
     },
     // Aplica sobre el MISMO objeto cfg (Render y Calc lo leen por referencia)
@@ -1356,7 +1531,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
       const defOrigins = cfg.origins.slice();
       ['discardReasons', 'rejectReasons', 'origins'].forEach(k => { if (Array.isArray(s[k]) && s[k].length) cfg[k] = s[k].slice(); });
       // Los motivos de descarte guardados pasan a ser motivos de rechazo (una sola lista)
-      (cfg.discardReasons || []).forEach(r => { if (!cfg.rejectReasons.some(x => U.norm(x) === U.norm(r))) cfg.rejectReasons.push(r); });
+      if (!s.reasonsV) (cfg.discardReasons || []).forEach(r => { if (!cfg.rejectReasons.some(x => U.norm(x) === U.norm(r))) cfg.rejectReasons.push(r); });
       // Configuraciones guardadas antes de las redes sociales: se agregan los orígenes nuevos una sola vez
       if (!s.originsV && Array.isArray(s.origins)) defOrigins.forEach(o => { if (!cfg.origins.some(x => U.norm(x) === U.norm(o))) cfg.origins.push(o); });
       if (s.coverage) { if (s.coverage.label) cfg.coverage.label = s.coverage.label; if (Array.isArray(s.coverage.districts) && s.coverage.districts.length) cfg.coverage.districts = s.coverage.districts.slice(); }
@@ -1410,7 +1585,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
           '<div class="evm-daterange ' + (vm.ui.period === 'custom' ? 'evm-is-active' : '') + '" title="' + E(cfg.customPeriodLabel) + '"><label for="evm-date-from">Desde</label> <input type="date" id="evm-date-from" data-evm-change="dateFrom" value="' + (vm.segRange && vm.segRange.from || vm.range.from) + '" min="' + vm.bounds.from + '" max="' + (vm.today || vm.bounds.to) + '">' +
           ' <label for="evm-date-to">hasta</label> <input type="date" id="evm-date-to" data-evm-change="dateTo" value="' + (vm.segRange && vm.segRange.to || vm.range.to) + '" min="' + vm.bounds.from + '" max="' + (vm.today || vm.bounds.to) + '" title="Los leads incluyen hoy; las métricas de Meta llegan hasta ayer"></div>' +
           '</div><nav class="evm-tabs">' +
-          [['seguimiento', 'Seguimiento de leads'], ['metricas', 'Métricas de marketing'], ['config', '⚙️ Configuración']].map(t =>
+          [['seguimiento', 'Seguimiento de leads'], ['hoy', 'Pendientes de hoy' + (vm.todoCount ? '<span class="evm-tab-count">' + vm.todoCount + '</span>' : '')], ['metricas', 'Métricas de marketing'], ['config', '⚙️ Configuración']].map(t =>
             '<button type="button" class="evm-tab ' + (vm.ui.view === t[0] ? 'evm-is-active' : '') + '" data-evm-action="view" data-evm-value="' + t[0] + '">' + t[1] + '</button>').join('') +
           '</nav></header><main class="evm-main" id="evm-view">' + vm.viewHtml + '</main>' + (vm.modalHtml || '');
       },
@@ -1419,21 +1594,23 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
       seguimiento(vm) {
         const s = vm.seg;
         const msg = vm.ui.msg ? '<div class="evm-msg ' + (vm.ui.msg.ok ? 'evm-msg-ok' : 'evm-msg-err') + '" role="status">' + E(vm.ui.msg.text) + '</div>' : '';
-        return msg + R.periodNote(vm.segRange, 'Leads ingresados', vm.segRange.to > vm.range.to ? ' · incluye los leads de hoy' : '') +
-          '<div class="evm-toolbar">' +
+        const nf = ['fService', 'fAdvisor', 'fCanal', 'fTipo'].filter(k => vm.ui[k]).length + (vm.ui.fStatus !== 'todos' ? 1 : 0);
+        return msg + R.hiddenNotice(vm) + R.periodNote(vm.segRange, 'Leads ingresados', vm.segRange.to > vm.range.to ? ' · incluye los leads de hoy' : '') +
+          '<div class="evm-toolbar evm-seg-toolbar">' +
           '<input class="evm-input" id="evm-search" data-evm-input="search" type="search" placeholder="Buscar nombre, celular, DNI…" value="' + E(vm.ui.search) + '" style="min-width:230px" aria-label="Buscar lead">' +
-          '<select class="evm-select" data-evm-change="fService" aria-label="Servicio"><option value="">Todos los servicios</option>' + cfg.services.map(x => '<option value="' + x.id + '"' + (vm.ui.fService === x.id ? ' selected' : '') + '>' + E(x.short) + '</option>').join('') + '</select>' +
+          '<button type="button" class="evm-btn evm-filters-btn" data-evm-action="toggle-filters" aria-expanded="' + !!vm.ui.showFilters + '">Filtros y más' + (nf ? ' (' + nf + ')' : '') + '</button>' +
+          '<span class="evm-filters' + (vm.ui.showFilters ? ' evm-is-open' : '') + '"><select class="evm-select" data-evm-change="fService" aria-label="Servicio"><option value="">Todos los servicios</option>' + cfg.services.map(x => '<option value="' + x.id + '"' + (vm.ui.fService === x.id ? ' selected' : '') + '>' + E(x.short) + '</option>').join('') + '</select>' +
           '<select class="evm-select" data-evm-change="fAdvisor" aria-label="Asesor"><option value="">Todos los asesores</option>' + vm.allAdvisors.map(a => '<option value="' + E(a) + '"' + (vm.ui.fAdvisor === a ? ' selected' : '') + '>' + E(a) + (cfg.advisors.indexOf(a) < 0 ? ' (retirado)' : '') + '</option>').join('') + '</select>' +
           '<select class="evm-select" data-evm-change="fCanal" aria-label="Red social"><option value="">Todas las redes</option>' + cfg.channels.map(c => '<option value="' + c.id + '"' + (vm.ui.fCanal === c.id ? ' selected' : '') + '>' + E(c.label) + '</option>').join('') + '</select>' +
           '<select class="evm-select" data-evm-change="fTipo" aria-label="Campaña u orgánico"><option value="">Campaña y orgánico</option><option value="campana"' + (vm.ui.fTipo === 'campana' ? ' selected' : '') + '>Solo campañas</option><option value="organico"' + (vm.ui.fTipo === 'organico' ? ' selected' : '') + '>Solo orgánicos</option></select>' +
-          '<select class="evm-select" data-evm-change="fStatus" aria-label="Estado"><option value="todos"' + (vm.ui.fStatus === 'todos' ? ' selected' : '') + '>Todos los estados</option><option value="abierto"' + (vm.ui.fStatus === 'abierto' ? ' selected' : '') + '>Abiertos</option><option value="rechazado"' + (vm.ui.fStatus === 'rechazado' ? ' selected' : '') + '>Rechazados</option></select>' +
+          '<select class="evm-select" data-evm-change="fStatus" aria-label="Estado"><option value="todos"' + (vm.ui.fStatus === 'todos' ? ' selected' : '') + '>Todos los estados</option><option value="abierto"' + (vm.ui.fStatus === 'abierto' ? ' selected' : '') + '>Abiertos</option><option value="rechazado"' + (vm.ui.fStatus === 'rechazado' ? ' selected' : '') + '>Rechazados</option></select></span>' +
           '<span class="evm-seg"><button type="button" data-evm-action="pipe-mode" data-evm-value="kanban" class="' + (vm.ui.pipeMode === 'kanban' ? 'evm-is-active' : '') + '">Pipeline</button><button type="button" data-evm-action="pipe-mode" data-evm-value="lista" class="' + (vm.ui.pipeMode === 'lista' ? 'evm-is-active' : '') + '">Lista</button></span>' +
           '<div class="evm-header-spacer"></div>' +
-          (vm.source === 'demo' ? '<button type="button" class="evm-btn evm-btn-sm" data-evm-action="reset-demo" title="Borra los cambios hechos en esta demo">Restablecer demo</button>' : '') +
-          '<button type="button" class="evm-btn" data-evm-action="open-export">⬇ Descargar base</button>' +
-          '<button type="button" class="evm-btn" data-evm-action="open-import">Importar CSV de Meta</button>' +
+          (vm.source === 'demo' ? '<button type="button" class="evm-btn evm-btn-sm evm-optional" data-evm-action="reset-demo" title="Borra los cambios hechos en esta demo">Restablecer demo</button>' : '') +
+          '<button type="button" class="evm-btn evm-optional" data-evm-action="open-export">⬇ Descargar base</button>' +
+          '<button type="button" class="evm-btn evm-optional" data-evm-action="open-import">Importar CSV de Meta</button>' +
           '<button type="button" class="evm-btn evm-btn-primary" data-evm-action="open-new">+ Nuevo lead</button></div>' +
-          '<div class="evm-grid evm-grid-kpi" style="margin-bottom:12px">' +
+          '<div class="evm-grid evm-grid-kpi evm-kpi-strip" style="margin-bottom:12px">' +
           R.miniKpi('Leads en el periodo', F.int(s.total), 'seg:all') +
           R.miniKpi('Tiempo medio a 1er contacto', s.stats.avgFirstContactH == null ? '—' : F.dec(s.stats.avgFirstContactH, 1) + ' h') +
           R.miniKpi('Seguimientos vencidos', F.int(s.stats.vencidos), 'seg:venc') +
@@ -1447,13 +1624,24 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
           (vm.ui.pipeMode === 'kanban' ? R.kanban(vm) : R.leadTable(vm));
       },
       liveBadge(st) {
-        const last = st && st.lastInsightsSync ? F.dateTime(st.lastInsightsSync) : null;
-        return '<span class="evm-badge-demo" style="background:var(--evm-color-success);color:#fff" title="' + E(st && st.user ? 'Sesión: ' + st.user : '') + '">Datos reales' + (last ? ' · métricas ' + E(last) : '') + '</span>' +
+        const last = st && st.lastInsightsSync ? F.dateTime(st.lastInsightsSync) : null, bad = R.syncProblem(st);
+        return '<span class="evm-badge-demo" style="background:' + (bad ? 'var(--evm-color-highlight-text)' : 'var(--evm-color-success)') + ';color:#fff" title="' + E(bad || (st && st.user ? 'Sesión: ' + st.user : '')) + '">' + (bad ? (st.sync && st.sync.ok === false ? '⚠ Métricas incompletas' : '⚠ Métricas sin actualizar' + (last ? ' desde ' + E(last) : '')) : 'Datos reales' + (last ? ' · métricas ' + E(last) : '')) + '</span>' +
           '<a href="/admin" style="color:#fff;font-size:12px;opacity:.85">Conexiones</a> <a href="/salir" style="color:#fff;font-size:12px;opacity:.85">Salir</a>';
+      },
+      // Motivo por el que las métricas no están al día ('' = todo bien)
+      syncProblem(st) {
+        if (!st) return '';
+        if (st.sync && st.sync.ok === false) return 'La última copia de métricas falló. ' + (st.sync.problemas || []).join(' · ');
+        const t = Date.parse(st.lastInsightsSync || '');
+        return isFinite(t) && Date.now() - t > 3 * 3600e3 ? 'Hace más de 3 horas que no se copian métricas nuevas.' : '';
+      },
+      syncNotice(vm) {
+        const bad = vm.source === 'api' ? R.syncProblem(vm.status) : ''; if (!bad) return '';
+        return '<div class="evm-notice evm-notice-row"><span style="flex:1;min-width:220px"><b>Las cifras de anuncios pueden estar incompletas.</b> ' + E(bad) + '</span><a class="evm-btn evm-btn-sm" href="/admin">Revisar conexiones</a></div>';
       },
       bell(n) {
         const sla = cfg.attention.slaMinutes;
-        return '<button type="button" class="evm-bell' + (n ? ' evm-is-alert' : '') + '" data-evm-action="go-sla" data-evm-bell aria-live="polite" title="Leads abiertos sin ninguna acción del asesor después de ' + sla + ' min">' +
+        return '<button type="button" class="evm-bell' + (n ? ' evm-is-alert' : '') + '" data-evm-action="view" data-evm-value="hoy" data-evm-bell aria-live="polite" title="Leads abiertos sin ninguna acción del asesor después de ' + sla + ' min">' +
           (n ? '🔔 ' + n + ' sin atender &gt; ' + sla + ' min' : '✓ Todos atendidos a tiempo') + '</button>';
       },
       toasts(items, extra) {
@@ -1462,7 +1650,44 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
           '<div class="evm-muted" style="font-size:12px">Asesor: ' + E(x.lead.asesor || 'Sin asignar') + ' · superó el límite de ' + sla + ' min</div>' +
           '<div class="evm-toast-actions"><button type="button" class="evm-btn evm-btn-sm evm-btn-primary" data-evm-action="open-lead" data-evm-value="' + E(x.lead.id) + '">Abrir ficha</button>' +
           '<button type="button" class="evm-btn evm-btn-sm" data-evm-action="dismiss-toast" data-evm-value="' + E(x.lead.id) + '">Ocultar</button></div></div>').join('') +
-          (extra ? '<div class="evm-toast" style="border-left-color:var(--evm-color-warning)">Y ' + extra + ' leads más sin atender. <button type="button" class="evm-btn evm-btn-sm" data-evm-action="go-sla">Ver todos</button></div>' : '');
+          (extra ? '<div class="evm-toast" style="border-left-color:var(--evm-color-warning)">Y ' + extra + ' leads más sin atender.<div class="evm-toast-actions"><button type="button" class="evm-btn evm-btn-sm" data-evm-action="view" data-evm-value="hoy">Ver todos</button><button type="button" class="evm-btn evm-btn-sm" data-evm-action="dismiss-all">Ocultar todos</button></div></div>' : '');
+      },
+      // Avisa cuando el periodo o la búsqueda están dejando leads fuera de la vista
+      hiddenNotice(vm) {
+        const h = vm.hidden; if (!h) return '';
+        const row = (text, period, btn) => '<div class="evm-notice evm-notice-row" role="status"><span style="flex:1;min-width:200px">' + text + '</span><button type="button" class="evm-btn evm-btn-sm" data-evm-action="period" data-evm-value="' + period + '">' + btn + '</button></div>';
+        return (h.newer ? row('Estás viendo hasta el ' + F.date(vm.segRange.to) + '. ' + (h.newer === 1 ? 'Hay <b>1 lead más reciente</b> que no aparece aquí.' : 'Hay <b>' + F.int(h.newer) + ' leads más recientes</b> que no aparecen aquí.'), '30d', 'Ver hasta hoy') : '') +
+          (h.search ? row((h.search === 1 ? '<b>1 lead más</b> coincide' : '<b>' + F.int(h.search) + ' leads más</b> coinciden') + ' con «' + E(vm.ui.search) + '» fuera de estas fechas.', 'todo', 'Buscar en todas las fechas') : '');
+      },
+
+      /* ---------- Pendientes de hoy ---------- */
+      hoy(vm) {
+        const t = vm.todo, max = 30, sla = cfg.attention.slaMinutes;
+        const msg = vm.ui.msg ? '<div class="evm-msg ' + (vm.ui.msg.ok ? 'evm-msg-ok' : 'evm-msg-err') + '" role="status">' + E(vm.ui.msg.text) + '</div>' : '';
+        const why = {
+          mensajes: x => '💬 Escribió hace ' + R.dur(x.ageMin) + ': «' + E(String(x.msg.nota || '').slice(0, 140)) + '»' + (x.lead.status === 'rechazado' ? ' <span class="evm-chip evm-chip-bad">Estaba rechazado</span>' : ''),
+          nuevos: x => x.ageMin > sla ? '<span class="evm-chip evm-chip-bad">Esperando ' + R.dur(x.ageMin) + '</span>' : '<span class="evm-chip evm-chip-info">Ingresó hace ' + R.dur(x.ageMin) + '</span>',
+          seguimientos: x => x.late > 0 ? '<span class="evm-chip evm-chip-warn">Vencido hace ' + x.late + (x.late === 1 ? ' día' : ' días') + '</span>' : '<span class="evm-chip evm-chip-info">Toca hoy</span>',
+          quietos: x => 'Sin contacto hace ' + R.dur(x.ageMin) + ' y sin fecha de seguimiento.'
+        };
+        const row = (k, x) => {
+          const l = x.lead, st = cfg.stages[l.stageIdx], ok = l.celular && l.celular.length === 9, la = l.actividades.find(a => Calc.isContact(cfg, a));
+          return '<div class="evm-todo-row"><div class="evm-todo-main"><button type="button" class="evm-todo-name" data-evm-action="open-lead" data-evm-value="' + E(l.id) + '">' + E(l.nombre || '(sin nombre)') + '</button>' +
+            '<div class="evm-lead-meta"><span class="evm-chip evm-chip-' + E(l.servicio || 'x') + '">' + E(svcShort(l.servicio)) + '</span>' + (l.montoSolicitado ? '<span>' + F.money(l.montoSolicitado) + '</span>' : '') + (l.distrito ? '<span>' + E(l.distrito) + '</span>' : '') + '<span>' + E(st.short) + '</span></div>' +
+            '<div class="evm-todo-why">' + why[k](x) + (la && (k !== 'mensajes' || la.fecha > x.msg.fecha) ? ' Última gestión: ' + E(actType(la.tipo).label) + ' ' + F.dateTime(la.fecha) + (la.resultado ? ', ' + E(la.resultado) : '') : '') + '</div></div>' +
+            '<div class="evm-todo-actions">' + (ok ? '<a class="evm-btn evm-btn-sm" href="tel:+51' + E(l.celular) + '">📞 Llamar</a><a class="evm-btn evm-btn-sm" href="https://wa.me/51' + E(l.celular) + '" target="_blank" rel="noopener">💬 WhatsApp</a>' : '') +
+            (l.status === 'abierto' ? '<button type="button" class="evm-btn evm-btn-sm" data-evm-action="quick-noanswer" data-evm-value="' + E(l.id) + '" title="Registra la llamada sin respuesta y la recuerda el siguiente día hábil">No contestó</button>' : '') +
+            '<button type="button" class="evm-btn evm-btn-sm evm-btn-primary" data-evm-action="open-lead" data-evm-value="' + E(l.id) + '">Abrir ficha</button></div></div>';
+        };
+        const group = (k, title, sub) => !t[k].length ? '' : '<section class="evm-card evm-todo"><h3>' + title + ' (' + t[k].length + ')</h3><p class="evm-card-sub">' + sub + '</p>' + t[k].slice(0, max).map(x => row(k, x)).join('') +
+          (t[k].length > max ? '<div class="evm-more">Se muestran ' + max + ' de ' + t[k].length + '. <button type="button" class="evm-linkbtn" data-evm-action="drill" data-evm-value="hoy:' + k + '">Ver todos</button></div>' : '') + '</section>';
+        return msg + '<p class="evm-muted" style="margin:0 0 12px;font-size:12.5px">Lo que toca atender ahora, de cualquier fecha de ingreso. Cada lead aparece una sola vez, en su motivo más urgente.</p>' +
+          '<div class="evm-grid evm-grid-kpi evm-kpi-strip" style="margin-bottom:16px">' + R.miniKpi('Pendientes', F.int(t.total)) + R.miniKpi('Leads que ingresaron hoy', F.int(vm.hoyStats.nuevos)) + R.miniKpi('Leads contactados hoy', F.int(vm.hoyStats.contactados)) + '</div>' +
+          (t.total ? group('mensajes', '💬 Te escribieron y falta responder', 'Clientes que enviaron un WhatsApp y aún no tienen respuesta registrada.') +
+            group('nuevos', '⏰ Leads sin primer contacto', 'Abiertos, sin llamada, WhatsApp, correo ni visita. Los más recientes primero.') +
+            group('seguimientos', '📅 Seguimientos de hoy y vencidos', 'Los más atrasados primero.') +
+            group('quietos', '💤 Sin movimiento', 'Más de 48 horas sin contacto y sin fecha de seguimiento. Ponles fecha o ciérralos.')
+            : '<div class="evm-card evm-empty">✓ No tienes pendientes. Todos los leads están atendidos y con su seguimiento al día.</div>');
       },
       miniKpi(label, value, drill) {
         if (!drill) return '<div class="evm-card evm-kpi"><div class="evm-kpi-label">' + E(label) + '</div><div class="evm-kpi-value">' + value + '</div></div>';
@@ -1514,7 +1739,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
           (l.status === 'rechazado' ? '<span class="evm-chip evm-chip-bad">Rechazado · ' + E(l.motivoRechazo || 'sin motivo') + '</span>' : '') + '</div>' +
           '<div class="evm-lead-meta"><span>' + E(l.distrito || 'Sin distrito') + '</span><span>· ' + E(l.asesor || 'Sin asesor') + '</span></div>' +
           '<div class="evm-lead-meta">' + (sinAtender ? '<span class="evm-chip evm-chip-bad">⏰ Sin atender &gt; ' + cfg.attention.slaMinutes + ' min</span>' : '') +
-          (last && last.tipo === 'wa_in' ? '<span class="evm-chip evm-chip-warn" title="El último mensaje es del cliente y no tiene respuesta">💬 Mensaje sin responder</span>' : '') +
+          (Calc.unanswered(l, cfg) ? '<span class="evm-chip evm-chip-warn" title="El último mensaje es del cliente y no tiene respuesta">💬 Mensaje sin responder</span>' : '') +
           (last ? '<span>' + actType(last.tipo).icon + ' ' + F.dateTime(last.fecha) + '</span>' : (sinAtender ? '' : '<span class="evm-chip evm-chip-warn">Sin acciones</span>')) +
           (venc ? '<span class="evm-chip evm-chip-warn">Seguimiento vencido</span>' : '') + '</div></article>';
       },
@@ -1551,15 +1776,16 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
           }).join('') +
           (l.status === 'rechazado' ? '<div class="evm-step" style="background:' + cfg.rejected.color + ';color:#fff;border-color:transparent">' + E(cfg.rejected.short) + '</div>'
             : l.stageIdx < cfg.stages.length - 1 ? '<button type="button" class="evm-step evm-step-reject" data-evm-action="step-to" data-evm-value="rechazado" title="Marcar como rechazado">✕ ' + E(cfg.rejected.short) + '</button>' : '') + '</div>' + msg +
+          (vm.dups && vm.dups.length ? '<div class="evm-notice evm-notice-row"><span>Este celular también está en: </span>' + vm.dups.slice(0, 5).map(x => '<button type="button" class="evm-linkbtn" data-evm-action="open-lead" data-evm-value="' + E(x.id) + '">' + E(x.nombre || '(sin nombre)') + ' · ' + F.date(x.date) + ' · ' + E(x.status === 'rechazado' ? cfg.rejected.short : cfg.stages[x.stageIdx].short) + '</button>').join('') + '</div>' : '') +
           R.formAnswers(l) +
-          '<form class="evm-card" data-evm-form="save-lead" data-evm-value="' + E(l.id) + '"><h3>Datos del cliente y solicitud</h3><p class="evm-card-sub">Cobertura: solo ' + E(cfg.coverage.label) + '.</p><div class="evm-form-grid">' +
+          '<form class="evm-card" novalidate data-evm-form="save-lead" data-evm-value="' + E(l.id) + '"><h3>Datos del cliente y solicitud</h3><p class="evm-card-sub">Cobertura: solo ' + E(cfg.coverage.label) + '.</p><div class="evm-form-grid">' +
           '<label>Nombre completo<input class="evm-input" name="nombre" value="' + E(l.nombre) + '" required></label>' +
           '<label>DNI<input class="evm-input" name="dni" value="' + E(l.dni) + '" inputmode="numeric" maxlength="8" pattern="\\d{8}" title="8 dígitos"></label>' +
           '<label>Celular<input class="evm-input" name="celular" value="' + E(l.celular) + '" inputmode="tel"></label>' +
           '<label>Correo<input class="evm-input" name="correo" type="email" value="' + E(l.correo) + '"></label>' +
           '<label>Distrito ' + (l.enCobertura === false ? '<span class="evm-chip evm-chip-bad">Fuera de cobertura</span>' : l.enCobertura ? '<span class="evm-chip evm-chip-ok">En cobertura</span>' : '') + '<input class="evm-input" name="distrito" list="evm-districts" value="' + E(l.distrito) + '"></label>' +
           '<label>Servicio requerido<select class="evm-select" name="servicio">' + opt([{ v: '', t: 'Sin definir' }].concat(cfg.services.map(s => ({ v: s.id, t: s.label }))), l.servicio) + '</select></label>' +
-          '<label>Monto solicitado (S/)<input class="evm-input" name="montoSolicitado" type="number" min="0" step="100" value="' + (l.montoSolicitado || '') + '"></label>' +
+          '<label>Monto solicitado (S/)<input class="evm-input" name="montoSolicitado" inputmode="decimal" value="' + E(l.montoSolicitado || '') + '"></label>' +
           '<label>Detalle de la garantía<input class="evm-input" name="garantiaDetalle" value="' + E(l.garantiaDetalle) + '" placeholder="Marca, modelo, año / tipo de inmueble, SUNARP"></label>' +
           '</div><h3 style="margin-top:16px">Gestión</h3><div class="evm-form-grid">' +
           '<label>Asesor<select class="evm-select" name="asesor">' + opt([{ v: '', t: 'Sin asignar' }].concat((l.asesor && cfg.advisors.indexOf(l.asesor) < 0 ? [l.asesor] : []).concat(cfg.advisors).map(a => ({ v: a, t: cfg.advisors.indexOf(a) < 0 ? a + ' (retirado)' : a }))), l.asesor) + '</select></label>' +
@@ -1567,8 +1793,8 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
           '<label>Estado<select class="evm-select" name="status">' + opt([{ v: 'abierto', t: 'Abierto' }, { v: 'rechazado', t: 'Rechazado (no siguió)' }], l.status) + '</select></label>' +
           '<label>Motivo de rechazo<select class="evm-select" name="motivoRechazo">' + opt([{ v: '', t: '—' }].concat(cfg.rejectReasons.map(x => ({ v: x, t: x }))).concat(l.motivoRechazo && cfg.rejectReasons.indexOf(l.motivoRechazo) < 0 ? [{ v: l.motivoRechazo, t: l.motivoRechazo }] : []), l.motivoRechazo) + '</select></label>' +
           '<label>Próximo seguimiento<input class="evm-input" type="date" name="proximoSeguimiento" value="' + E(l.proximoSeguimiento) + '"></label>' +
-          '<label>Monto aprobado (S/)<input class="evm-input" type="number" min="0" step="100" name="montoAprobado" value="' + (l.montoAprobado || '') + '"></label>' +
-          '<label>Monto desembolsado (S/)<input class="evm-input" type="number" min="0" step="100" name="montoDesembolsado" value="' + (l.montoDesembolsado || '') + '"></label>' +
+          '<label>Monto aprobado (S/)<input class="evm-input" inputmode="decimal" name="montoAprobado" value="' + E(l.montoAprobado || '') + '"></label>' +
+          '<label>Monto desembolsado (S/)<input class="evm-input" inputmode="decimal" name="montoDesembolsado" value="' + E(l.montoDesembolsado || '') + '"></label>' +
           (l.campaignName || l.fromMeta ? '<label>Origen<input class="evm-input" value="' + E(l.campaignName ? l.campaignName + ' › ' + l.adsetName + ' › ' + l.adName : l.origen) + '" disabled></label>'
             : '<label>Origen (red social y tipo)<select class="evm-select" name="origen">' + (cfg.origins.indexOf(l.origen) < 0 ? '<option selected>' + E(l.origen) + '</option>' : '') + cfg.origins.map(o => '<option' + (o === l.origen ? ' selected' : '') + '>' + E(o) + '</option>').join('') + '</select></label>') +
           '</div><div class="evm-toolbar" style="margin:14px 0 0"><button class="evm-btn evm-btn-primary" type="submit">Guardar cambios</button>' +
@@ -1583,7 +1809,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
           '</div><div class="evm-toolbar" style="margin:12px 0 0"><button class="evm-btn evm-btn-primary" type="submit">Registrar acción</button></div></form>' +
           '<div class="evm-card" style="margin-top:14px"><h3>Historial (' + l.actividades.length + ')</h3>' +
           (l.actividades.length ? '<ul class="evm-timeline">' + l.actividades.map(a => '<li><span>' + actType(a.tipo).icon + '</span><div><b>' + E(actType(a.tipo).label) + '</b>' +
-            (a.resultado ? ' · ' + E(a.resultado) : '') + '<br><small>' + F.dateTime(a.fecha) + ' · ' + E(a.asesor) + '</small>' + (a.nota ? '<div>' + E(a.nota) + '</div>' : '') + '</div></li>').join('') + '</ul>' : '<p class="evm-empty">Aún no hay acciones registradas.</p>') +
+            (a.resultado ? ' · ' + E(a.resultado) : '') + (a.estado === 'fallido' ? ' <span class="evm-chip evm-chip-bad">No entregado</span>' : '') + '<br><small>' + F.dateTime(a.fecha) + ' · ' + E(a.asesor) + '</small>' + (a.nota ? '<div>' + E(a.nota) + '</div>' : '') + '</div></li>').join('') + '</ul>' : '<p class="evm-empty">Aún no hay acciones registradas.</p>') +
           '</div></div></div>' + R.districtList();
       },
       // Conversación de WhatsApp dentro de la ficha (número conectado al sistema)
@@ -1597,7 +1823,8 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
         const until = open ? F.dateTime(new Date(Date.parse(lastIn.fecha) + 24 * 3600e3).toISOString()) : '';
         const bubbles = msgs.length ? msgs.slice(-40).map(a => {
           const me = a.tipo !== 'wa_in';
-          return '<div class="evm-wa-msg ' + (me ? 'evm-wa-out' : 'evm-wa-in') + '"><div>' + E(a.tipo === 'wa_auto' ? '🤖 ' + (a.resultado || 'Bienvenida automática') : a.nota || a.resultado) + '</div><small>' + F.dateTime(a.fecha) + (me && a.asesor ? ' · ' + E(a.asesor) : '') + '</small></div>';
+          const fail = me && a.estado === 'fallido', tick = !me ? '' : fail ? ' · No entregado' + (a.error ? ': ' + E(a.error) : '') : a.estado === 'leido' ? ' · ✓✓ Leído' : a.estado === 'entregado' ? ' · ✓✓ Entregado' : ' · ✓ Enviado';
+          return '<div class="evm-wa-msg ' + (me ? 'evm-wa-out' : 'evm-wa-in') + (fail ? ' evm-wa-fail' : '') + '"><div>' + E(a.tipo === 'wa_auto' ? '🤖 ' + (a.resultado || 'Bienvenida automática') : a.nota || a.resultado) + '</div><small>' + F.dateTime(a.fecha) + (me && a.asesor ? ' · ' + E(a.asesor) : '') + tick + '</small></div>';
         }).join('') : '<p class="evm-muted" style="margin:6px 0">Todavía no hay mensajes de WhatsApp con este cliente.</p>';
         return '<div class="evm-card" style="margin-top:14px"><div style="display:flex;align-items:center;gap:8px;justify-content:space-between"><h3 style="margin:0">💬 WhatsApp del sistema</h3>' +
           '<button type="button" class="evm-btn evm-btn-sm" data-evm-action="wa-refresh" data-evm-value="' + E(l.id) + '">↻ Actualizar</button></div>' +
@@ -1672,8 +1899,8 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
         let fields = '';
         if (t === 'rechazado') fields = '<label>Motivo de rechazo<select class="evm-select" name="motivoRechazo" required><option value="">Elige un motivo…</option>' + cfg.rejectReasons.map(r => '<option>' + E(r) + '</option>').join('') + '</select></label>';
         else {
-          if (t >= SI(cfg, 'aprobacion') && !l.montoAprobado) fields += '<label>Monto aprobado (S/)<input class="evm-input" name="montoAprobado" type="number" min="1" step="0.01" required value="' + E(l.montoSolicitado || '') + '"></label>';
-          if (cfg.stages[t].id === 'colocado' && !l.montoDesembolsado) fields += '<label>Monto desembolsado (S/)<input class="evm-input" name="montoDesembolsado" type="number" min="1" step="0.01" required value="' + E(l.montoAprobado || '') + '"></label>';
+          if (t >= SI(cfg, 'aprobacion') && !l.montoAprobado) fields += '<label>Monto aprobado (S/)<input class="evm-input" name="montoAprobado" inputmode="decimal" required value="' + E(l.montoSolicitado || '') + '"></label>';
+          if (cfg.stages[t].id === 'colocado' && !l.montoDesembolsado) fields += '<label>Monto desembolsado (S/)<input class="evm-input" name="montoDesembolsado" inputmode="decimal" required value="' + E(l.montoAprobado || '') + '"></label>';
         }
         return '<div class="evm-modal-backdrop" data-evm-action="close-modal-bg"><div class="evm-modal" role="dialog" aria-modal="true" aria-label="Mover lead" style="max-width:440px">' +
           '<div class="evm-modal-head"><div style="flex:1"><h2>Mover a ' + E(toLabel) + '</h2><div class="evm-muted" style="font-size:12.5px">' + E(l.nombre || '(sin nombre)') + ' · ' + E(svcShort(l.servicio)) + '</div></div></div>' + msg +
@@ -1691,7 +1918,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
           '<label>DNI<input class="evm-input" name="dni" value="' + E(d.dni) + '" inputmode="numeric" maxlength="8"></label><label>Correo<input class="evm-input" name="correo" type="email" value="' + E(d.correo) + '"></label>' +
           '<label>Distrito *<input class="evm-input" name="distrito" list="evm-districts" value="' + E(d.distrito) + '" required></label>' +
           '<label>Servicio *<select class="evm-select" name="servicio" required>' + cfg.services.map(s => '<option value="' + s.id + '"' + sel(d.servicio, s.id) + '>' + E(s.label) + '</option>').join('') + '</select></label>' +
-          '<label>Monto solicitado (S/)<input class="evm-input" name="montoSolicitado" type="number" min="0" step="100" value="' + E(d.montoSolicitado) + '"></label>' +
+          '<label>Monto solicitado (S/)<input class="evm-input" name="montoSolicitado" inputmode="decimal" value="' + E(d.montoSolicitado) + '"></label>' +
           '<label>Detalle de la garantía<input class="evm-input" name="garantiaDetalle" value="' + E(d.garantiaDetalle) + '"></label>' +
           '<label>Origen<select class="evm-select" name="origen">' + cfg.origins.map(o => '<option' + sel(d.origen, o) + '>' + E(o) + '</option>').join('') + '</select></label>' +
           '<label>Campaña (opcional)<select class="evm-select" name="campaignId"><option value="">—</option>' + vm.campaigns.map(c => '<option value="' + E(c.id) + '"' + sel(d.campaignId, c.id) + '>' + E(c.name) + '</option>').join('') + '</select></label>' +
@@ -1765,7 +1992,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
         const sub = '<nav class="evm-subtabs">' + tabs.map(t => '<button type="button" class="' + (vm.ui.metTab === t[0] ? 'evm-is-active' : '') + '" data-evm-action="met-tab" data-evm-value="' + t[0] + '">' + t[1] + '</button>').join('') + '</nav>';
         const body = { resumen: R.metResumen, campanas: R.metCampanas, embudo: R.metEmbudo, atencion: R.metAtencion, asesores: R.metAsesores, historico: R.metHistorico }[vm.ui.metTab] || R.metResumen;
         const msg = vm.ui.msg ? '<div class="evm-msg ' + (vm.ui.msg.ok ? 'evm-msg-ok' : 'evm-msg-err') + '" role="status">' + E(vm.ui.msg.text) + '</div>' : '';
-        return msg + sub + (vm.ui.metTab === 'asesores' ? R.periodNote(vm.segRange, 'Trabajo') : R.periodNote(vm.range, 'Periodo')) + body(vm);
+        return msg + R.syncNotice(vm) + sub + (vm.loadingOlder ? '<div class="evm-notice" role="status">Cargando métricas de fechas anteriores…</div>' : '') + (vm.ui.metTab === 'asesores' ? R.periodNote(vm.segRange, 'Trabajo') : vm.ui.metTab === 'embudo' ? R.periodNote(vm.segRange, 'Leads ingresados') : R.periodNote(vm.range, 'Periodo')) + body(vm);
       },
       kpi(label, value, cur, prev, goodWhen, tag, foot) {
         return '<div class="evm-card evm-kpi"><div class="evm-kpi-label">' + E(label) + (tag ? ' <span class="evm-kpi-tag">' + tag + '</span>' : '') + '</div><div class="evm-kpi-value">' + value + '</div><div class="evm-kpi-foot">' +
@@ -1808,7 +2035,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
           R.alertsCard(m.alerts) + '</div>';
       },
       alertsCard(alerts) {
-        return '<div class="evm-card"><h3>🚨 Alertas y oportunidades (' + alerts.length + ')</h3><p class="evm-card-sub">Reglas configurables en CONFIG.thresholds.</p><div class="evm-alert-list">' +
+        return '<div class="evm-card"><h3>🚨 Alertas y oportunidades (' + alerts.length + ')</h3><p class="evm-card-sub">Las reglas se ajustan en Configuración.</p><div class="evm-alert-list">' +
           (alerts.length ? alerts.map(a => '<div class="evm-alert evm-alert-' + a.level + '"><span class="evm-alert-icon">' + ({ danger: '⛔', warning: '⚠️', info: 'ℹ️', success: '✅' })[a.level] + '</span><div><b>' + E(a.title) + '</b>' + E(a.text) + '</div></div>').join('') : '<p class="evm-empty">Sin alertas en el periodo.</p>') + '</div></div>';
       },
 
@@ -1846,11 +2073,12 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
           options: R.opts({ plugins: { tooltip: { callbacks: { afterLabel: c => { const arr = c.dataset.data; if (c.dataIndex === nSt) return F.pct(U.div(arr[nSt] * 100, arr[0]), 1) + ' de los leads'; return c.dataIndex ? 'vs. etapa anterior: ' + F.pct(U.div(arr[c.dataIndex] * 100, arr[c.dataIndex - 1]), 1) : ''; } } } } }) };
         const reasons = m.reasons.slice(0, 10), rej = m.rejReasons.slice(0, 10);
         const cap = m.campTable.filter(c => c.capital > 0).sort((a, b) => b.capital - a.capital);
-        return '<div class="evm-grid evm-grid-2">' +
+        const apart = vm.range.to < vm.segRange.from;   // día 1 del mes: los anuncios aún cierran en el mes anterior
+        return (apart ? '<div class="evm-notice">Hoy empieza el mes. El embudo muestra los leads de hoy; el capital por campaña y las cohortes son del ' + F.date(vm.range.from) + ' al ' + F.date(vm.range.to) + ', porque las métricas de anuncios cierran ayer.</div>' : '') + '<div class="evm-grid evm-grid-2">' +
           '<div class="evm-card"><h3>🔻 Embudo de leads → seguimiento</h3><p class="evm-card-sub">Todos los leads que ingresaron del ' + F.date(vm.segRange.from) + ' al ' + F.date(vm.segRange.to) + ' (incluido hoy), de cualquier canal, por etapa alcanzada. % vs etapa anterior.</p>' +
           (chLine ? '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;font-size:12px">' + chLine + '</div>' : '') +
-          R.funnelBars(t.leads, f, 'Reportados por Meta (hasta ' + F.date(vm.range.to) + ')') +
-          '<p class="evm-muted" style="font-size:11.5px;margin:6px 0 0">"Reportados por Meta" sale de las métricas de anuncios, que llegan cerradas hasta ayer. Por eso no siempre coincide con los leads del sistema: no incluye los de hoy, ni los orgánicos, de WhatsApp o manuales.</p></div>' +
+          R.funnelBars(apart ? null : t.leads, f, 'Reportados por Meta (hasta ' + F.date(vm.range.to) + ')') +
+          (apart ? '' : '<p class="evm-muted" style="font-size:11.5px;margin:6px 0 0">"Reportados por Meta" sale de las métricas de anuncios, que llegan cerradas hasta ayer. Por eso no siempre coincide con los leads del sistema: no incluye los de hoy, ni los orgánicos, de WhatsApp o manuales.</p>') + '</div>' +
           R.chart('emb-svc', '🚗🏠 Embudo por servicio', 'Todos los leads del periodo (incluido hoy) que alcanzaron cada etapa, y los rechazados, vehicular vs. inmobiliaria.', bySvc, 300) + '</div>' +
           '<div class="evm-grid evm-grid-2" style="margin-top:16px">' +
           R.chart('emb-rejected', '⛔ Motivos de rechazo', 'Por qué los leads no siguieron (' + F.int(f.rechazados) + ' rechazados).', R.hbarConfig(rej.map(r => r.key), rej.map(r => r.count), rej.map(() => 'var(--evm-color-danger)@0.8'), v => F.int(v), i => F.pct(U.div(rej[i].count * 100, f.rechazados), 1) + ' de los rechazos'), 300) +
@@ -1996,7 +2224,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
           (vm.ui.cfgExport ? '<textarea class="evm-textarea" readonly style="font-family:var(--evm-font-mono);font-size:12px;min-height:120px">' + E(vm.ui.cfgExport) + '</textarea>' : '') +
           '<textarea class="evm-textarea" id="evm-cfg-import" placeholder="Pega aquí una configuración copiada…" style="margin-top:8px;font-family:var(--evm-font-mono);font-size:12px"></textarea><div class="evm-toolbar" style="margin:8px 0 0"><button type="button" class="evm-btn" data-evm-action="cfg-import">Cargar configuración pegada</button></div>');
         return bar + msgHtml + advisors + stages + services + '<div class="evm-grid evm-grid-2"><div>' + attention + '</div><div>' + goals + '</div></div>' +
-          '<div class="evm-grid evm-grid-3"><div>' + list('rejectReasons', '⛔ Motivos de rechazo', 'Cuando la empresa no aprueba el crédito.', 'Nuevo motivo de rechazo') + '</div><div>' + list('origins', '📥 Orígenes del lead', 'Opciones al crear un lead manual.', 'Nuevo origen') + '</div></div>' + coverage + backup;
+          '<div class="evm-grid evm-grid-3"><div>' + list('rejectReasons', '⛔ Motivos de rechazo', 'Por qué un lead no siguió. Quitar uno no cambia los leads que ya lo tienen.', 'Nuevo motivo de rechazo') + '</div><div>' + list('origins', '📥 Orígenes del lead', 'Opciones al crear un lead manual.', 'Nuevo origen') + '</div></div>' + coverage + backup;
       },
 
       metAsesores(vm) {
@@ -2010,7 +2238,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
           R.miniKpi('Seguimientos vencidos', F.int(tot('vencidos'))) + R.miniKpi('Leads sin ninguna respuesta', F.int(r.sinRespuesta));
         const enc = encodeURIComponent;
         const table = '<div class="evm-card" style="margin-top:12px"><h3>👩‍💼 Trabajo por asesor</h3><p class="evm-card-sub">Leads asignados en el periodo y acciones que cada asesor registró. Clic en los números de leads para ver la lista.</p>' +
-          '<div class="evm-table-wrap"><table class="evm-table evm-adv-table"><thead><tr><th>Asesor</th><th class="evm-num">Leads asignados</th><th class="evm-num">Contactados</th><th class="evm-num">1er contacto (mediana)</th><th class="evm-num">En ≤ ' + cfg.attention.slaMinutes + ' min</th>' +
+          '<div class="evm-table-wrap"><table class="evm-table evm-adv-table"><thead><tr><th>Asesor</th><th class="evm-num">Leads asignados</th><th class="evm-num">Atendidos</th><th class="evm-num">1ª respuesta (mediana)</th><th class="evm-num">En ≤ ' + cfg.attention.slaMinutes + ' min</th>' +
           '<th class="evm-num">Acciones</th><th class="evm-num">📞 Llamadas</th><th class="evm-num">💬 WhatsApp</th><th class="evm-num">🏢 Visitas</th><th class="evm-num">✉️ Correos</th><th class="evm-num">📝 Notas</th>' +
           '<th class="evm-num">Acciones / día</th><th class="evm-num">Contactos / día</th><th class="evm-num">Días con actividad</th><th class="evm-num">Vencidos</th><th class="evm-num">Sin acción &gt; 48 h</th>' +
           '<th class="evm-num">Calificados</th><th class="evm-num">Colocados</th><th class="evm-num">Capital</th><th class="evm-num">Rechazados</th></tr></thead><tbody>' +
@@ -2061,7 +2289,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
         return '<div class="evm-toolbar"><select class="evm-select" data-evm-change="hist" aria-label="Campaña"><option value="all"' + (h.id === 'all' ? ' selected' : '') + '>Toda la cuenta</option>' + vm.campaigns.map(c => '<option value="' + E(c.id) + '"' + (c.id === h.id ? ' selected' : '') + '>' + E(c.name) + '</option>').join('') + '</select>' +
           (h.status ? '<span class="evm-chip ' + cfg.statusChip[h.status] + '">' + E(cfg.statusLabels[h.status]) + '</span><span class="evm-muted">Estado en Meta: ' + E(h.rawStatus) + '</span>' : '') + '</div>' +
           '<div class="evm-grid evm-grid-2">' +
-          R.chart('his-trend', '📈 Evolución diaria', 'Un registro por día (se guarda cada madrugada). Los días sin entrega aparecen en cero.', R.trendConfig(h.days), 300) +
+          R.chart('his-trend', '📈 Evolución diaria', 'Un registro por día (se copia cada hora). Los días sin entrega aparecen en cero.', R.trendConfig(h.days), 300) +
           R.chart('his-cpl', '🎯 CPL diario vs. meta', '', R.cplConfig(h.days, cfg.targets.cpl), 300) + '</div>' +
           '<div class="evm-grid evm-grid-2" style="margin-top:16px">' +
           R.chart('his-wd', '🗓️ Rendimiento por día de la semana', 'Promedio de leads por día y CPL acumulado de cada día de la semana.', wdC, 280) +
@@ -2071,11 +2299,12 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
           '</tbody></table></div></div>';
       },
       funnelBars(metaLeads, f, metaLabel) {
-        const rows = [{ label: metaLabel || 'Leads (Meta)', v: metaLeads, color: 'var(--evm-chart-5)' }].concat(cfg.stages.map((s, i) => ({ label: i === 0 ? 'Leads en el sistema' : s.label, v: f.counts[i], color: s.color })));
+        const off = metaLeads == null ? 0 : 1;   // sin la fila de Meta, las etapas empiezan en la primera posición
+        const rows = (metaLeads == null ? [] : [{ label: metaLabel || 'Leads (Meta)', v: metaLeads, color: 'var(--evm-chart-5)' }]).concat(cfg.stages.map((s, i) => ({ label: i === 0 ? 'Leads en el sistema' : s.label, v: f.counts[i], color: s.color })));
         // FIX: la barra se escala al mayor valor (antes podía pasar del 100% si el CRM tenía más leads que Meta)
         const max = Math.max.apply(null, rows.map(r => r.v).concat([1, f.rechazados]));
-        return rows.map((r, i) => '<div class="evm-funnel-row' + (i > 0 ? ' evm-click" role="button" tabindex="0" data-evm-action="drill" data-evm-value="met:stage:' + (i - 1) + '" title="Ver los leads' : '') + '"><span>' + E(r.label) + '</span><div class="evm-funnel-bar"><i style="width:' + (r.v / max * 100).toFixed(1) + '%;background:' + r.color + '"></i></div>' +
-          '<div class="evm-funnel-val"><b>' + F.int(r.v) + '</b><small>' + (i === 0 ? 'referencia' : i === 1 ? '100%' : F.pct(U.div(r.v * 100, rows[i - 1].v), 1)) + '</small></div></div>').join('') +
+        return rows.map((r, i) => '<div class="evm-funnel-row' + (i >= off ? ' evm-click" role="button" tabindex="0" data-evm-action="drill" data-evm-value="met:stage:' + (i - off) + '" title="Ver los leads' : '') + '"><span>' + E(r.label) + '</span><div class="evm-funnel-bar"><i style="width:' + (r.v / max * 100).toFixed(1) + '%;background:' + r.color + '"></i></div>' +
+          '<div class="evm-funnel-val"><b>' + F.int(r.v) + '</b><small>' + (i < off ? 'referencia' : i === off ? '100%' : F.pct(U.div(r.v * 100, rows[i - 1].v), 1)) + '</small></div></div>').join('') +
           '<div class="evm-funnel-row evm-click" role="button" tabindex="0" data-evm-action="drill" data-evm-value="met:rej" title="Ver los leads" style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--evm-color-border)"><span style="color:var(--evm-color-danger);font-weight:600">' + E(cfg.rejected.label) + '</span><div class="evm-funnel-bar"><i style="width:' + (f.rechazados / max * 100).toFixed(1) + '%;background:' + cfg.rejected.color + '"></i></div>' +
           '<div class="evm-funnel-val"><b>' + F.int(f.rechazados) + '</b><small>' + F.pct(U.div(f.rechazados * 100, f.counts[0]), 1) + ' de los leads</small></div></div>' +
           '<p class="evm-click-hint" style="margin:6px 0 0">Haz clic en una etapa para ver sus leads.</p>' +
@@ -2180,7 +2409,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
     const state = {
       data: null,
       ui: { view: cfg.routing.defaultView, period: '30d', pipeMode: 'kanban', search: '', fService: '', fAdvisor: '', fCanal: '', fTipo: '', fStatus: 'todos',
-        customFrom: '', customTo: '', metTab: 'resumen', level: 'campaign', statusFilter: 'todas', sort: { key: 'spend', dir: -1 }, histId: null, modal: null, leadId: null, msg: null, modalMsg: null, importPreview: null, importRows: null, draft: null }
+        customFrom: '', customTo: '', showFilters: false, metTab: 'resumen', level: 'campaign', statusFilter: 'todas', sort: { key: 'spend', dir: -1 }, histId: null, modal: null, leadId: null, msg: null, modalMsg: null, importPreview: null, importRows: null, draft: null }
     };
     const validPeriods = cfg.periods.map(p => p.id).concat(['custom']);
     try {
@@ -2194,20 +2423,29 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
       const d = state.data, ui = state.ui;
       const range = Calc.periodRange(ui.period, d.range.until, d.range.since, { from: ui.customFrom, to: ui.customTo });
       const prev = Calc.prevRange(range);
-      // FIX: Meta cierra al día anterior, pero los leads creados HOY (manuales o CSV) deben verse en el seguimiento.
-      // Si el periodo llega al último día de datos, el seguimiento se extiende hasta hoy.
-      let segRange = range.to === d.range.until && d.today > range.to ? Object.assign({}, range, { to: d.today }) : range;
+      const today = d.today || d.range.until, firstLead = Data.firstLeadDate(d);
+      const span = (a, b, x) => Object.assign({ from: a, to: b, days: U.diffDays(a, b) + 1 }, x);
+      // Meta cierra al día anterior, pero los leads de HOY deben verse: si el periodo llega al último día de datos, el seguimiento se extiende hasta hoy.
+      let segRange = range.to === d.range.until && today > range.to ? span(range.from, today) : range;
+      if (ui.period === 'todo') segRange = span(firstLead, today);
+      // El día 1 las métricas aún muestran el mes anterior (cierran ayer), pero "Este mes" para los leads ya es el mes nuevo
+      if (ui.period === 'mes') segRange = span(today.slice(0, 8) + '01', today);
       // Periodo personalizado: los leads usan las fechas elegidas tal cual (pueden incluir hoy); las métricas de Meta se cortan en ayer
       if (range.custom && ui.customFrom && ui.customTo) {
         let a = ui.customFrom, b = ui.customTo; if (a > b) { const t = a; a = b; b = t; }
-        const top = d.today || d.range.until; if (b > top) b = top; if (a > b) a = b; if (a < d.range.since) a = d.range.since;
-        segRange = { from: a, to: b, days: U.diffDays(a, b) + 1, custom: true };
+        if (b > today) b = today; if (a > b) a = b; if (a < firstLead) a = firstLead; if (b < a) b = a;
+        segRange = span(a, b, { custom: true });
       }
       const overdue = Calc.overdueNow(d.leads, cfg, Date.now());
-      const vm = { ui, source: d.source, status: d.status, today: d.today, range, segRange, bounds: { from: d.range.since, to: d.range.until }, campaigns: d.entities.campaigns,
+      const vm = { ui, source: d.source, status: d.status, today: d.today, range, segRange, loadingOlder: !!state._older, bounds: { from: firstLead, to: d.range.until }, campaigns: d.entities.campaigns,
         overdueCount: overdue.length, overdueIds: new Set(overdue.map(x => x.lead.id)) };
+      const todo = Calc.todo(d.leads, cfg, today, Date.now()); vm.todoCount = todo.total; state._todo = todo;
       const leadsInRange = d.leads.filter(l => Calc.inRange(l.date, range));
-      if (ui.view === 'config') {
+      if (ui.view === 'hoy') {
+        vm.todo = todo;
+        vm.hoyStats = { nuevos: d.leads.filter(l => l.date === today).length, contactados: d.leads.filter(l => l.actividades.some(a => Calc.isContact(cfg, a) && U.limaDate(a.fecha) === today)).length };
+        vm.viewHtml = Render.hoy(vm);
+      } else if (ui.view === 'config') {
         if (!ui.cfgDraft) ui.cfgDraft = makeDraft(cfg);
         const adv = {}, st = {};
         d.leads.forEach(l => { const k = adv[l.asesor] = adv[l.asesor] || { open: 0, total: 0 }; k.total++; if (l.status === 'abierto') k.open++; st[l.stage] = (st[l.stage] || 0) + 1; });
@@ -2218,11 +2456,13 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
         vm.allAdvisors = Array.from(new Set(cfg.advisors.concat(d.leads.map(l => l.asesor).filter(Boolean))));
         const q = U.norm(ui.search);
         const qDigits = q.replace(/\D/g, '');
-        const list = segLeads.filter(l => (!q || U.norm(l.nombre + ' ' + l.celular + ' ' + l.dni + ' ' + l.correo).indexOf(q) >= 0 || (qDigits.length >= 4 && (l.celular + ' ' + l.dni).indexOf(qDigits) >= 0)) &&
+        const hits = l => !q || U.norm(l.nombre + ' ' + l.celular + ' ' + l.dni + ' ' + l.correo).indexOf(q) >= 0 || (qDigits.length >= 4 && (l.celular + ' ' + l.dni).indexOf(qDigits) >= 0);
+        vm.hidden = { newer: segRange.to < today ? d.leads.filter(l => l.date > segRange.to).length : 0, search: q ? d.leads.filter(l => !Calc.inRange(l.date, segRange) && hits(l)).length : 0 };
+        const list = segLeads.filter(l => hits(l) &&
           (!ui.fService || l.servicio === ui.fService) && (!ui.fAdvisor || l.asesor === ui.fAdvisor) && (!ui.fCanal || l.canal === ui.fCanal) && (!ui.fTipo || l.tipo === ui.fTipo) && (ui.fStatus === 'todos' || l.status === ui.fStatus))
           .sort((a, b) => a.createdAt < b.createdAt ? 1 : -1);
         vm.seg = { total: segLeads.length, list, byStage: cfg.stages.map(s => list.filter(l => l.stage === s.id && l.status !== 'rechazado')),
-          rejected: ui.fStatus === 'abierto' ? null : segLeads.filter(l => l.status === 'rechazado' && (!q || U.norm(l.nombre + ' ' + l.celular + ' ' + l.dni + ' ' + l.correo).indexOf(q) >= 0) && (!ui.fService || l.servicio === ui.fService) && (!ui.fAdvisor || l.asesor === ui.fAdvisor) && (!ui.fCanal || l.canal === ui.fCanal) && (!ui.fTipo || l.tipo === ui.fTipo)).sort((a, b) => a.createdAt < b.createdAt ? 1 : -1),
+          rejected: ui.fStatus === 'abierto' ? null : segLeads.filter(l => l.status === 'rechazado' && hits(l) && (!ui.fService || l.servicio === ui.fService) && (!ui.fAdvisor || l.asesor === ui.fAdvisor) && (!ui.fCanal || l.canal === ui.fCanal) && (!ui.fTipo || l.tipo === ui.fTipo)).sort((a, b) => a.createdAt < b.createdAt ? 1 : -1),
           funnel: Calc.funnel(segLeads, cfg.stages), stats: Calc.pipelineStats(segLeads, cfg, d.today) };
         state._lastSeg = vm.seg; state._segLeads = segLeads;
         vm.viewHtml = Render.seguimiento(vm);
@@ -2283,7 +2523,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
         vm.viewHtml = Render.metricas(vm);
         vm.charts = Render._charts;
       }
-      if (ui.modal === 'lead') { vm.lead = d.leads.find(l => l.id === ui.leadId); if (!vm.lead) ui.modal = null; else vm.modalHtml = Render.leadModal(vm); }
+      if (ui.modal === 'lead') { vm.lead = d.leads.find(l => l.id === ui.leadId); if (!vm.lead) ui.modal = null; else { vm.dups = vm.lead.celular ? d.leads.filter(l => l.id !== vm.lead.id && l.celular === vm.lead.celular) : []; vm.modalHtml = Render.leadModal(vm); } }
       if (ui.modal === 'drop') { vm.lead = ui.drop && d.leads.find(l => l.id === ui.drop.leadId); if (!vm.lead) ui.modal = null; else vm.modalHtml = Render.dropModal(vm); }
       if (ui.modal === 'drill') { vm.allLeads = d.leads; if (!ui.drill) ui.modal = null; else vm.modalHtml = Render.drillModal(vm); }
       if (ui.modal === 'del') { vm.lead = d.leads.find(l => l.id === ui.delId); if (!vm.lead) ui.modal = null; else vm.modalHtml = Render.deleteModal(vm); }
@@ -2293,12 +2533,32 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
       return vm;
     }
 
+    // ¿El campo cambió respecto a lo que se dibujó?
+    const isDirty = el => !!el._touched && (el.type === 'checkbox' || el.type === 'radio' ? el.checked !== el.defaultChecked
+      : el.tagName === 'SELECT' ? el.selectedIndex !== Math.max(0, Array.from(el.options).findIndex(o => o.defaultSelected)) : el.value !== el.defaultValue);
+    ['input', 'change'].forEach(t => rootEl.addEventListener(t, ev => { ev.target._touched = true; }, true));
+    const formKey = f => f.getAttribute('data-evm-form') + '|' + (f.getAttribute('data-evm-value') || '');
+    // Al redibujar (un error, un mensaje nuevo, otra acción) no se pierde lo que se estaba escribiendo en la ficha
+    function keepForms() {
+      const kept = Object.assign({}, state._stash), done = state._formDone; state._formDone = null;
+      rootEl.querySelectorAll('.evm-modal form[data-evm-form]').forEach(f => { const v = {}; Array.from(f.elements).forEach(el => { if (el.name && !el.disabled && isDirty(el) && !(el.validity && el.validity.badInput) && !(done && done.key === formKey(f) && done.sent[el.name] === el.value)) v[el.name] = el.value; }); if (Object.keys(v).length) kept[formKey(f)] = v; else delete kept[formKey(f)]; });
+      return kept;
+    }
+    function restoreForms(kept) {
+      rootEl.querySelectorAll('.evm-modal form[data-evm-form]').forEach(f => { const v = kept[formKey(f)]; if (v) Object.keys(v).forEach(n => { const el = f.elements[n]; if (el && el.tagName) { el.value = v[n]; el._touched = true; } }); });
+      // Si se abrió una ventana corta encima de la ficha (mover, eliminar), se guarda para cuando se vuelva a ella
+      state._stash = state.ui.backLead ? kept : null;
+    }
+    const SCROLLERS = '.evm-board, .evm-tabs, .evm-period, .evm-kpi-strip, .evm-stagebar, .evm-drill-wrap, .evm-table-wrap';
     function render() {
+      state._pendingRender = false;
       if (!state.data) { host.innerHTML = '<div class="evm-main"><p class="evm-empty">Cargando datos…</p></div>'; return; }
       const ae = global.document.activeElement;
       const focusId = ae && rootEl.contains(ae) && ae.id ? ae.id : null;
       let caret = null;
       try { caret = focusId && ae.selectionStart != null ? ae.selectionStart : null; } catch (e) { caret = null; }
+      const kept = keepForms(), before = state._drawn;
+      const scrolls = Array.from(host.querySelectorAll(SCROLLERS)).map(x => [x.scrollLeft, x.scrollTop]);
       const modalScroll = rootEl.querySelector('.evm-modal') ? rootEl.querySelector('.evm-modal').scrollTop : 0;
       let vm;
       try { vm = buildVM(); }
@@ -2308,6 +2568,10 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
         return;
       }
       host.innerHTML = Render.shell(vm);
+      restoreForms(kept);
+      state._drawn = [state.ui.view, state.ui.metTab, state.ui.pipeMode, state.ui.modal].join('|');
+      if (state._drawn === before) Array.from(host.querySelectorAll(SCROLLERS)).forEach((x, i) => { if (scrolls[i]) { x.scrollLeft = scrolls[i][0]; x.scrollTop = scrolls[i][1]; } });
+      else { const tb = host.querySelector('.evm-tabs'), on = tb && tb.querySelector('.evm-is-active'); if (on) tb.scrollLeft = on.offsetLeft - tb.offsetLeft - (tb.clientWidth - on.offsetWidth) / 2; }   // en celular, la pestaña activa siempre a la vista
       ChartLayer.mount(rootEl, vm.charts);
       checkSla();
       const m = rootEl.querySelector('.evm-modal'); if (m) m.scrollTop = modalScroll;
@@ -2327,7 +2591,8 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
       });
       notify.started = true;
       notify.fresh.forEach(id => { if (!ids.has(id)) notify.fresh.delete(id); });   // ya fue atendido: se retira el aviso
-      const show = list.filter(x => notify.fresh.has(x.lead.id) && !notify.dismissed.has(x.lead.id));
+      // En "Pendientes de hoy" ya están a la vista: el aviso flotante solo taparía los botones
+      const show = state.ui.view === 'hoy' ? [] : list.filter(x => notify.fresh.has(x.lead.id) && !notify.dismissed.has(x.lead.id));
       const max = cfg.attention.notify.maxToasts || 4;
       const tHtml = Render.toasts(show.slice(0, max), Math.max(0, show.length - max));
       if (toastHost.__html !== tHtml) { toastHost.innerHTML = tHtml; toastHost.__html = tHtml; }
@@ -2343,22 +2608,55 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
     async function load() {
       state.data = null;
       render();
+      let hasTeam = !!Settings.loadLocal(cfg);
       if (cfg.dataSource === 'api' && cfg.api.endpoints.settings) {
         Data._cfg = cfg;   // FIX: la conexión debe conocerse antes de pedir la configuración al servidor
-        try { const remote = await Data._api(cfg.api.endpoints.settings); if (remote) { Settings.apply(cfg, remote); Settings.saveLocal(cfg, remote); } } catch (e) { /* sin configuración en el servidor: se usa la local */ }
+        try { const remote = await Data._api(cfg.api.endpoints.settings); hasTeam = !!(remote && remote.advisors && remote.advisors.length); if (remote) { Settings.apply(cfg, remote); Settings.saveLocal(cfg, remote); } } catch (e) { /* sin configuración en el servidor: se usa la local */ }
       }
       try { state.data = await Data.loadAll(cfg); }
       catch (e) { host.innerHTML = '<div class="evm-main"><div class="evm-msg evm-msg-err">No se pudieron cargar los datos: ' + U.esc(e.message) + '</div><button type="button" class="evm-btn" data-evm-action="retry">Reintentar</button></div>'; return; }
+      const d = state.data;
+      // Sin configuración guardada: el equipo sale del servidor o de los propios leads, no de los nombres de ejemplo
+      if (cfg.dataSource === 'api' && !hasTeam) {
+        const st = d.status || {}, own = Array.from(new Set(d.leads.map(l => l.asesor).filter(Boolean)));
+        const team = (st.asesores && st.asesores.length ? st.asesores : own.length ? own : [st.user]).filter(Boolean); if (team.length) cfg.advisors = team;
+      }
       render();
+      loadOlder();
+    }
+    // Primera fecha que necesita el periodo elegido, y si hay que pedirla al servidor
+    function neededSince() {
+      const u = state.ui, n = u.period === 'todo' ? Data.firstLeadDate(state.data) : u.period === 'custom' && u.customFrom ? (u.customTo && u.customTo < u.customFrom ? u.customTo : u.customFrom) : '';
+      const floor = U.addDays(state.data.today, -cfg.maxHistoryDays); return n && n < floor ? floor : n;
+    }
+    function needsOlder() { const n = neededSince(); return cfg.dataSource === 'api' && !!n && n < state.data.range.since; }
+    // Trae las métricas anteriores sin bloquear la pantalla. Si mientras tanto se eligió otra fecha, sigue hasta completarla
+    async function loadOlder() {
+      if (state._older || !state.data || !needsOlder()) return;
+      const d = state.data; state._older = true; softRender();
+      const failText = 'No se pudieron cargar las métricas de fechas anteriores. Se volverá a intentar en un minuto.';
+      try {
+        while (state.data === d && needsOlder()) await Data.ensureSince(d, neededSince());
+        if (state.ui.msg && state.ui.msg.text === failText) state.ui.msg = null;
+      } catch (e) { if (state.data === d) flash(failText, false); }
+      state._older = false;
+      if (state.data === d) softRender(); else loadOlder();
+    }
+    // Redibuja solo si nadie está escribiendo ni hay una ventana abierta; si no, queda pendiente para el siguiente ciclo
+    function softRender() {
+      const ae = global.document.activeElement;
+      const typing = ae && rootEl.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && ae.id !== 'evm-search' && !(/^evm-date-/.test(ae.id) && !ae.validity.badInput);
+      if (state.ui.modal || state.ui.view === 'config' || typing) { state._pendingRender = true; checkSla(); } else render();
     }
 
     function setView(v) {
-      state.ui.view = v; state.ui.modal = null;
+      state.ui.view = v; state.ui.modal = null; state.ui.backLead = null; state._stash = null;
       if (cfg.routing.useHash && global.location && global.location.hash !== '#' + v) { try { global.history.replaceState(null, '', '#' + v); } catch (e) { try { global.location.hash = v; } catch (e2) { } } }
       render();
     }
     const flash = (text, ok) => { state.ui.msg = { text, ok }; };
     const closeModal = () => { state.ui.modal = null; state.ui.modalMsg = null; state.ui.importPreview = null; state.ui.importRows = null; state.ui.draft = null; };
+    const gone = () => { closeModal(); state.ui.backLead = null; state.ui.drop = null; flash('Este lead ya no existe: alguien lo eliminó mientras lo tenías abierto. No se guardó nada.', false); render(); };
     const modalErr = text => { state.ui.modalMsg = { ok: false, text }; render(); };
     // Cerrar una ventana secundaria abierta desde la ficha (mover / eliminar) vuelve a la ficha
     const dismiss = () => {
@@ -2379,10 +2677,10 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
     }
 
     // FIX: una sola operación a la vez + errores visibles (antes un fallo de la API quedaba silencioso y permitía doble envío)
-    let busy = false;
+    let busy = false, opSeq = 0;
     async function run(fn) {
       if (busy) return;
-      busy = true; rootEl.setAttribute('aria-busy', 'true');
+      busy = true; opSeq++; rootEl.setAttribute('aria-busy', 'true');
       try { await fn(); }
       catch (e) {
         if (global.console) console.error(e);
@@ -2457,7 +2755,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
       return cfg.stages[target].label;
     }
     async function onDrop(id, rawTarget, fromModal) {
-      const L = state.data.leads.find(l => l.id === id); if (!L) return;
+      const L = state.data.leads.find(l => l.id === id); if (!L) return gone();
       const last = cfg.stages.length - 1;
       const target = rawTarget === 'rechazado' ? 'rechazado' : parseInt(rawTarget, 10);
       if (target === 'rechazado') {
@@ -2477,9 +2775,23 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
 
     const handlers = {
       async view(v) { setView(v); },
-      async period(v) { state.ui.period = v; saveUi(); render(); },
+      async period(v) { state.ui.period = v; saveUi(); render(); loadOlder(); },
+      async 'toggle-filters'() { state.ui.showFilters = !state.ui.showFilters; render(); },
+      // Llamada sin respuesta en un clic: queda en el historial y se recuerda el siguiente día hábil
+      async 'quick-noanswer'(v) {
+        const L = state.data.leads.find(l => l.id === v); if (!L) return gone();
+        const today = state.data.today, who = L.asesor || (cfg.advisors.length === 1 ? cfg.advisors[0] : (state.data.status || {}).user || '');
+        let next = L.proximoSeguimiento;
+        await Data.addActivity(state.data, v, { id: U.uid('A'), tipo: 'llamada', fecha: U.nowIso(), asesor: who, resultado: 'No contesta', nota: '' });
+        if (!next || next <= today) {
+          next = U.addDays(today, 1); if (new Date(next + 'T12:00:00Z').getUTCDay() === 0) next = U.addDays(next, 1);
+          await Data.updateLead(state.data, v, { proximoSeguimiento: next });
+        }
+        flash('Llamada sin respuesta registrada: ' + (L.nombre || 'lead') + '. Próximo seguimiento: ' + F.date(next) + '.', true); render();
+      },
+      async 'dismiss-all'() { Calc.overdueNow(state.data.leads, cfg, Date.now()).forEach(x => notify.dismissed.add(x.lead.id)); try { global.localStorage.setItem(DISMISS_KEY, JSON.stringify(Array.from(notify.dismissed).slice(-500))); } catch (e) { } checkSla(); },
       async 'pipe-mode'(v) { state.ui.pipeMode = v; saveUi(); render(); },
-      async 'open-lead'(v) { state.ui.modal = 'lead'; state.ui.leadId = v; state.ui.modalMsg = null; render(); },
+      async 'open-lead'(v) { state.ui.backLead = null; state._stash = null; state.ui.modal = 'lead'; state.ui.leadId = v; state.ui.modalMsg = null; render(); },
       async 'open-new'() { state.ui.modal = 'new'; state.ui.modalMsg = null; state.ui.draft = null; render(); },
       async 'open-import'() { state.ui.modal = 'import'; state.ui.importPreview = null; render(); },
       async 'close-modal'() { dismiss(); render(); },
@@ -2503,9 +2815,12 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
         const base = scope === 'met' ? (state._metLeads || []) : scope === 'adv' ? (state._advLeads || []) : (state._segLeads || []);
         const today = state.data.today, last = cfg.stages.length - 1, ids = a => a.map(l => l.id);
         const sortNew = a => a.slice().sort((x, y) => x.createdAt < y.createdAt ? 1 : -1);
-        const where = scope === 'met' ? 'Leads de Meta del periodo de métricas.' : scope === 'adv' ? 'Leads del periodo asignados al asesor.' : 'Leads ingresados en el periodo elegido.';
+        const where = scope === 'met' ? 'Todos los leads del periodo, incluido hoy.' : scope === 'adv' ? 'Leads del periodo asignados al asesor.' : 'Leads ingresados en el periodo elegido.';
         let d;
-        if (kind === 'stage') {
+        if (scope === 'hoy') {
+          const names = { mensajes: 'Mensajes sin responder', nuevos: 'Leads sin primer contacto', seguimientos: 'Seguimientos de hoy y vencidos', quietos: 'Sin movimiento' };
+          d = { title: names[kind] || 'Pendientes', sub: 'De cualquier fecha de ingreso.', reached: ((state._todo || {})[kind] || []).map(x => x.lead.id), current: null };
+        } else if (kind === 'stage') {
           const i = Math.max(0, Math.min(last, parseInt(arg, 10) || 0)), st = cfg.stages[i];
           d = { title: i === last ? st.label + ' (créditos colocados)' : st.label, sub: where, reached: ids(sortNew(base.filter(l => l.stageIdx >= i))), current: ids(sortNew(base.filter(l => l.stageIdx === i && l.status === 'abierto'))), mode: 'reached' };
         } else if (kind === 'rej') d = { title: cfg.rejected.label, sub: where, reached: ids(sortNew(base.filter(l => l.status === 'rechazado'))), current: null };
@@ -2598,7 +2913,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
           targets: { cpl: { min: +d.targets.cpl.min, max: +d.targets.cpl.max } }, thresholds: d.thresholds,
           rejected: { label: d.rejected.label.trim(), short: d.rejected.short.trim(), hint: (d.rejected.hint || '').trim(), color: d.rejected.color },
           rejectReasons: d.rejectReasons.map(x => String(x).trim()).filter(Boolean),
-          discardReasons: d.discardReasons.map(x => String(x).trim()).filter(Boolean), origins: d.origins.map(x => String(x).trim()).filter(Boolean),
+          discardReasons: d.discardReasons.map(x => String(x).trim()).filter(Boolean), origins: d.origins.map(x => String(x).trim()).filter(Boolean), originsV: 2, reasonsV: 2,
           coverage: { label: (d.coverage.label || '').trim(), districts: String(d.districtsText || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean) }
         };
         // Primero se guarda en el servidor: si falla, no se toca ningún lead
@@ -2646,6 +2961,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
       async 'cfg-defaults'() {
         const draft = makeDraft(Object.assign({}, cfg, U.clone(DEFAULTS), { attention: Object.assign({}, cfg.attention, DEFAULTS.attention, { notify: DEFAULTS.attention.notify }), thresholds: DEFAULTS.thresholds, services: DEFAULTS.services }));
         const cur = cfg.advisors;
+        if (cfg.dataSource === 'api') draft.advisors = cur.map(n => ({ name: n }));   // con datos reales el equipo no se toca: los asesores originales son nombres de ejemplo
         draft.advisors = draft.advisors.map(a => ({ name: a.name, original: cur.indexOf(a.name) >= 0 ? a.name : null }));
         draft.removed = cur.filter(n => draft.advisors.every(a => a.name !== n)).map(n => ({ original: n, reassignTo: '' }));
         draft.stageRemoved = cfg.stages.filter(s => draft.stages.every(x => x.id !== s.id)).map(s => ({ id: s.id, label: s.label, prev: 'lead', original: s }));
@@ -2660,7 +2976,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
       },
       async 'reset-view'() { closeModal(); state.ui.view = 'seguimiento'; state.ui.period = '30d'; state.ui.metTab = 'resumen'; saveUi(); render(); },
       async advance(id) {
-        const L = state.data.leads.find(l => l.id === id); if (!L) return;
+        const L = state.data.leads.find(l => l.id === id); if (!L) return gone();
         const nextIdx = L.stageIdx + 1;
         if (nextIdx >= cfg.stages.length) return;
         if (cfg.stages[nextIdx].id === 'colocado' && !L.montoDesembolsado) return modalErr('Registra el monto desembolsado antes de pasar a "Capital colocado".');
@@ -2675,9 +2991,10 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
       async 'reset-demo'() { Data.resetDemo(); closeModal(); await load(); flash('Demo restablecida.', true); render(); },
       async 'import-confirm'() {
         const rows = state.ui.importRows || []; let n = 0;
-        for (const raw of rows) { await Data.createLead(state.data, raw); n++; }
+        let skipped = 0;
+        for (const raw of rows) { if (await Data.createLead(state.data, raw)) n++; else skipped++; }
         closeModal(); state.ui.view = 'seguimiento'; state.ui.fStatus = 'abierto';
-        flash(n + ' leads importados a la etapa "Leads".', true); render();
+        flash(n + (n === 1 ? ' lead importado' : ' leads importados') + ' a la etapa "Leads".' + (skipped ? ' ' + skipped + (skipped === 1 ? ' no se importó porque ya existía o fue eliminado antes.' : ' no se importaron porque ya existían o fueron eliminados antes.') : ''), n > 0); render();
       }
     };
 
@@ -2743,20 +3060,27 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
         const prevFrom = isCustom ? state.ui.customFrom : cur.from, prevTo = isCustom ? state.ui.customTo : (d.today || cur.to);
         state.ui.customFrom = k === 'dateFrom' ? ev.target.value : prevFrom;
         state.ui.customTo = k === 'dateTo' ? ev.target.value : prevTo;
-        state.ui.period = 'custom'; saveUi(); render(); return;
+        state.ui.period = 'custom'; saveUi(); render();
+        loadOlder();
+        return;
       }
       if (k === 'import-file') {
         const file = ev.target.files && ev.target.files[0]; if (!file) return;
         run(async () => {
-          const text = await file.text();
+          // Meta exporta en UTF-16; Excel en español puede guardar en Windows-1252
+          const buf = new Uint8Array(await file.arrayBuffer());
+          const enc = (buf[0] === 0xFF && buf[1] === 0xFE) || (buf.length > 3 && buf[1] === 0 && buf[3] === 0) ? 'utf-16le' : buf[0] === 0xFE && buf[1] === 0xFF ? 'utf-16be' : 'utf-8';
+          let text = new TextDecoder(enc).decode(buf); if (enc === 'utf-8' && text.indexOf('\uFFFD') >= 0) text = new TextDecoder('windows-1252').decode(buf);
           const rows = Data.parseCsv(text.replace(/^﻿/, ''));
           if (rows.length < 2) { state.ui.importPreview = { ok: false, text: 'El archivo no tiene filas de datos.' }; render(); return; }
           const headers = rows[0];
           const hasPhone = headers.some(h => cfg.fields.csv.celular.indexOf(U.norm(h).replace(/\s+/g, '_')) >= 0);
           if (!hasPhone) { state.ui.importPreview = { ok: false, text: 'No se encontró la columna de celular (phone_number, celular o telefono).' }; render(); return; }
-          const existing = new Set(state.data.leads.map(l => l.celular).filter(Boolean));
+          const existing = new Set(state.data.leads.map(l => l.celular).filter(Boolean)), ids = new Set(state.data.leads.map(l => l.id));
           const raws = rows.slice(1).map(r => Data.clean.csvToRaw(cfg, headers, r));
-          const fresh = raws.filter(raw => { const c = Data.clean.lead(cfg, raw); if (!c.celular || existing.has(c.celular)) return false; existing.add(c.celular); return true; });
+          const fresh = raws.filter(raw => { const c = Data.clean.lead(cfg, raw); if (!c.celular || existing.has(c.celular) || ids.has(c.id)) return false; existing.add(c.celular); ids.add(c.id); return true; });
+          const turn = state.data.leads.length;
+          fresh.forEach((raw, i) => { if (cfg.advisors.length) raw.crm.asesor = cfg.advisors[(turn + i) % cfg.advisors.length]; });   // reparto por turno, igual que los leads que llegan solos
           state.ui.importRows = fresh;
           state.ui.importPreview = { ok: fresh.length > 0, count: fresh.length, text: (rows.length - 1) + ' filas leídas · ' + fresh.length + ' nuevas · ' + (rows.length - 1 - fresh.length) + ' omitidas (sin celular o duplicadas).' };
           render();
@@ -2770,42 +3094,60 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
       ev.preventDefault();
       const kind = form.getAttribute('data-evm-form'), id = form.getAttribute('data-evm-value');
       const fd = {}; new FormData(form).forEach((v, k) => { fd[k] = String(v).trim(); });
+      const dirty = new Set(Array.from(form.elements).filter(el => el.name && !el.disabled && isDirty(el)).map(el => el.name));
+      // Lo que no se entiende se avisa y no se guarda (antes de tocar nada)
+      const bad = Array.from(form.elements).find(el => el.name && (/^monto/.test(el.name) ? (kind !== 'save-lead' || isDirty(el)) && U.money(el.value) == null : el.validity && el.validity.badInput));
+      const sent = {}; Array.from(form.elements).forEach(el => { if (el.name) sent[el.name] = el.value; });
+      const done = () => { state._formDone = { key: formKey(form), sent }; };
       run(async () => {
+        if (bad) return modalErr(/^monto/.test(bad.name) ? 'No se entiende el monto «' + bad.value + '». Escribe solo el número, por ejemplo 12000 o 12000.50.' : 'La fecha quedó incompleta y se volvió a poner la anterior. Elige la fecha completa, o bórrala, y guarda otra vez.');
+        if (['save-lead', 'wa-send', 'drop-move', 'add-activity'].indexOf(kind) >= 0 && !state.data.leads.some(l => l.id === id)) return gone();
         if (kind === 'save-lead') {
-          const L = state.data.leads.find(l => l.id === id); if (!L) return;
-          const dist = Data.clean.district(cfg, fd.distrito);
-          const newIdx = stageIndex(fd.stage);
+          const L = state.data.leads.find(l => l.id === id);
+          const has = k => dirty.has(k);
+          if (!dirty.size) { state.ui.modalMsg = { ok: true, text: 'No hay cambios por guardar.' }; render(); return; }
+          const newIdx = has('stage') ? stageIndex(fd.stage) : L.stageIdx, last = cfg.stages.length - 1;
           if (newIdx < 0) return modalErr('Etapa no válida.');
-          const celular = Data.clean.phone(fd.celular);
-          const patch = { nombre: fd.nombre, dni: fd.dni, celular, correo: (fd.correo || '').toLowerCase(), distrito: dist.distrito, enCobertura: dist.enCobertura,
-            servicio: fd.servicio, montoSolicitado: U.num(fd.montoSolicitado), garantiaDetalle: fd.garantiaDetalle, asesor: fd.asesor, status: fd.status,
-            motivoDescarte: '', motivoRechazo: fd.status === 'rechazado' ? fd.motivoRechazo : '', proximoSeguimiento: fd.proximoSeguimiento, montoAprobado: U.num(fd.montoAprobado), montoDesembolsado: U.num(fd.montoDesembolsado) };
-          if (celular && celular.length !== 9) return modalErr('El celular debe tener 9 dígitos.');
-          if (fd.dni && !/^\d{8}$/.test(fd.dni)) return modalErr('El DNI debe tener 8 dígitos.');
-          if (celular && celular !== L.celular) { const dup = state.data.leads.find(x => x.id !== L.id && x.celular === celular); if (dup) return modalErr('Ese celular ya pertenece a ' + dup.nombre + ' (' + dup.id + ').'); }
-          const amt = Calc.amountError(cfg, F, patch.servicio, patch.montoSolicitado); if (amt) return modalErr(amt);
-          if (fd.origen && fd.origen !== L.origen) Object.assign(patch, { origen: fd.origen, canal: Data.channelOf({}, { origen: fd.origen }), tipo: Data.typeOf({}, { origen: fd.origen }) });
-          if (fd.status === 'rechazado' && !fd.motivoRechazo) return modalErr('Elige el motivo de rechazo.');
-          if (fd.status === 'rechazado' && newIdx >= cfg.stages.length - 1) return modalErr('Un crédito ya colocado no puede marcarse como rechazado.');
-          // FIX: las mismas reglas que el botón "Avanzar" se aplican al cambiar la etapa desde el selector
-          if (newIdx >= stageIndex('aprobacion') && !patch.montoAprobado) return modalErr('Para "Aprobaciones" o etapas siguientes registra el monto aprobado.');
-          if (cfg.stages[newIdx].id === 'colocado' && !patch.montoDesembolsado) return modalErr('Para "Capital colocado" registra el monto desembolsado.');
-          if (patch.montoDesembolsado && patch.montoAprobado && patch.montoDesembolsado > patch.montoAprobado) return modalErr('El monto desembolsado no puede ser mayor al aprobado.');
-          const wasStatus = L.status;
-          await Data.updateLead(state.data, id, patch);
-          if (newIdx !== L.stageIdx) await changeStage(L, newIdx, fd.asesor);
-          if (wasStatus !== patch.status) await Data.addActivity(state.data, id, { id: U.uid('A'), tipo: 'cambio_etapa', fecha: U.nowIso(), asesor: fd.asesor, resultado: '', nota: patch.status === 'rechazado' ? 'Rechazado: ' + patch.motivoRechazo : 'Reabierto' });
-          state.ui.modalMsg = { ok: true, text: 'Cambios guardados.' }; render();
+          const status = has('status') ? fd.status : L.status, motivo = has('motivoRechazo') ? fd.motivoRechazo : L.motivoRechazo;
+          const val = { nombre: fd.nombre, dni: fd.dni, celular: Data.clean.phone(fd.celular), correo: (fd.correo || '').toLowerCase(), servicio: fd.servicio, montoSolicitado: U.money(fd.montoSolicitado), garantiaDetalle: fd.garantiaDetalle,
+            asesor: fd.asesor, proximoSeguimiento: fd.proximoSeguimiento, montoAprobado: U.money(fd.montoAprobado), montoDesembolsado: U.money(fd.montoDesembolsado) };
+          // Solo se envía lo que se cambió: así no se pisa lo que otra persona o la IA haya actualizado mientras tanto
+          const patch = {}; Object.keys(val).forEach(k => { if (has(k)) patch[k] = val[k]; });
+          if (has('distrito')) { const dist = Data.clean.district(cfg, fd.distrito); Object.assign(patch, { distrito: dist.distrito, enCobertura: dist.enCobertura }); }
+          if (has('status') || (has('motivoRechazo') && status === 'rechazado')) Object.assign(patch, { status, motivoDescarte: '', motivoRechazo: status === 'rechazado' ? motivo : '' });
+          if (has('origen') && fd.origen) Object.assign(patch, { origen: fd.origen, canal: Data.channelOf({}, { origen: fd.origen }), tipo: Data.typeOf({}, { origen: fd.origen }) });
+          const now = Object.assign({}, L, patch);
+          if (has('nombre') && !patch.nombre) return modalErr('Escribe el nombre del cliente.');
+          if (has('celular') && patch.celular && patch.celular.length !== 9) return modalErr('El celular debe tener 9 dígitos.');
+          if (has('dni') && fd.dni && !/^\d{8}$/.test(fd.dni)) return modalErr('El DNI debe tener 8 dígitos.');
+          if (has('correo') && patch.correo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(patch.correo)) return modalErr('Revisa el correo: debe ser como nombre@dominio.com.');
+          if (has('celular') && patch.celular && patch.celular !== L.celular) { const dup = state.data.leads.find(x => x.id !== L.id && x.celular === patch.celular); if (dup) return modalErr('Ese celular ya pertenece a ' + dup.nombre + ' (' + dup.id + ').'); }
+          if (has('montoSolicitado') || has('servicio')) { const amt = Calc.amountError(cfg, F, now.servicio, now.montoSolicitado); if (amt) return modalErr(amt); }
+          if (has('motivoRechazo') && fd.motivoRechazo && status !== 'rechazado') return modalErr('Para guardar un motivo de rechazo, cambia también el Estado a «Rechazado».');
+          if ((has('status') || has('motivoRechazo')) && status === 'rechazado' && !motivo) return modalErr('Elige el motivo de rechazo.');
+          if ((has('status') || has('stage')) && status === 'rechazado' && newIdx >= last) return modalErr('Un crédito ya colocado no puede marcarse como rechazado.');
+          if (has('stage') || has('montoAprobado') || has('montoDesembolsado')) {
+            // Las mismas reglas que el botón "Avanzar" se aplican al cambiar la etapa desde el selector
+            if (newIdx >= stageIndex('aprobacion') && !now.montoAprobado) return modalErr('Para "Aprobaciones" o etapas siguientes registra el monto aprobado.');
+            if (cfg.stages[newIdx].id === 'colocado' && !now.montoDesembolsado) return modalErr('Para "Capital colocado" registra el monto desembolsado.');
+            if (now.montoDesembolsado && now.montoAprobado && now.montoDesembolsado > now.montoAprobado) return modalErr('El monto desembolsado no puede ser mayor al aprobado.');
+          }
+          const was = { status: L.status, stageIdx: L.stageIdx };
+          if (Object.keys(patch).length) await Data.updateLead(state.data, id, patch);
+          if (newIdx !== was.stageIdx) await changeStage(Object.assign({}, L, was), newIdx, now.asesor);
+          if (patch.status && was.status !== patch.status) await Data.addActivity(state.data, id, { id: U.uid('A'), tipo: 'cambio_etapa', fecha: U.nowIso(), asesor: now.asesor, resultado: '', nota: patch.status === 'rechazado' ? 'Rechazado: ' + patch.motivoRechazo : 'Reabierto' });
+          done();
+          state.ui.modalMsg = { ok: true, text: 'Cambios guardados.' }; render(); return;
         }
         if (kind === 'wa-send') {
           const texto = String(fd.texto || '').trim(); if (!texto) return modalErr('Escribe el mensaje.');
-          try { await Data.sendWhatsApp(state.data, id, { texto }); state.ui.modalMsg = { ok: true, text: 'Mensaje enviado por WhatsApp.' }; }
+          try { await Data.sendWhatsApp(state.data, id, { texto }); done(); state.ui.modalMsg = { ok: true, text: 'Mensaje enviado por WhatsApp.' }; }
           catch (e) { state.ui.modalMsg = { ok: false, text: String(e.message || 'No se pudo enviar el mensaje.').replace(/^API \d+ en \S+: /, '') }; }
           render(); return;
         }
         if (kind === 'drop-move') {
           const L = state.data.leads.find(l => l.id === id), t = state.ui.drop && state.ui.drop.target; if (!L || t == null) { closeModal(); render(); return; }
-          const extra = { motivoRechazo: fd.motivoRechazo, montoAprobado: fd.montoAprobado ? U.num(fd.montoAprobado) : 0, montoDesembolsado: fd.montoDesembolsado ? U.num(fd.montoDesembolsado) : 0 };
+          const extra = { motivoRechazo: fd.motivoRechazo, montoAprobado: U.money(fd.montoAprobado) || 0, montoDesembolsado: U.money(fd.montoDesembolsado) || 0 };
           if (t === 'rechazado' && !extra.motivoRechazo) return modalErr('Elige el motivo de rechazo.');
           if ('montoAprobado' in fd && !(extra.montoAprobado > 0)) return modalErr('Registra el monto aprobado.');
           if ('montoDesembolsado' in fd && !(extra.montoDesembolsado > 0)) return modalErr('Registra el monto desembolsado.');
@@ -2822,6 +3164,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
           const L = state.data.leads.find(l => l.id === id);
           const patch = {}; if (fd.proximoSeguimiento) patch.proximoSeguimiento = fd.proximoSeguimiento; if (L && !L.asesor) patch.asesor = fd.asesor;
           if (Object.keys(patch).length) await Data.updateLead(state.data, id, patch);
+          done();
           state.ui.modalMsg = { ok: true, text: 'Acción registrada.' }; render();
         }
         if (kind === 'new-lead') {
@@ -2829,14 +3172,14 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
           const celular = Data.clean.phone(fd.celular);
           if (celular.length !== 9) return modalErr('El celular debe tener 9 dígitos.');
           if (fd.dni && !/^\d{8}$/.test(fd.dni)) return modalErr('El DNI debe tener 8 dígitos.');
-          const amt = Calc.amountError(cfg, F, fd.servicio, U.num(fd.montoSolicitado)); if (amt) return modalErr(amt);
+          const amt = Calc.amountError(cfg, F, fd.servicio, U.money(fd.montoSolicitado)); if (amt) return modalErr(amt);
           const dup = state.data.leads.find(l => l.celular === celular);
           if (dup) return modalErr('Ya existe un lead con ese celular: ' + dup.nombre + ' (' + dup.id + ').');
           const camp = state.data.entities.campaigns.find(c => c.id === fd.campaignId);
           const now = U.nowIso();
           const raw = { id: U.uid('MAN'), created_time: now, campaign_id: camp ? camp.id : '', campaign_name: camp ? camp.name : '', field_data: [
             { name: 'full_name', values: [fd.nombre] }, { name: 'phone_number', values: [celular] }, { name: 'email', values: [fd.correo] }, { name: 'dni', values: [fd.dni] },
-            { name: 'distrito', values: [fd.distrito] }, { name: 'monto_solicitado', values: [fd.montoSolicitado] }, { name: 'tipo_de_garantia', values: [fd.servicio] }, { name: 'detalle_garantia', values: [fd.garantiaDetalle] }],
+            { name: 'distrito', values: [fd.distrito] }, { name: 'monto_solicitado', values: [fd.montoSolicitado ? String(U.money(fd.montoSolicitado)) : ''] }, { name: 'tipo_de_garantia', values: [fd.servicio] }, { name: 'detalle_garantia', values: [fd.garantiaDetalle] }],
             crm: { asesor: fd.asesor, etapa: 'lead', estado: 'abierto', origen: fd.origen, actividades: fd.nota ? [{ id: U.uid('A'), tipo: 'nota', fecha: now, asesor: fd.asesor, resultado: 'Lead creado', nota: fd.nota }] : [] } };
           const L = await Data.createLead(state.data, raw);
           closeModal();
@@ -2847,22 +3190,31 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
         }
       });
     });
+    const VIEWS = ['seguimiento', 'hoy', 'metricas', 'config'];
     if (cfg.routing.useHash && global.addEventListener) {
-      const fromHash = () => { const h = (global.location.hash || '').replace('#', ''); if (['seguimiento', 'metricas', 'config'].indexOf(h) >= 0 && h !== state.ui.view) { state.ui.view = h; render(); } };
-      const h0 = (global.location.hash || '').replace('#', ''); if (['seguimiento', 'metricas', 'config'].indexOf(h0) >= 0) state.ui.view = h0;
+      const fromHash = () => { const h = (global.location.hash || '').replace('#', ''); if (VIEWS.indexOf(h) >= 0 && h !== state.ui.view) { state.ui.view = h; render(); } };
+      const h0 = (global.location.hash || '').replace('#', ''); if (VIEWS.indexOf(h0) >= 0) state.ui.view = h0;
       global.addEventListener('hashchange', fromHash);
     }
     load();
     // Modo servidor: cada minuto trae los leads nuevos y los cambios del equipo (sin interrumpir si alguien está escribiendo)
+    let polling = false;
     if (cfg.dataSource === 'api') global.setInterval(async () => {
-      if (busy || state.ui.modal || state.ui.view === 'config' || !state.data) return;
-      const ae = global.document.activeElement;
-      if (ae && rootEl.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
-      try { const changed = await Data.refresh(state.data); if (busy || state.ui.modal) return; if (changed) render(); } catch (e) { /* sin conexión: se reintenta en el siguiente ciclo */ }
+      if (busy || polling || !state.data) return;
+      polling = true;
+      const seq = opSeq;
+      try {
+        // Los datos y la campana se actualizan siempre; la pantalla solo se redibuja si no se está escribiendo ni hay una ficha abierta
+        if (await Data.refresh(state.data, () => busy || opSeq !== seq)) state._pendingRender = true;
+        if (busy) return;
+        if (state._pendingRender) softRender(); else checkSla();
+        loadOlder();   // si antes falló la descarga de fechas anteriores, se reintenta
+      } catch (e) { /* sin conexión: se reintenta en el siguiente ciclo */ }
+      finally { polling = false; }
     }, Math.max(20, cfg.api.refreshSeconds || 60) * 1000);
     return {
       setView, refresh: load, state,
-      setPeriod(p) { state.ui.period = p; render(); },
+      setPeriod(p) { state.ui.period = p; render(); loadOlder(); },
       resetDemo() { Data.resetDemo(); load(); }
     };
   }
@@ -2910,6 +3262,8 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
      12. Pestaña Configuración: asesores (agregar, renombrar, quitar y reasignar), etapas del embudo (renombrar, color, agregar, quitar), montos por servicio, SLA y avisos, metas y alertas, motivos, orígenes, cobertura, copia de respaldo.
      13. Los cálculos ya no dependen de la posición fija de las etapas (se buscan por id).
      15. Modo servidor (dataSource 'api'): configuración inyectada por el servidor, leads de TikTok, refresco cada minuto, sesión con usuario y clave.
+     16. (21/12/2026) Leads de Meta contados una sola vez; montos y distritos escritos de cualquier forma; preguntas del formulario bien ubicadas; pestaña "Pendientes de hoy"; la pantalla cambia de día sola; aviso si falla la copia de métricas;
+         "Todo" y la búsqueda llegan a todas las fechas; la ficha guarda solo lo que cambió y no pierde lo escrito; estado de entrega de WhatsApp; vista de celular más corta.
      14. Rechazados: nuevo cierre del embudo (crédito no aprobado), con motivos propios, columna en el pipeline, indicadores y gráfico de motivos.
   */
 })(typeof window !== 'undefined' ? window : globalThis);
