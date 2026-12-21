@@ -258,8 +258,12 @@
 /* Embudo */
 .evm-funnel-row { display: grid; grid-template-columns: 130px 1fr 110px; gap: 8px; align-items: center; margin-bottom: 6px; font-size: 13px; }
 @media (max-width: 520px) { .evm-funnel-row { grid-template-columns: 100px 1fr 80px; } }
-.evm-funnel-bar { height: 20px; background: var(--evm-color-surface-2); border-radius: 4px; overflow: hidden; }
-.evm-funnel-bar i { display: block; height: 100%; border-radius: 4px; }
+.evm-funnel-bar { position: relative; height: 20px; background: var(--evm-color-surface-2); border-radius: 4px; overflow: hidden; }
+.evm-funnel-bar i { position: absolute; left: 0; top: 0; display: block; height: 100%; border-radius: 4px; }
+.evm-funnel-bar i.evm-fb-reach { opacity: .28; }
+.evm-lead-card { min-width: 0; }
+.evm-lead-card .evm-chip { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.evm-lead-card .evm-chip-reason { border-radius: 8px; line-height: 1.35; padding: 2px 7px; }
 .evm-funnel-val { text-align: right; font-variant-numeric: tabular-nums; }
 .evm-funnel-val small { color: var(--evm-color-muted); display: block; font-size: 11px; }
 
@@ -1322,17 +1326,18 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
       });
     },
     funnel(leads, stages) {
-      const counts = stages.map(() => 0);
+      const counts = stages.map(() => 0), now = stages.map(() => 0);
       let descartados = 0, rechazados = 0, capital = 0;
       let rechSinContacto = 0;
       leads.forEach(l => {
         const r = l.reachIdx != null ? l.reachIdx : l.stageIdx;
         for (let i = 0; i <= r; i++) counts[i]++;
+        if (l.status !== 'rechazado') now[r]++;
         if (l.status === 'descartado') descartados++;
         if (l.status === 'rechazado') { rechazados++; if (r === 0) rechSinContacto++; }
         if (l.stageIdx === stages.length - 1) capital += l.montoDesembolsado;
       });
-      return { counts, descartados, rechazados, rechSinContacto, capital, total: leads.length };
+      return { counts, now, descartados, rechazados, rechSinContacto, capital, total: leads.length };
     },
     daily(rows, leads, r) {
       const map = {};
@@ -1729,8 +1734,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
           R.miniKpi('Rechazados', F.int(s.stats.rechazados), 'seg:rej') +
           R.miniKpi('Capital colocado', F.money(s.funnel.capital), 'seg:stage:' + (cfg.stages.length - 1)) + '</div>' +
           '<div class="evm-stagebar">' + cfg.stages.map((st, i) =>
-            '<button type="button" class="evm-stagebar-item evm-click" data-evm-action="drill" data-evm-value="seg:stage:' + i + '" style="border-top-color:' + st.color + '" title="' + E(st.hint) + ' · clic para ver los leads"><span>' + E(st.label) + '</span><b>' + F.int(s.funnel.counts[i]) + '</b><span>' +
-            (i === 0 ? 'alcanzaron la etapa' : F.pct(U.div(s.funnel.counts[i] * 100, s.funnel.counts[i - 1]), 0) + ' de la anterior') + '</span></button>').join('') +
+            '<button type="button" class="evm-stagebar-item evm-click" data-evm-action="drill" data-evm-value="seg:stage:' + i + '" style="border-top-color:' + st.color + '" title="' + (st.hint ? E(st.hint) + '. ' : '') + 'Hoy: ' + F.int(s.funnel.now[i]) + '. Llegaron: ' + F.int(s.funnel.counts[i]) + (i ? ' (' + F.pct(U.div(s.funnel.counts[i] * 100, s.funnel.counts[i - 1]), 0) + ' de la anterior)' : '') + '. Clic para ver los que llegaron."><span>' + E(st.label) + '</span><b>' + F.int(s.funnel.now[i]) + '</b><span>' + R.reached(s.funnel.counts[i], i) + '</span></button>').join('') +
           '<button type="button" class="evm-stagebar-item evm-click" data-evm-action="drill" data-evm-value="seg:rej" style="border-top-color:' + cfg.rejected.color + ';background:var(--evm-color-danger-soft)" title="' + E(cfg.rejected.hint) + ' · clic para ver los leads"><span>' + E(cfg.rejected.label) + '</span><b>' + F.int(s.funnel.rechazados) + '</b><span>' + (s.funnel.rechSinContacto ? F.int(s.funnel.rechSinContacto) + ' sin contacto' : F.pct(U.div(s.funnel.rechazados * 100, s.funnel.counts[0]), 0) + ' de los leads') + '</span></button></div>' +
           R.funnelNote(s.funnel, vm.ui) +
           (vm.ui.pipeMode === 'kanban' ? R.kanban(vm) : R.leadTable(vm));
@@ -1857,7 +1861,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
           '<div class="evm-lead-meta"><span class="evm-chip evm-chip-' + E(l.servicio || 'x') + '">' + E(svcShort(l.servicio)) + '</span>' +
           '<span>' + F.money(l.montoSolicitado) + '</span>' +
           (l.enCobertura === false ? '<span class="evm-chip evm-chip-bad">Fuera de cobertura</span>' : '') +
-          (l.status === 'rechazado' ? '<span class="evm-chip evm-chip-bad">Rechazado · ' + E(l.motivoRechazo || 'sin motivo') + '</span>' : '') + '</div>' +
+          (l.status === 'rechazado' ? '<span class="evm-chip evm-chip-bad evm-chip-reason" title="Motivo de rechazo">' + E(l.motivoRechazo || 'Sin motivo') + '</span>' : '') + '</div>' +
           '<div class="evm-lead-meta"><span>' + E(l.distrito || 'Sin distrito') + '</span><span>· ' + E(l.asesor || 'Sin asesor') + '</span></div>' +
           '<div class="evm-lead-meta">' + (sinAtender ? '<span class="evm-chip evm-chip-bad">⏰ Sin atender &gt; ' + cfg.attention.slaMinutes + ' min</span>' : '') +
           (Calc.unanswered(l, cfg) ? '<span class="evm-chip evm-chip-warn" title="El último mensaje es del cliente y no tiene respuesta">💬 Mensaje sin responder</span>' : '') +
@@ -2198,7 +2202,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
         const cap = m.campTable.filter(c => c.capital > 0).sort((a, b) => b.capital - a.capital);
         const apart = vm.range.to < vm.segRange.from;   // día 1 del mes: los anuncios aún cierran en el mes anterior
         return (apart ? '<div class="evm-notice">Hoy empieza el mes. El embudo muestra los leads de hoy; el capital por campaña y las cohortes son del ' + F.date(vm.range.from) + ' al ' + F.date(vm.range.to) + ', porque las métricas de anuncios cierran ayer.</div>' : '') + '<div class="evm-grid evm-grid-2">' +
-          '<div class="evm-card"><h3>🔻 Embudo de leads → seguimiento</h3><p class="evm-card-sub">Todos los leads que ingresaron del ' + F.date(vm.segRange.from) + ' al ' + F.date(vm.segRange.to) + ' (incluido hoy), de cualquier canal, por etapa alcanzada. % vs etapa anterior.</p>' +
+          '<div class="evm-card"><h3>🔻 Embudo de leads → seguimiento</h3><p class="evm-card-sub">Todos los leads que ingresaron del ' + F.date(vm.segRange.from) + ' al ' + F.date(vm.segRange.to) + ' (incluido hoy), de cualquier canal. El número es cuántos están hoy en cada etapa, como en Seguimiento; la barra clara, cuántos llegaron.</p>' +
           (chLine ? '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;font-size:12px">' + chLine + '</div>' : '') +
           R.funnelBars(apart ? null : t.leads, f, 'Reportados por Meta (hasta ' + F.date(vm.range.to) + ')') +
           (apart ? '' : '<p class="evm-muted" style="font-size:11.5px;margin:6px 0 0">"Reportados por Meta" sale de las métricas de anuncios, que llegan cerradas hasta ayer. Por eso no siempre coincide con los leads del sistema: no incluye los de hoy, ni los orgánicos, de WhatsApp o manuales.</p>') + '</div>' +
@@ -2421,15 +2425,18 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
           h.days.slice().reverse().map(d => '<tr><td>' + F.date(d.date) + (d.impressions ? '' : ' <span class="evm-chip evm-chip-warn">Sin entrega</span>') + '</td><td class="evm-num">' + F.money(d.spend, 2) + '</td><td class="evm-num">' + F.int(d.impressions) + '</td><td class="evm-num">' + F.int(d.reach) + '</td><td class="evm-num">' + F.int(d.clicks) + '</td><td class="evm-num">' + F.pct(d.ctr, 2) + '</td><td class="evm-num">' + F.money(d.cpc, 2) + '</td><td class="evm-num">' + F.int(d.leads) + '</td><td class="evm-num">' + F.money(d.cpl, 2) + '</td><td class="evm-num">' + F.int(d.crm) + '</td></tr>').join('') +
           '</tbody></table></div></div>';
       },
+      // Texto pequeño bajo cada etapa: cuántos llegaron (en la primera, cuántos ingresaron)
+      reached(n, i) { return F.int(n) + (i === 0 ? (n === 1 ? ' ingresó' : ' ingresaron') : (n === 1 ? ' llegó' : ' llegaron')); },
       funnelBars(metaLeads, f, metaLabel) {
         const off = metaLeads == null ? 0 : 1;   // sin la fila de Meta, las etapas empiezan en la primera posición
-        const rows = (metaLeads == null ? [] : [{ label: metaLabel || 'Leads (Meta)', v: metaLeads, color: 'var(--evm-chart-5)' }]).concat(cfg.stages.map((s, i) => ({ label: i === 0 ? 'Leads en el sistema' : s.label, v: f.counts[i], color: s.color })));
+        const rows = (metaLeads == null ? [] : [{ label: metaLabel || 'Leads (Meta)', v: metaLeads, color: 'var(--evm-chart-5)' }]).concat(cfg.stages.map((s, i) => ({ label: s.label, v: f.now[i], reach: f.counts[i], color: s.color })));
         // FIX: la barra se escala al mayor valor (antes podía pasar del 100% si el CRM tenía más leads que Meta)
-        const max = Math.max.apply(null, rows.map(r => r.v).concat([1, f.rechazados]));
-        return rows.map((r, i) => '<div class="evm-funnel-row' + (i >= off ? ' evm-click" role="button" tabindex="0" data-evm-action="drill" data-evm-value="met:stage:' + (i - off) + '" title="Ver los leads' : '') + '"><span>' + E(r.label) + '</span><div class="evm-funnel-bar"><i style="width:' + (r.v / max * 100).toFixed(1) + '%;background:' + r.color + '"></i></div>' +
-          '<div class="evm-funnel-val"><b>' + F.int(r.v) + '</b><small>' + (i < off ? 'referencia' : i === off ? '100%' : F.pct(U.div(r.v * 100, rows[i - 1].v), 1)) + '</small></div></div>').join('') +
+        const max = Math.max.apply(null, rows.map(r => r.reach != null ? r.reach : r.v).concat([1, f.rechazados]));
+        const pc = j => j === off ? '' : ' (' + F.pct(U.div(rows[j].reach * 100, rows[j - 1].reach != null ? rows[j - 1].reach : rows[j - 1].v), 0) + ' de la anterior)';
+        return rows.map((r, i) => '<div class="evm-funnel-row' + (i >= off ? ' evm-click" role="button" tabindex="0" data-evm-action="drill" data-evm-value="met:stage:' + (i - off) + '" title="Hoy: ' + F.int(r.v) + '. Llegaron: ' + F.int(r.reach) + pc(i) + '. Clic para ver los que llegaron.' : '') + '"><span>' + E(r.label) + '</span><div class="evm-funnel-bar">' + (r.reach != null ? '<i class="evm-fb-reach" style="width:' + (r.reach / max * 100).toFixed(1) + '%;background:' + r.color + '"></i>' : '') + '<i style="width:' + (r.v / max * 100).toFixed(1) + '%;background:' + r.color + '"></i></div>' +
+          '<div class="evm-funnel-val"><b>' + F.int(r.v) + '</b><small>' + (i < off ? 'referencia' : R.reached(r.reach, i - off)) + '</small></div></div>').join('') +
           '<div class="evm-funnel-row evm-click" role="button" tabindex="0" data-evm-action="drill" data-evm-value="met:rej" title="Ver los leads" style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--evm-color-border)"><span style="color:var(--evm-color-danger);font-weight:600">' + E(cfg.rejected.label) + '</span><div class="evm-funnel-bar"><i style="width:' + (f.rechazados / max * 100).toFixed(1) + '%;background:' + cfg.rejected.color + '"></i></div>' +
-          '<div class="evm-funnel-val"><b>' + F.int(f.rechazados) + '</b><small>' + F.pct(U.div(f.rechazados * 100, f.counts[0]), 1) + ' de los leads</small></div></div>' +
+          '<div class="evm-funnel-val"><b>' + F.int(f.rechazados) + '</b><small>' + (f.rechSinContacto ? F.int(f.rechSinContacto) + ' sin contacto' : F.pct(U.div(f.rechazados * 100, f.counts[0]), 0) + ' de los leads') + '</small></div></div>' +
           '<p class="evm-click-hint" style="margin:6px 0 0">Haz clic en una etapa para ver sus leads.</p>' +
           '<p class="evm-muted" style="font-size:12px;margin:8px 0 0">Capital colocado: <b>' + F.money(f.capital) + '</b> · Rechazados: ' + F.int(f.rechazados) + '</p>';
       },
