@@ -334,6 +334,10 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
 .evm-wa-msg small { display: block; font-size: 10.5px; color: #667; margin-top: 3px; text-align: right; }
 .evm-wa-in { align-self: flex-start; background: #fff; }
 .evm-wa-out { align-self: flex-end; background: #D9FDD3; }
+.evm-ms-chat { background: #F0F2F5; }
+.evm-ms-chat .evm-wa-out { background: #DCEBFF; }
+.evm-ig-chat .evm-wa-out { background: #F6E3F4; }
+.evm-ms-chat .evm-wa-out.evm-ms-ext { background: #fff; border: 1px dashed #B8C2D6; box-shadow: none; }
 .evm-src-legend { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 8px; font-size: 12px; color: var(--evm-color-muted); }
 .evm-card-del { position: absolute; top: 4px; right: 4px; border: 0; background: transparent; cursor: pointer; font-size: 13px; line-height: 1; padding: 4px 5px; border-radius: 6px; opacity: .35; }
 .evm-lead-card:hover .evm-card-del, .evm-card-del:focus-visible { opacity: 1; }
@@ -544,7 +548,10 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
       { id: 'cambio_etapa',    label: 'Cambio de etapa',      icon: '🔁', system: true },
       { id: 'wa_in',           label: 'WhatsApp recibido',    icon: '📥', system: true },
       { id: 'wa_out',          label: 'WhatsApp enviado',     icon: '📤', system: true },
-      { id: 'wa_auto',         label: 'Bienvenida automática', icon: '🤖', system: true }
+      { id: 'wa_auto',         label: 'Bienvenida automática', icon: '🤖', system: true },
+      { id: 'ms_in',           label: 'Mensaje recibido (Messenger o Instagram)', icon: '📥', system: true },
+      { id: 'ms_out',          label: 'Mensaje enviado (Messenger o Instagram)',  icon: '📤', system: true },
+      { id: 'ms_ext',          label: 'Respondido fuera de la plataforma', icon: '↗️', system: true }
     ],
     origins: ['Meta · Formulario', 'Facebook · Anuncio (mensaje)', 'Facebook · Orgánico', 'Instagram · Anuncio (mensaje)', 'Instagram · Orgánico',
       'TikTok · Anuncio', 'TikTok · Orgánico', 'WhatsApp · Anuncio', 'WhatsApp directo', 'Web', 'Referido', 'Llamada entrante', 'Oficina'],
@@ -618,7 +625,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
     },
 
     attention: {
-      firstResponseTypes: ['llamada', 'whatsapp', 'wa_out', 'correo', 'visita_oficina', 'visita_garantia'],
+      firstResponseTypes: ['llamada', 'whatsapp', 'wa_out', 'ms_out', 'correo', 'visita_oficina', 'visita_garantia'],
       slaMinutes: 10,            // tiempo máximo para la primera acción del asesor
       // Acciones registradas con estos nombres de asesor (o la bienvenida automática) cuentan como IA / automatización
       aiActors: ['IA', 'Asistente IA', 'Bot', 'Automatización'],
@@ -1004,7 +1011,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
         const stageIdx = Math.max(0, cfg.stages.findIndex(s => s.id === crm.etapa));
         const createdAt = raw[f.createdTime] || U.nowIso();
         let rawActs = raw.acts; if (typeof rawActs === 'string') { try { rawActs = JSON.parse(rawActs); } catch (e) { rawActs = []; } }
-        const acts = (crm.actividades || []).concat(Array.isArray(rawActs) ? rawActs : []).filter(a => a && a.fecha).map(a => ({ id: a.id || U.uid('A'), tipo: a.tipo, fecha: a.fecha, asesor: a.asesor || '', resultado: a.resultado || '', nota: a.nota || '', estado: a.estado || '', error: a.error || '' }))
+        const acts = (crm.actividades || []).concat(Array.isArray(rawActs) ? rawActs : []).filter(a => a && a.fecha).map(a => ({ id: a.id || U.uid('A'), tipo: a.tipo, fecha: a.fecha, asesor: a.asesor || '', resultado: a.resultado || '', nota: a.nota || '', estado: a.estado || '', error: a.error || '', canal: a.canal || '' }))
           .sort((a, b) => a.fecha < b.fecha ? 1 : -1);
         const campName = raw[f.campaignName] || '';
         // Todas las respuestas del formulario tal como las llenó el cliente (pregunta → respuesta)
@@ -1022,7 +1029,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
           montoSolicitado: U.amount(q.montoSolicitado), garantiaDetalle: q.garantiaDetalle || '',
           campaignId: String(raw[f.campaignId] || ''), campaignName: campName, adsetId: String(raw[f.adsetId] || ''), adsetName: raw[f.adsetName] || '',
           adId: String(raw[f.adId] || ''), adName: raw[f.adName] || '', formId: raw[f.formId] || '',
-          canal: Data.channelOf(raw, crm), tipo: Data.typeOf(raw, crm),
+          canal: Data.channelOf(raw, crm), tipo: Data.typeOf(raw, crm), msCanal: raw.ms_id ? (raw.ms_canal === 'instagram' ? 'instagram' : 'messenger') : '',
           plataforma: ({ fb: 'Facebook', facebook: 'Facebook', ig: 'Instagram', instagram: 'Instagram', messenger: 'Messenger', tiktok: 'TikTok', tt: 'TikTok' })[U.norm(raw.platform)] || 'Otro / manual',
           origen: crm.origen || (raw[f.campaignId] ? 'Meta · Formulario' : 'Manual'), fromMeta: !!raw[f.campaignId] && /^(meta|tiktok)/i.test(crm.origen || 'Meta'),   // lead que vino de un anuncio (Meta o TikTok)
           asesor: crm.asesor || '', stage: crm.etapa || cfg.stages[stageIdx].id, stageIdx, status: crm.estado === 'descartado' || crm.estado === 'rechazado' ? crm.estado : 'abierto',
@@ -1262,6 +1269,16 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
         : { id: U.uid('A'), tipo: 'wa_out', fecha: U.nowIso(), asesor: '', resultado: 'Mensaje enviado por WhatsApp (demo)', nota: body.texto };
       const op = { op: 'activity', id, activity }; Data._saveOp(op); Data._apply(data, op); return { ok: true };
     },
+    async sendMessage(data, id, body) {
+      if (Data._cfg.dataSource === 'api') {
+        const r = await Data._api(Data._ep('lead', id) + '/mensaje', { method: 'POST', body: JSON.stringify(body) });
+        if (r && r.actividad) Data._apply(data, { op: 'activity', id, activity: r.actividad });
+        return r;
+      }
+      const L = data.leads.find(l => l.id === id), canal = (L && L.msCanal) || 'messenger';
+      const activity = { id: U.uid('A'), tipo: 'ms_out', canal, fecha: U.nowIso(), asesor: '', resultado: 'Mensaje enviado por ' + (canal === 'instagram' ? 'Instagram' : 'Messenger') + ' (demo)', nota: body.texto };
+      const op = { op: 'activity', id, activity }; Data._saveOp(op); Data._apply(data, op); return { ok: true };
+    },
     async deleteLead(data, id) {
       const op = { op: 'delete', id };
       if (Data._cfg.dataSource === 'api') await Data._api(Data._ep('lead', id), { method: 'DELETE' }); else Data._saveOp(op);
@@ -1308,11 +1325,12 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
     },
     isAiAct(cfg, a) { const ai = ((cfg.attention && cfg.attention.aiActors) || cfg.aiActors || ['IA']).map(x => U.norm(x)); return a.tipo === 'wa_auto' || ai.indexOf(U.norm(a.asesor || '')) >= 0; },
     // Contacto logrado por una persona del equipo (no cuenta la respuesta automática de la IA)
-    goodContact(cfg, a) { return Calc.isContact(cfg, a) && a.tipo !== 'wa_out' && !Calc.isAiAct(cfg, a) && !Calc.NO_CONTACT.test(a.resultado || ''); },
+    goodContact(cfg, a) { return Calc.isContact(cfg, a) && a.tipo !== 'wa_out' && a.tipo !== 'ms_out' && !Calc.isAiAct(cfg, a) && !Calc.NO_CONTACT.test(a.resultado || ''); },
+    isMsgIn(a) { return a.tipo === 'wa_in' || a.tipo === 'ms_in'; },
     contacted(l, cfg) {
       const acts = l.actividades || [];
       if (acts.some(a => Calc.goodContact(cfg, a))) return true;
-      return acts.some(a => a.tipo === 'wa_in') && acts.some(a => a.tipo === 'wa_out' && a.estado !== 'fallido' && !Calc.isAiAct(cfg, a));
+      return acts.some(a => Calc.isMsgIn(a)) && acts.some(a => (a.tipo === 'wa_out' || a.tipo === 'ms_out') && a.estado !== 'fallido' && !Calc.isAiAct(cfg, a));
     },
     // Etapa que cuenta en el embudo: la que marcó el asesor, o "Contactados" si ya hubo contacto aunque no movió la etapa
     markReach(leads, cfg) {
@@ -1321,8 +1339,8 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
     },
     // Mensaje del cliente que sigue sin respuesta. En un lead cerrado solo cuenta si escribió después de cerrarlo
     unanswered(l, cfg) {
-      const a = l.actividades.find(x => x.tipo === 'wa_in' || (Calc.isContact(cfg, x) && !/no\s+contest/i.test(x.resultado || '')) || (l.status !== 'abierto' && x.tipo === 'cambio_etapa'));
-      if (!a || a.tipo !== 'wa_in') return null;
+      const a = l.actividades.find(x => Calc.isMsgIn(x) || (Calc.isContact(cfg, x) && !/no\s+contest/i.test(x.resultado || '')) || (l.status !== 'abierto' && x.tipo === 'cambio_etapa'));
+      if (!a || !Calc.isMsgIn(a)) return null;
       return l.status === 'abierto' || Date.now() - Date.parse(a.fecha) < 7 * 864e5 ? a : null;   // en un lead cerrado, solo los de la última semana
     },
     // Lista de trabajo del día, por prioridad. Cada lead sale una sola vez
@@ -1469,14 +1487,14 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
     // Lead abierto sin ninguna acción del asesor en más de 48 h (o sin acciones y con más de 48 h de antigüedad)
     forgotten(l, cfg) {
       if (l.status !== 'abierto' || l.stageIdx >= cfg.stages.length - 1) return false;
-      const sys = ['cambio_etapa', 'wa_in', 'wa_auto'];
+      const sys = ['cambio_etapa', 'wa_in', 'ms_in', 'ms_ext', 'wa_auto'];
       const a = l.actividades.find(x => sys.indexOf(x.tipo) < 0);
       const ref = a ? a.fecha : l.createdAt;
       return Date.now() - Date.parse(ref) > 48 * 3600e3;
     },
     // Trabajo de cada asesor y comparación IA vs asesores en el periodo
     advisorReport(cfg, leads, range, today) {
-      const A = cfg.attention, sys = ['cambio_etapa', 'wa_in', 'wa_auto'], last = cfg.stages.length - 1, Q = Math.max(0, cfg.stages.findIndex(s => s.id === 'calificado'));
+      const A = cfg.attention, sys = ['cambio_etapa', 'wa_in', 'ms_in', 'ms_ext', 'wa_auto'], last = cfg.stages.length - 1, Q = Math.max(0, cfg.stages.findIndex(s => s.id === 'calificado'));
       const aiNames = new Set((A.aiActors || ['IA']).map(x => U.norm(x)));
       const isAI = a => a.tipo === 'wa_auto' || aiNames.has(U.norm(a.asesor || ''));
       const days = []; for (let d = range.from; d <= range.to && days.length < 400; d = U.addDays(d, 1)) days.push(d);
@@ -1488,7 +1506,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
       acts.forEach(({ a, l }) => { if (sys.indexOf(a.tipo) < 0 && !isAI(a)) names.add(a.asesor || l.asesor || 'Sin asignar'); });
       const firstHuman = l => { const xs = l.actividades.filter(a => Calc.isContact(cfg, a) && !isAI(a)); return xs.length ? xs.reduce((m, a) => a.fecha < m ? a.fecha : m, xs[0].fecha) : null; };
       const med = arr => Calc.quantile(arr.slice().sort((x, y) => x - y), 0.5);
-      const groups = { llamadas: ['llamada'], whatsapp: ['whatsapp', 'wa_out'], visitas: ['visita_oficina', 'visita_garantia'], correos: ['correo'], notas: ['nota'] };
+      const groups = { llamadas: ['llamada'], whatsapp: ['whatsapp', 'wa_out', 'ms_out'], visitas: ['visita_oficina', 'visita_garantia'], correos: ['correo'], notas: ['nota'] };
       const rows = Array.from(names).filter(Boolean).map(name => {
         const mine = leadsIn.filter(l => l.asesor === name);
         const mins = mine.map(l => { const f = firstHuman(l); return f ? Math.max(0, (Date.parse(f) - Date.parse(l.createdAt)) / 60000) : null; }).filter(x => x != null);
@@ -1509,7 +1527,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
       }).sort((a, b) => b.asignados - a.asignados || b.acciones - a.acciones);
       const bh = A.businessHours || { start: 9, end: 18 };
       const resp = leadsIn.map(l => {
-        const c = l.actividades.filter(a => (isAI(a) && a.tipo !== 'wa_in' && a.tipo !== 'cambio_etapa' && a.estado !== 'fallido') || (!isAI(a) && Calc.isContact(cfg, a)));
+        const c = l.actividades.filter(a => (isAI(a) && !Calc.isMsgIn(a) && a.tipo !== 'ms_ext' && a.tipo !== 'cambio_etapa' && a.estado !== 'fallido') || (!isAI(a) && Calc.isContact(cfg, a)));
         if (!c.length) return { l, who: null };
         const f = c.reduce((m, a) => a.fecha < m.fecha ? a : m, c[0]);
         const loc = new Date(Date.parse(f.fecha) - 5 * 3600e3), h = loc.getUTCHours(), dow = loc.getUTCDay();
@@ -1867,7 +1885,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
           (t[k].length > max ? '<div class="evm-more">Se muestran ' + max + ' de ' + t[k].length + '. <button type="button" class="evm-linkbtn" data-evm-action="drill" data-evm-value="hoy:' + k + '">Ver todos</button></div>' : '') + '</section>';
         return msg + '<p class="evm-muted" style="margin:0 0 12px;font-size:12.5px">Lo que toca atender ahora, de cualquier fecha de ingreso. Cada lead aparece una sola vez, en su motivo más urgente.</p>' +
           '<div class="evm-grid evm-grid-kpi evm-kpi-strip" style="margin-bottom:16px">' + R.miniKpi('Pendientes', F.int(t.total)) + R.miniKpi('Leads que ingresaron hoy', F.int(vm.hoyStats.nuevos)) + R.miniKpi('Leads contactados hoy', F.int(vm.hoyStats.contactados)) + '</div>' +
-          (t.total ? group('mensajes', '💬 Te escribieron y falta responder', 'Clientes que enviaron un WhatsApp y aún no tienen respuesta registrada.') +
+          (t.total ? group('mensajes', '💬 Te escribieron y falta responder', 'Clientes que escribieron por WhatsApp, Messenger o Instagram y aún no tienen respuesta registrada.') +
             group('nuevos', '⏰ Leads sin primer contacto', 'Abiertos, sin llamada, WhatsApp, correo ni visita. Los más recientes primero.') +
             group('seguimientos', '📅 Seguimientos de hoy y vencidos', 'Los más atrasados primero.') +
             group('quietos', '💤 Sin movimiento', 'Más de 48 horas sin contacto y sin fecha de seguimiento. Ponles fecha o ciérralos.')
@@ -1985,7 +2003,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
             : '<label>Origen (red social y tipo)<select class="evm-select" name="origen">' + (cfg.origins.indexOf(l.origen) < 0 ? '<option selected>' + E(l.origen) + '</option>' : '') + cfg.origins.map(o => '<option' + (o === l.origen ? ' selected' : '') + '>' + E(o) + '</option>').join('') + '</select></label>') +
           '</div><div class="evm-toolbar" style="margin:14px 0 0"><button class="evm-btn evm-btn-primary" type="submit">Guardar cambios</button>' +
           (next && l.status === 'abierto' ? '<button type="button" class="evm-btn evm-btn-accent" data-evm-action="advance" data-evm-value="' + E(l.id) + '">Avanzar a ' + E(next.label) + ' →</button>' : '') + '</div></form>' +
-          R.waPanel(l, vm) +
+          R.waPanel(l, vm) + R.msPanel(l, vm) +
           '<form class="evm-card" style="margin-top:14px" data-evm-form="add-activity" data-evm-value="' + E(l.id) + '"><h3>Registrar acción del asesor</h3><div class="evm-form-grid">' +
           '<label>Tipo de acción<select class="evm-select" name="tipo">' + cfg.activityTypes.filter(a => !a.system).map(a => '<option value="' + a.id + '">' + a.icon + ' ' + E(a.label) + '</option>').join('') + '</select></label>' +
           '<label>Resultado<input class="evm-input" name="resultado" placeholder="Ej.: contactado, no contesta, envió documentos" required></label>' +
@@ -2013,7 +2031,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
           const fail = me && a.estado === 'fallido', tick = !me ? '' : fail ? ' · No entregado' + (a.error ? ': ' + E(a.error) : '') : a.estado === 'leido' ? ' · ✓✓ Leído' : a.estado === 'entregado' ? ' · ✓✓ Entregado' : ' · ✓ Enviado';
           return '<div class="evm-wa-msg ' + (me ? 'evm-wa-out' : 'evm-wa-in') + (fail ? ' evm-wa-fail' : '') + '"><div>' + E(a.tipo === 'wa_auto' ? '🤖 ' + (a.resultado || 'Bienvenida automática') : a.nota || a.resultado) + '</div><small>' + F.dateTime(a.fecha) + (me && a.asesor ? ' · ' + E(a.asesor) : '') + tick + '</small></div>';
         }).join('') : '<p class="evm-muted" style="margin:6px 0">Todavía no hay mensajes de WhatsApp con este cliente.</p>';
-        const wm = vm && vm.ui && vm.ui.waMsg && vm.ui.waMsg.id === l.id ? '<div class="evm-msg ' + (vm.ui.waMsg.ok ? 'evm-msg-ok' : 'evm-msg-err') + '" role="status" style="margin-top:8px">' + E(vm.ui.waMsg.text) + '</div>' : '';
+        const wm = vm && vm.ui && vm.ui.waMsg && vm.ui.waMsg.id === l.id && vm.ui.waMsg.ch !== 'ms' ? '<div class="evm-msg ' + (vm.ui.waMsg.ok ? 'evm-msg-ok' : 'evm-msg-err') + '" role="status" style="margin-top:8px">' + E(vm.ui.waMsg.text) + '</div>' : '';
         return '<div class="evm-card" style="margin-top:14px"><div style="display:flex;align-items:center;gap:8px;justify-content:space-between"><h3 style="margin:0">💬 WhatsApp del sistema</h3>' +
           '<button type="button" class="evm-btn evm-btn-sm" data-evm-action="wa-refresh" data-evm-value="' + E(l.id) + '">↻ Actualizar</button></div>' +
           '<div class="evm-wa-chat">' + bubbles + '</div>' +
@@ -2022,7 +2040,31 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
             : '<p class="evm-muted" style="font-size:12.5px;margin:8px 0">' + (lastIn ? 'Pasaron más de 24 h desde el último mensaje del cliente.' : 'El cliente aún no ha escrito a este número.') + ' WhatsApp solo permite iniciar la conversación con la plantilla aprobada.</p>' +
               '<button type="button" class="evm-btn evm-btn-sm" data-evm-action="wa-template" data-evm-value="' + E(l.id) + '">🤖 Enviar plantilla de bienvenida</button>') + wm + '</div>';
       },
+      // Conversación de Messenger o Instagram dentro de la ficha (página de Facebook conectada al sistema)
+      msPanel(l, vm) {
+        if (!l.msCanal) return '';
+        const ig = l.msCanal === 'instagram', name = ig ? 'Instagram' : 'Messenger';
+        const igUser = ig ? ((l.respuestas || []).find(r => r.pregunta === 'Usuario de Instagram') || {}).respuesta || '' : '';
+        const msgs = l.actividades.filter(a => a.tipo === 'ms_in' || a.tipo === 'ms_out' || a.tipo === 'ms_ext').slice().sort((a, b) => a.fecha < b.fecha ? -1 : 1);
+        const lastIn = msgs.filter(a => a.tipo === 'ms_in').pop();
+        const age = lastIn ? Date.now() - Date.parse(lastIn.fecha) : Infinity, open = age < 7 * 864e5;
+        const until = h => F.dateTime(new Date(Date.parse(lastIn.fecha) + h * 3600e3).toISOString());
+        const bubbles = msgs.length ? msgs.slice(-40).map(a => {
+          const me = a.tipo !== 'ms_in', ext = a.tipo === 'ms_ext';
+          return '<div class="evm-wa-msg ' + (me ? 'evm-wa-out' : 'evm-wa-in') + (ext ? ' evm-ms-ext' : '') + '"><div>' + E(a.nota || a.resultado) + '</div><small>' + F.dateTime(a.fecha) + (ext ? ' · Fuera de la plataforma' : me && a.asesor ? ' · ' + E(a.asesor) : '') + '</small></div>';
+        }).join('') : '<p class="evm-muted" style="margin:6px 0">Todavía no hay mensajes de ' + name + ' con este cliente.</p>';
+        const wm = vm && vm.ui && vm.ui.waMsg && vm.ui.waMsg.id === l.id && vm.ui.waMsg.ch === 'ms' ? '<div class="evm-msg ' + (vm.ui.waMsg.ok ? 'evm-msg-ok' : 'evm-msg-err') + '" role="status" style="margin-top:8px">' + E(vm.ui.waMsg.text) + '</div>' : '';
+        const note = !open ? (lastIn ? 'Pasaron más de 7 días desde el último mensaje del cliente. ' + name + ' no deja escribirle hasta que vuelva a escribir.' : 'El cliente aún no ha escrito por ' + name + '.')
+          : age < 24 * 3600e3 ? 'Puedes responder hasta el ' + E(until(24)) + ' (24 h desde el último mensaje del cliente).'
+          : 'Pasaron más de 24 h. Hasta el ' + E(until(168)) + ' puedes intentar responder como atención personal; si Meta no lo acepta, aquí verás el aviso.';
+        return '<div class="evm-card" style="margin-top:14px"><div style="display:flex;align-items:center;gap:8px;justify-content:space-between"><h3 style="margin:0">' + (ig ? '📸' : '💬') + ' ' + name + (igUser ? ' <span class="evm-muted" style="font-weight:500;font-size:13px">' + E(igUser) + '</span>' : '') + '</h3>' +
+          '<button type="button" class="evm-btn evm-btn-sm" data-evm-action="wa-refresh" data-evm-value="' + E(l.id) + '">↻ Actualizar</button></div>' +
+          '<div class="evm-wa-chat evm-ms-chat' + (ig ? ' evm-ig-chat' : '') + '">' + bubbles + '</div>' +
+          (open ? '<form data-evm-form="ms-send" data-evm-value="' + E(l.id) + '" style="display:flex;gap:8px;align-items:flex-end;margin-top:8px"><textarea class="evm-textarea" name="texto" rows="2" maxlength="' + (ig ? 1000 : 2000) + '" placeholder="Escribe tu respuesta…" required style="flex:1;min-height:44px"></textarea><button class="evm-btn evm-btn-primary" type="submit">Enviar</button></form>' : '') +
+          '<p class="evm-muted" style="font-size:12px;margin:6px 0 0">' + note + '</p>' + wm + '</div>';
+      },
       formAnswers(l) {
+        if (l.msCanal) return '';   // escribió por Messenger o Instagram: no llenó un formulario
         if (!l.respuestas || !l.respuestas.length) return '';
         return '<div class="evm-card" style="margin-bottom:14px"><h3>📝 Respuestas del formulario</h3><p class="evm-card-sub">Lo que el cliente respondió' + (l.campaignName ? ' en el anuncio <b>' + E(l.campaignName) + '</b>' : '') + ', tal cual.</p>' +
           '<dl class="evm-answers">' + l.respuestas.map(r => '<dt>' + E(r.pregunta) + '</dt><dd>' + E(r.respuesta) + '</dd>').join('') + '</dl></div>';
@@ -2456,7 +2498,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
         const enc = encodeURIComponent;
         const table = '<div class="evm-card" style="margin-top:12px"><h3>👩‍💼 Trabajo por asesor</h3><p class="evm-card-sub">Leads asignados en el periodo y acciones que cada asesor registró. Clic en los números de leads para ver la lista.</p>' +
           '<div class="evm-table-wrap"><table class="evm-table evm-adv-table"><thead><tr><th>Asesor</th><th class="evm-num">Leads asignados</th><th class="evm-num">Atendidos</th><th class="evm-num">1ª respuesta (mediana)</th><th class="evm-num">En ≤ ' + cfg.attention.slaMinutes + ' min</th>' +
-          '<th class="evm-num">Acciones</th><th class="evm-num">📞 Llamadas</th><th class="evm-num">💬 WhatsApp</th><th class="evm-num">🏢 Visitas</th><th class="evm-num">✉️ Correos</th><th class="evm-num">📝 Notas</th>' +
+          '<th class="evm-num">Acciones</th><th class="evm-num">📞 Llamadas</th><th class="evm-num" title="WhatsApp, Messenger e Instagram">💬 Mensajes</th><th class="evm-num">🏢 Visitas</th><th class="evm-num">✉️ Correos</th><th class="evm-num">📝 Notas</th>' +
           '<th class="evm-num">Acciones / día</th><th class="evm-num">Contactos / día</th><th class="evm-num">Días con actividad</th><th class="evm-num">Vencidos</th><th class="evm-num">Sin acción &gt; 48 h</th>' +
           '<th class="evm-num">Calificados</th><th class="evm-num">Colocados</th><th class="evm-num">Capital</th><th class="evm-num">Rechazados</th></tr></thead><tbody>' +
           (rows.length ? rows.map(x => '<tr><td><b>' + E(x.name) + '</b></td>' +
@@ -2471,7 +2513,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
         const showDays = r.days.slice(-31), off = r.days.length - showDays.length;
         const daily = { type: 'bar', data: { labels: showDays.map(d => F.dm(d)), datasets: rows.filter(x => x.contactosDia > 0).slice(0, 7).map((x, i) => ({ label: x.name, data: x.perDay.slice(off), backgroundColor: pal[i % pal.length], borderRadius: 3 })) },
           options: R.opts({ plugins: { legend: { display: true } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }) };
-        const types = [['llamadas', '📞 Llamadas', 'var(--evm-chart-1)'], ['whatsapp', '💬 WhatsApp', 'var(--evm-chart-3)'], ['visitas', '🏢 Visitas', 'var(--evm-chart-4)'], ['correos', '✉️ Correos', 'var(--evm-chart-2)'], ['notas', '📝 Notas', 'var(--evm-chart-5)']];
+        const types = [['llamadas', '📞 Llamadas', 'var(--evm-chart-1)'], ['whatsapp', '💬 Mensajes', 'var(--evm-chart-3)'], ['visitas', '🏢 Visitas', 'var(--evm-chart-4)'], ['correos', '✉️ Correos', 'var(--evm-chart-2)'], ['notas', '📝 Notas', 'var(--evm-chart-5)']];
         const withActs = rows.filter(x => x.acciones > 0);
         const byType = { type: 'bar', data: { labels: withActs.map(x => x.name), datasets: types.map(t => ({ label: t[1], data: withActs.map(x => x.byType[t[0]]), backgroundColor: t[2], borderRadius: 3 })) },
           options: R.opts({ indexAxis: 'y', plugins: { legend: { display: true } }, scales: { x: { stacked: true, beginAtZero: true, ticks: { precision: 0 } }, y: { stacked: true } } }) };
@@ -3389,7 +3431,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
       const done = () => { state._formDone = { key: formKey(form), sent }; };
       run(async () => {
         if (bad) return modalErr(/^monto/.test(bad.name) ? 'No se entiende el monto «' + bad.value + '». Escribe solo el número, por ejemplo 12000 o 12000.50.' : 'La fecha quedó incompleta y se volvió a poner la anterior. Elige la fecha completa, o bórrala, y guarda otra vez.');
-        if (['save-lead', 'wa-send', 'drop-move', 'add-activity'].indexOf(kind) >= 0 && !state.data.leads.some(l => l.id === id)) return gone();
+        if (['save-lead', 'wa-send', 'ms-send', 'drop-move', 'add-activity'].indexOf(kind) >= 0 && !state.data.leads.some(l => l.id === id)) return gone();
         if (kind === 'save-lead') {
           const L = state.data.leads.find(l => l.id === id);
           const has = k => dirty.has(k);
@@ -3432,6 +3474,14 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
           state.ui.waMsg = { id, ok: true, text: 'Enviando…' }; render();
           try { await Data.sendWhatsApp(state.data, id, { texto }); done(); state.ui.modalMsg = null; state.ui.waMsg = { id, ok: true, text: 'Mensaje enviado por WhatsApp.' }; }
           catch (e) { state.ui.modalMsg = null; state.ui.waMsg = { id, ok: false, text: String(e.message || 'No se pudo enviar el mensaje.').replace(/^API \d+ en \S+: /, '') }; }
+          render(); return;
+        }
+        if (kind === 'ms-send') {
+          const texto = String(fd.texto || '').trim(); if (!texto) return modalErr('Escribe el mensaje.');
+          const L = state.data.leads.find(l => l.id === id), canal = L && L.msCanal === 'instagram' ? 'Instagram' : 'Messenger';
+          state.ui.waMsg = { id, ch: 'ms', ok: true, text: 'Enviando…' }; render();
+          try { await Data.sendMessage(state.data, id, { texto }); done(); state.ui.modalMsg = null; state.ui.waMsg = { id, ch: 'ms', ok: true, text: 'Mensaje enviado por ' + canal + '.' }; }
+          catch (e) { state.ui.modalMsg = null; state.ui.waMsg = { id, ch: 'ms', ok: false, text: String(e.message || 'No se pudo enviar el mensaje.').replace(/^API \d+ en \S+: /, '') }; }
           render(); return;
         }
         if (kind === 'drop-move') {
