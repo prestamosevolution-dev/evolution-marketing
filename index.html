@@ -1733,8 +1733,8 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
       // Conversación de WhatsApp dentro de la ficha (número conectado al sistema)
       botInfo(l) {
         const b = l.bot; if (!b || !b.paso) return null;
-        const M = { bienvenida: ['Bienvenida enviada, espera respuesta', 'info'], zona: ['Pregunta 1/5 · zona', 'info'], distrito: ['Pregunta 2/5 · distrito', 'info'], anio: ['Pregunta 3/5 · año del auto', 'info'], monto: ['Pregunta 4/5 · monto', 'info'],
-          placa: ['Pregunta 5/5 · placa', 'info'], fotos: ['Esperando las fotos del auto', 'info'], calificado: ['✅ Precalificado por el bot', 'ok'], rechazado: ['⛔ Rechazado por el bot', 'bad'], llamada: ['📞 Pidió una llamada', 'warn'], revision: ['🔎 Revisar: dato dudoso', 'warn'] };
+        const M = { bienvenida: ['Bienvenida enviada, espera respuesta', 'info'], distrito: ['Pregunta 1/4 · distrito', 'info'], zona: ['Pregunta 1/4 · confirma la zona', 'info'], monto: ['Pregunta 2/4 · monto', 'info'], anio: ['Pregunta 3/4 · año del auto', 'info'],
+          placa: ['Pregunta 4/4 · placa', 'info'], fotos: ['Esperando las fotos del auto', 'info'], calificado: ['✅ Precalificado por el bot', 'ok'], rechazado: ['⛔ Rechazado por el bot', 'bad'], llamada: ['📞 Pidió una llamada', 'warn'], revision: ['🔎 Pasó al asesor', 'warn'] };
         const m = M[b.paso] || [b.paso, 'info'];
         const active = ['bienvenida', 'zona', 'distrito', 'anio', 'monto', 'placa', 'fotos'].indexOf(b.paso) >= 0;
         return { label: m[0], tone: m[1], active, paused: !!b.pausado };
@@ -1751,13 +1751,14 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
         const fotos = l.actividades.filter(a => a.media && a.media.tipo === 'image');
         const thumbs = fotos.length && Data._cfg.dataSource === 'api' ? '<div class="evm-bot-photos">' + fotos.slice(0, 8).map(a => { const u = Data.mediaUrl(l.id, a.media.id); return '<a href="' + E(u) + '" target="_blank" rel="noopener"><img src="' + E(u) + '" alt="Foto del auto" loading="lazy"></a>'; }).join('') + '</div>' : '';
         const ctl = i.active ? (b.pausado ? '<button type="button" class="evm-btn evm-btn-sm" data-evm-action="bot-resume" data-evm-value="' + E(l.id) + '">▶ Reanudar bot</button>'
-          : '<button type="button" class="evm-btn evm-btn-sm" data-evm-action="bot-pause" data-evm-value="' + E(l.id) + '">⏸ Pausar bot</button>') : '';
+          : '<button type="button" class="evm-btn evm-btn-sm" data-evm-action="bot-pause" data-evm-value="' + E(l.id) + '">⏸ Pausar bot</button>')
+          : (l.social ? '' : '<button type="button" class="evm-btn evm-btn-sm" data-evm-action="bot-restart" data-evm-value="' + E(l.id) + '" title="Vuelve a hacer las preguntas desde el distrito (por ejemplo, si el cliente se equivocó)">↺ Reiniciar bot</button>');
         const hint = i.active ? (b.pausado ? 'Pausado' + (b.pausado_por ? ' por ' + E(b.pausado_por) : '') + ': el bot no responderá hasta que lo reanudes.' : 'Si escribes por el chat, el bot se pausa solo y la conversación pasa a ti.')
           : (b.fin_en ? 'Terminó el ' + E(F.dateTime(b.fin_en)) + '.' : '');
         return '<div class="evm-card" style="margin-top:14px"><div style="display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap"><h3 style="margin:0">🤖 Calificación automática</h3>' + ctl + '</div>' +
           '<p style="margin:8px 0"><span class="evm-chip evm-chip-' + i.tone + '">' + E(i.label) + '</span>' + (b.fotos_pendientes ? ' <span class="evm-chip evm-chip-warn">Fotos pendientes</span>' : '') + '</p>' +
-          '<dl class="evm-answers">' + row('Zona', b.zona) + row('Distrito', b.distrito, b.distrito_dudoso) + row('Año del auto', b.anio) + row('Monto', b.monto) + row('Placa', b.placa, b.revision) +
-          row('Fotos', fotos.length ? fotos.length + ' recibida' + (fotos.length === 1 ? '' : 's') : '') + row('Motivo', b.detalle) + '</dl>' + thumbs +
+          '<dl class="evm-answers">' + row('Zona', b.zona) + row('Distrito', b.distrito, b.distrito_dudoso) + row('Año del auto', b.anio) + row('Monto', b.monto) + row('Placa', b.placa, b.revision === 'placa dudosa') +
+          row('Fotos', fotos.length ? fotos.length + ' recibida' + (fotos.length === 1 ? '' : 's') : '') + row('Motivo', b.detalle || b.revision) + row('Correcciones', b.reaperturas ? b.reaperturas + ' (el cliente corrigió un dato tras un rechazo)' : '') + '</dl>' + thumbs +
           '<p class="evm-muted" style="font-size:12px;margin:6px 0 0">' + hint + '</p></div>';
       },
       waPanel(l, vm) {
@@ -2732,6 +2733,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
         flash('Se eliminó el lead ' + (L.nombre || v) + '.', true); render(); checkSla();
       },
       async 'bot-pause'(v) { try { await Data.botControl(state.data, v, 'pausar'); state.ui.waMsg = { ok: true, text: 'Bot en pausa: ahora atiendes tú.' }; } catch (e) { state.ui.waMsg = { ok: false, text: String(e.message || 'No se pudo pausar.').replace(/^API \d+ en \S+: /, '') }; } render(); },
+      async 'bot-restart'(v) { if (!confirm('¿Reiniciar la calificación? El lead vuelve a Leads (abierto) y el bot repite las preguntas desde el distrito.')) return; try { const r = await Data.botControl(state.data, v, 'reiniciar'); state.ui.waMsg = { ok: true, text: r && r.enviado ? 'Bot reiniciado: ya le envió la primera pregunta.' : 'Bot reiniciado: seguirá cuando el cliente escriba (pasaron más de 24 h desde su último mensaje).' }; } catch (e) { state.ui.waMsg = { ok: false, text: String(e.message || 'No se pudo reiniciar.').replace(/^API \d+ en \S+: /, '') }; } render(); },
       async 'bot-resume'(v) { try { const r = await Data.botControl(state.data, v, 'reanudar'); state.ui.waMsg = { ok: true, text: r && r.enviado ? 'Bot reanudado: volvió a enviar la pregunta pendiente.' : 'Bot reanudado: seguirá cuando el cliente responda.' }; } catch (e) { state.ui.waMsg = { ok: false, text: String(e.message || 'No se pudo reanudar.').replace(/^API \d+ en \S+: /, '') }; } render(); },
       async 'wa-refresh'() { if (Data._cfg.dataSource === 'api') { try { await Data.refresh(state.data); } catch (e) { } } state.ui.modalMsg = null; render(); },
       async 'wa-template'(v) {
@@ -3050,7 +3052,7 @@ button.evm-stagebar-item { border-left: 0; border-right: 0; border-bottom: 0; }
         if (kind === 'wa-send') {
           const texto = String(fd.texto || '').trim(); if (!texto) return modalErr('Escribe el mensaje.');
           state.ui.waMsg = { ok: true, text: 'Enviando…' }; render();
-          try { await Data.sendWhatsApp(state.data, id, { texto }); state.ui.modalMsg = state.ui.waMsg = { ok: true, text: 'Mensaje enviado por WhatsApp.' }; }
+          try { await Data.sendWhatsApp(state.data, id, { texto }); const sl = (state.data.leads || []).find(x => x.id === id); const cn = sl && sl.social && sl.social.canal === 'instagram' ? 'Instagram' : sl && sl.social ? 'Messenger' : 'WhatsApp'; state.ui.modalMsg = state.ui.waMsg = { ok: true, text: 'Mensaje enviado por ' + cn + '.' }; }
           catch (e) { state.ui.modalMsg = state.ui.waMsg = { ok: false, text: String(e.message || 'No se pudo enviar el mensaje.').replace(/^API \d+ en \S+: /, '') }; }
           render(); return;
         }
